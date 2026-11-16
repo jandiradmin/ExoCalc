@@ -27,6 +27,22 @@ xcrun devicectl device install app --device 00008150-000054D23CF0401C /tmp/exo-i
 2. Commit, `git tag vX.Y.Z && git push origin vX.Y.Z`, `gh release create vX.Y.Z --verify-tag --notes-file …` (notes in en/uk/ru).
 3. GitHub Actions attach `ExoCalc-macOS.zip` (macos.yml, universal, macOS 12+) and the Windows `.exe`/`.msi` + `latest.json` (windows.yml).
 
+## Release without GitHub (account suspended 2026-11-15)
+- Repo and releases: https://git.exokey.top/yan/ExoCalc (Forgejo; push `ssh://git@git.exokey.top:2222/yan/ExoCalc.git`).
+  Upload assets in the release web UI or via API `POST /api/v1/repos/yan/ExoCalc/releases/<id>/assets`.
+- Mac zip: `UNIVERSAL=1 ./build.sh && ditto -c -k --keepParent build/ExoCalc.app build/ExoCalc-macOS.zip`.
+- Windows `.exe` is cross-built on the Mac (NSIS only — `.msi` needs Windows; unsigned → SmartScreen "Run anyway").
+  One-time: `brew install nsis llvm lld`, `rustup target add x86_64-pc-windows-msvc`, `cargo install --locked cargo-xwin`.
+```
+cd windows
+export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
+npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
+```
+  Output: `windows/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/ExoCalc_<ver>_x64-setup.exe`.
+  Check it in Parallels ("Windows 11" VM; `~/Downloads` is shared as `Z:\Downloads`): `<exe> /S` installs silently to `%LOCALAPPDATA%\ExoCalc`.
+- Homebrew tap moved to https://git.exokey.top/yan/homebrew-tap (`Casks/exocalc.rb`: version + sha256).
+- Updater endpoints (Mac `Updater.swift`, Windows `latest.json`) still point to GitHub — switch to git.exokey.top is on hold until ~2026-11-22.
+
 ## Windows signing and winget
 - Authenticode: SignPath Foundation (free OSS). windows.yml signs on tags only when repo variable `SIGNPATH_ORGANIZATION_ID` and secret `SIGNPATH_API_TOKEN` exist; project slug `ExoCalc`, policy `release-signing`, artifact config `installers` (= `windows/signpath/installers.xml`). After signing, updater `.sig` files are regenerated.
 - winget: manifests in `windows/winget/<version>/` (package `jandiradmin.ExoCalc`), submitted as a PR to microsoft/winget-pkgs. Update URL + SHA256 for each release.
