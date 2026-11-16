@@ -32,7 +32,7 @@ ExoCalc is a minimalist notepad calculator for macOS and Windows. Type calculati
 
 ### Download
 
-**[⬇ Latest release](https://github.com/jandiradmin/ExoCalc/releases/latest)**
+**[⬇ Latest release](https://git.exokey.top/yan/ExoCalc/releases/latest)**
 
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. The app is not code-signed yet, so SmartScreen may warn: click *More info → Run anyway*. Global hotkey: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon and Intel):** `ExoCalc-macOS.zip`. Unzip, move ExoCalc.app to Applications, then right-click it → *Open* the first time (the app is not notarized yet).
@@ -42,7 +42,7 @@ ExoCalc is a minimalist notepad calculator for macOS and Windows. Type calculati
 Runs on Apple Silicon and Intel Macs. Requires macOS 12+ and the Command Line Tools (`xcode-select --install`). Xcode is not needed.
 
 ```
-git clone https://github.com/jandiradmin/ExoCalc.git && cd ExoCalc
+git clone https://git.exokey.top/yan/ExoCalc.git && cd ExoCalc
 ./build.sh --install
 ```
 
@@ -78,7 +78,7 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 
 ### Завантаження
 
-**[⬇ Остання версія](https://github.com/jandiradmin/ExoCalc/releases/latest)**
+**[⬇ Остання версія](https://git.exokey.top/yan/ExoCalc/releases/latest)**
 
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Програма поки не підписана, тому SmartScreen може попередити: натисніть *Докладніше → Усе одно запустити*. Гаряча клавіша: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon та Intel):** `ExoCalc-macOS.zip`. Розпакуйте, перенесіть ExoCalc.app у «Програми» і вперше відкрийте через правий клік → *Відкрити* (програма ще не нотаризована).
@@ -88,7 +88,7 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 Працює на Mac з Apple Silicon та Intel. Потрібні macOS 12+ і Command Line Tools (`xcode-select --install`). Xcode не потрібен.
 
 ```
-git clone https://github.com/jandiradmin/ExoCalc.git && cd ExoCalc
+git clone https://git.exokey.top/yan/ExoCalc.git && cd ExoCalc
 ./build.sh --install
 ```
 
@@ -124,7 +124,7 @@ ExoCalc — минималистичный калькулятор-блокнот
 
 ### Скачать
 
-**[⬇ Последняя версия](https://github.com/jandiradmin/ExoCalc/releases/latest)**
+**[⬇ Последняя версия](https://git.exokey.top/yan/ExoCalc/releases/latest)**
 
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Программа пока не подписана, поэтому SmartScreen может предупредить: нажмите *Подробнее → Выполнить в любом случае*. Горячая клавиша: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon и Intel):** `ExoCalc-macOS.zip`. Распакуйте, перенесите ExoCalc.app в «Программы» и в первый раз откройте через правый клик → *Открыть* (программа ещё не нотаризована).
@@ -134,7 +134,7 @@ ExoCalc — минималистичный калькулятор-блокнот
 Работает на Mac с Apple Silicon и Intel. Нужны macOS 12+ и Command Line Tools (`xcode-select --install`). Xcode не нужен.
 
 ```
-git clone https://github.com/jandiradmin/ExoCalc.git && cd ExoCalc
+git clone https://git.exokey.top/yan/ExoCalc.git && cd ExoCalc
 ./build.sh --install
 ```
 
