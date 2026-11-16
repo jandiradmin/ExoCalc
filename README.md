@@ -2,6 +2,10 @@
 
 **[English](#english) · [Українська](#українська) · [Русский](#русский)**
 
+### [⬇ Download for Windows and macOS](https://git.exokey.top/yan/ExoCalc/releases/latest) · [Завантажити](https://git.exokey.top/yan/ExoCalc/releases/latest) · [Скачать](https://git.exokey.top/yan/ExoCalc/releases/latest)
+
+Windows 10/11: `ExoCalc_x.y.z_x64-setup.exe` · macOS 12+: `ExoCalc-macOS.zip` · free, MIT
+
 ![macOS 12+](https://img.shields.io/badge/macOS-12%2B-black) ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6) ![Apple Silicon + Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-blue) ![Swift](https://img.shields.io/badge/Swift-5.9-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 <p align="center"><img src="docs/screenshot.png" width="640" alt="ExoCalc"></p>
