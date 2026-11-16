@@ -27,6 +27,10 @@ xcrun devicectl device install app --device 00008150-000054D23CF0401C /tmp/exo-i
 2. Commit, `git tag vX.Y.Z && git push origin vX.Y.Z`, `gh release create vX.Y.Z --verify-tag --notes-file …` (notes in en/uk/ru).
 3. GitHub Actions attach `ExoCalc-macOS.zip` (macos.yml, universal, macOS 12+) and the Windows `.exe`/`.msi` + `latest.json` (windows.yml).
 
+## Windows signing and winget
+- Authenticode: SignPath Foundation (free OSS). windows.yml signs on tags only when repo variable `SIGNPATH_ORGANIZATION_ID` and secret `SIGNPATH_API_TOKEN` exist; project slug `ExoCalc`, policy `release-signing`, artifact config `installers` (= `windows/signpath/installers.xml`). After signing, updater `.sig` files are regenerated.
+- winget: manifests in `windows/winget/<version>/` (package `jandiradmin.ExoCalc`), submitted as a PR to microsoft/winget-pkgs. Update URL + SHA256 for each release.
+
 ## Updates
 - Windows: tauri-plugin-updater, endpoint `releases/latest/download/latest.json`, signed with the key in GitHub secret `TAURI_SIGNING_PRIVATE_KEY` (copy on the Mac: `~/.exocalc-keys/`). Losing the key breaks auto-update for installed copies.
 - Mac: `Updater.swift` reads the GitHub API, downloads `ExoCalc-macOS.zip`, swaps the bundle after quit and relaunches.
