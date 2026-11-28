@@ -1,0 +1,19 @@
+# Trip to Lisbon
+Flights: 2 * 189 eur
+Hotel: 4 * 95 eur
+Food: 4 * 60 eur
+Car: 3 * 42 eur
+Fuel: 38 * 1.85 eur
+Museums: 2 * 18 eur
+Tram 28: 2 * 3 eur
+trip = total
+
+# In other currencies
+trip in usd
+trip in uah
+trip in gbp
+
+# Split
+each = trip / 2
+each in usd
+daily = trip / 4

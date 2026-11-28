@@ -147,8 +147,16 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
 
     // MARK: - Layout of results
 
+    private var columnBaseWidth: CGFloat = -1
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        // The column cap depends on the width; at launch the sheet is evaluated before the view has its real size.
+        if bounds.width != columnBaseWidth {
+            columnBaseWidth = bounds.width
+            updateColumn()
+            overlay.setNeedsDisplay()
+        }
         let h = max(contentSize.height, bounds.height)
         let f = CGRect(x: 0, y: 0, width: bounds.width, height: h)
         if overlay.frame != f {

@@ -1,0 +1,23 @@
+# Live rates
+600 usd in uah
+100 eur in usd
+1000 uah in usd
+250 gbp in eur
+5000 jpy in usd
+$20 + €15
+salary = 3500 usd
+salary in uah
+salary - 20%
+
+# Crypto
+0.05 btc in usd
+1 eth in eur
+0.5 eth in uah
+1000 usd in btc
+
+# Shopping
+Laptop: 1299 usd
+Case: 49 eur
+Shipping: 25 usd
+total
+total in uah

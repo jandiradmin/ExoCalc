@@ -1,0 +1,26 @@
+# Units
+100 km in miles
+6 ft in cm
+70 kg in lb
+18 °C in °F
+1 gallon in liters
+1 km + 300 m
+3 m * 4 m
+10 m * 12 m in ft2
+
+# Speed, fuel
+120 km / 1.5 h
+100 km/h in mph
+9 l/100km in mpg
+30 mpg in l/100km
+
+# Data
+1 GB in MB
+12 * 500 MB in GB
+1 TB in GB
+
+# Numbers
+255 in hex
+0xFF + 1
+1234567 in sci
+5k + 2.5 million
