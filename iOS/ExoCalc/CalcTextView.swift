@@ -311,6 +311,58 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         recalc()
     }
 
+    private var insertingReturn = false
+
+    func textView(_ tv: UITextView, shouldChangeTextIn range: NSRange, replacementText t: String) -> Bool {
+        if insertingReturn { return true }
+        if t == "\n" {
+            smartReturn()
+            return false
+        }
+        if t.count == 1, let c = t.first, Typing.finishesNumber(c), range.length == 0, fixLeadingZero() {
+            insertingReturn = true
+            insertText(t)
+            insertingReturn = false
+            afterExternalChange()
+            return false
+        }
+        return true
+    }
+
+    /// "0123" + space/operator/Enter → "0.123" (separator from settings).
+    @discardableResult
+    func fixLeadingZero() -> Bool {
+        let sel = selectedRange
+        guard sel.length == 0, markedTextRange == nil else { return false }
+        let ns = text as NSString
+        let lineStart = ns.lineRange(for: NSRange(location: sel.location, length: 0)).location
+        let before = ns.substring(with: NSRange(location: lineStart, length: sel.location - lineStart))
+        guard let off = Typing.leadingZeroFix(before) else { return false }
+        selectedRange = NSRange(location: lineStart + off, length: 0)
+        insertingReturn = true
+        insertText(model?.decimalSeparator == "," ? "," : ".")
+        insertingReturn = false
+        selectedRange = NSRange(location: sel.location + 1, length: 0)
+        return true
+    }
+
+    /// Enter never splits a line: it moves to the empty last line of the sheet (adding one if needed).
+    func smartReturn() {
+        if fixLeadingZero() { afterExternalChange() }
+        let ns = text as NSString
+        let lastStart = ns.range(of: "\n", options: .backwards).location
+        let last = lastStart == NSNotFound ? text ?? "" : ns.substring(from: lastStart + 1)
+        selectedRange = NSRange(location: ns.length, length: 0)
+        if !last.trimmingCharacters(in: .whitespaces).isEmpty {
+            insertingReturn = true
+            insertText("\n")
+            insertingReturn = false
+            afterExternalChange()
+        } else {
+            scrollRangeToVisible(selectedRange)
+        }
+    }
+
     func textViewDidChangeSelection(_ tv: UITextView) {
         if let w = currentWarning() { model?.status = "⚠ " + w } else if model?.statusIsCopy == false { model?.status = "" }
     }
@@ -326,6 +378,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
 
     /// Inserts a key's text without doubling spaces: "100 usd" + " in " + " btc" → "100 usd in btc".
     func insert(_ s: String) {
+        if let c = s.first, Typing.finishesNumber(c) { fixLeadingZero() }
         var piece = s
         let ns = text as NSString
         let sel = selectedRange
@@ -613,7 +666,7 @@ final class NumPad: UIInputView {
         case "#+=", "123":
             page = page == 0 ? 1 : 0
             build()
-        case "⏎": t.insert("\n")
+        case "⏎": t.smartReturn()
         case "=": t.insert(" = ")
         case "usd", "uah", "eur", "btc", "km", "kg", "h", "min": t.insert(" " + k)
         case conv: t.insert(" \(conv) ")

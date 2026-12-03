@@ -43,6 +43,51 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
+      # Authenticode signing via SignPath Foundation (free for open source).
+      # Inactive until the repo variable SIGNPATH_ORGANIZATION_ID and secret SIGNPATH_API_TOKEN are set.
+      - name: Collect unsigned installers
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: bash
+        run: |
+          mkdir -p ../unsigned
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/msi/*.msi ../unsigned/
+
+      - name: Upload unsigned installers
+        id: unsigned
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExoCalc-Windows-unsigned
+          path: unsigned/*
+
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ExoCalc
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # Signing changes the files, so the updater signatures (.sig) are made again.
+      - name: Replace with signed installers
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cp ../signed/*-setup.exe src-tauri/target/release/bundle/nsis/
+          cp ../signed/*.msi src-tauri/target/release/bundle/msi/
+          for f in src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/msi/*.msi; do
+            rm -f "$f.sig"
+            npx tauri signer sign "$f"
+          done
+
       # latest.json tells installed copies which version is newest and where the signed installer is.
       - name: Updater manifest
         if: startsWith(github.ref, 'refs/tags/v')

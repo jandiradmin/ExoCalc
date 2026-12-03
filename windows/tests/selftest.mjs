@@ -1,5 +1,5 @@
 // Port of Sources/exocalc-cli/SelfTest.swift — run: node tests/selftest.mjs
-import { Engine, RateStore, L10n } from "../src/engine.js";
+import { Engine, RateStore, L10n, leadingZeroFix } from "../src/engine.js";
 
 L10n.lang = "ru";
 const rates = new RateStore();
@@ -403,6 +403,10 @@ const cases = [
   "685,00-,99",
   "684.01"
  ],
+ ["333-0123", "332.88"],
+ ["007*100", "7"],
+ ["01.5+1", "2.5"],
+ ["08:30 + 30 min", "09:00"],
  [
   "88+1=89+1=90+55+8=153",
   "153"
@@ -470,6 +474,12 @@ for (const [expr, warn] of [["88+1=890+1", true], ["88+1=89+1", false], ["1/3=0.
   count++;
   const r = e.evaluateOne(expr);
   if (!!r.warning !== warn) { ok = false; console.log(`✗ warning for «${expr}»: want ${warn}, got ${r.warning}`); }
+}
+// Leading zero → decimal separator when a number is finished while typing.
+for (const [before, want] of [["333-0123", 5], ["007", 1], ["05", 1], ["x (0123", 4], ["0", null], ["10", null], ["0.5", null], ["01.02", null], ["1,0123", null], ["2026-01", null], ["12/01", null], ["08:05", null], ["1e05", null], ["x0123", null]]) {
+  count++;
+  const got = leadingZeroFix(before);
+  if (got !== want) { ok = false; console.log(`✗ leading zero «${before}»: want ${want} got ${got}`); }
 }
 const sheet = ["a = 10", "b = 5", "a * b", "", "x: 100", "y: 50", "sum", "prev * 2", "# заголовок", "avg"];
 const wantSheet = ["10", "5", "50", null, "100", "50", "150", "300", null, "0"];

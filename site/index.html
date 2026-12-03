@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+{{HEAD}}
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="brand" href="./"><img src="media/favicon.svg" width="28" height="28" alt=""> ExoCalc</a>
+  <nav class="nav">
+    <a href="#features"><span data-l="en">Features</span><span data-l="ru">Возможности</span><span data-l="uk">Можливості</span></a>
+    <a href="#install"><span data-l="en">Install</span><span data-l="ru">Установка</span><span data-l="uk">Встановлення</span></a>
+    <a href="#faq"><span data-l="en">FAQ</span><span data-l="ru">Вопросы</span><span data-l="uk">Питання</span></a>
+  </nav>
+  {{LANGS}}
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <img class="icon" src="media/icon.svg" width="112" height="112" alt="ExoCalc">
+  <h1>
+    <span data-l="en">Write it down.<br>The answer is already there.</span>
+    <span data-l="ru">Пишете строку —<br>ответ уже справа.</span>
+    <span data-l="uk">Пишете рядок —<br>відповідь уже праворуч.</span>
+  </h1>
+  <p class="lead">
+    <span data-l="en">ExoCalc is a notepad calculator for Mac and Windows. Type calculations line by line in plain words: currencies and crypto, units, percentages, time and dates. Results appear on the right as you type.</span>
+    <span data-l="ru">ExoCalc — калькулятор-блокнот для Mac и Windows. Пишите вычисления строками, обычными словами: валюты и крипта, единицы, проценты, время и даты. Результат появляется справа, пока вы печатаете.</span>
+    <span data-l="uk">ExoCalc — калькулятор-блокнот для Mac і Windows. Пишіть обчислення рядками, звичайними словами: валюти й крипта, одиниці, відсотки, час і дати. Результат з'являється праворуч, поки ви друкуєте.</span>
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://git.exokey.top/yan/ExoCalc/releases/latest" data-event="download">
+      <span data-l="en">Download for macOS</span><span data-l="ru">Скачать для macOS</span><span data-l="uk">Завантажити для macOS</span></a>
+    <a class="btn ghost" href="https://git.exokey.top/yan/ExoCalc/releases/latest" data-event="download_windows">
+      <span data-l="en">Download for Windows</span><span data-l="ru">Скачать для Windows</span><span data-l="uk">Завантажити для Windows</span></a>
+  </div>
+  <p class="note">
+    <span data-l="en">Free and open source (MIT) · macOS 12 or later, Apple silicon and Intel · Windows 10 and 11 · English, Українська, Русский</span>
+    <span data-l="ru">Бесплатно, открытый код (MIT) · macOS 12 и новее, Apple silicon и Intel · Windows 10 и 11 · English, Українська, Русский</span>
+    <span data-l="uk">Безкоштовно, відкритий код (MIT) · macOS 12 і новіші, Apple silicon та Intel · Windows 10 і 11 · English, Українська, Русский</span>
+  </p>
+
+  <div class="sheet" data-l="en" aria-label="Examples">
+    <div class="row"><span class="ex">100 + 15%</span><span class="res">115</span></div>
+    <div class="row"><span class="ex">20% off 1500</span><span class="res">1,200</span></div>
+    <div class="row"><span class="ex">100 km in miles</span><span class="res">62.14 mi</span></div>
+    <div class="row"><span class="ex">18 celsius in fahrenheit</span><span class="res">64.4 °F</span></div>
+    <div class="row"><span class="ex">18:45 - 9:30</span><span class="res">9:15</span></div>
+    <div class="row"><span class="ex">8:30 * $25</span><span class="res">212.5 USD</span></div>
+    <div class="row"><span class="ex">45 m2 * 2.8 m</span><span class="res">126 m³</span></div>
+    <div class="row"><span class="ex">2.5 million / 12</span><span class="res">208,333.33</span></div>
+    <div class="row"><span class="ex">255 in hex</span><span class="res">0xFF</span></div>
+  </div>
+  <div class="sheet" data-l="ru" aria-label="Примеры">
+    <div class="row"><span class="ex">100 + 15%</span><span class="res">115</span></div>
+    <div class="row"><span class="ex">15% от 800</span><span class="res">120</span></div>
+    <div class="row"><span class="ex">100 км в милях</span><span class="res">62.14 mi</span></div>
+    <div class="row"><span class="ex">18 цельсия в фаренгейтах</span><span class="res">64.4 °F</span></div>
+    <div class="row"><span class="ex">18:45 - 9:30</span><span class="res">9:15</span></div>
+    <div class="row"><span class="ex">8:30 * $25</span><span class="res">212.5 USD</span></div>
+    <div class="row"><span class="ex">45 м2 * 2.8 м</span><span class="res">126 m³</span></div>
+    <div class="row"><span class="ex">2.5 млн / 12</span><span class="res">208,333.33</span></div>
+    <div class="row"><span class="ex">1 ГБ в МБ</span><span class="res">1,000 MB</span></div>
+  </div>
+  <div class="sheet" data-l="uk" aria-label="Приклади">
+    <div class="row"><span class="ex">100 + 15%</span><span class="res">115</span></div>
+    <div class="row"><span class="ex">15% від 800</span><span class="res">120</span></div>
+    <div class="row"><span class="ex">100 км у милях</span><span class="res">62.14 mi</span></div>
+    <div class="row"><span class="ex">18 цельсія у фаренгейтах</span><span class="res">64.4 °F</span></div>
+    <div class="row"><span class="ex">18:45 - 9:30</span><span class="res">9:15</span></div>
+    <div class="row"><span class="ex">8:30 * $25</span><span class="res">212.5 USD</span></div>
+    <div class="row"><span class="ex">45 м2 * 2.8 м</span><span class="res">126 m³</span></div>
+    <div class="row"><span class="ex">2.5 мільйон / 12</span><span class="res">208,333.33</span></div>
+    <div class="row"><span class="ex">1 ГБ в МБ</span><span class="res">1,000 MB</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="center">
+    <h2><span data-l="en">A calculator that reads like a note</span><span data-l="ru">Калькулятор, который читается как заметка</span><span data-l="uk">Калькулятор, що читається як нотатка</span></h2>
+    <p class="lead"><span data-l="en">No buttons to hunt for. Write what you mean, keep the whole calculation in front of you, change any line and everything below updates.</span><span data-l="ru">Никаких кнопок. Пишете, что имеете в виду, весь расчёт перед глазами, меняете любую строку — всё ниже пересчитывается.</span><span data-l="uk">Жодних кнопок. Пишете, що маєте на увазі, увесь розрахунок перед очима, змінюєте будь-який рядок — усе нижче перераховується.</span></p>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ico">💱</div>
+      <h3><span data-l="en">Currencies and crypto</span><span data-l="ru">Валюты и крипта</span><span data-l="uk">Валюти й крипта</span></h3>
+      <p><span data-l="en">About 160 currencies plus BTC, ETH, USDT, SOL, TON and more: 600 usd in uah, $20 + €15. The hryvnia at the official NBU rate if you like. Rates are cached for offline use.</span><span data-l="ru">Около 160 валют плюс BTC, ETH, USDT, SOL, TON и другие: 600 долларов в гривнах, $20 + €15. Гривна по официальному курсу НБУ — по желанию. Курсы сохраняются для работы офлайн.</span><span data-l="uk">Близько 160 валют плюс BTC, ETH, USDT, SOL, TON та інші: 600 доларів у гривнях, $20 + €15. Гривня за офіційним курсом НБУ — за бажанням. Курси зберігаються для роботи офлайн.</span></p></div>
+    <div class="card"><div class="ico">📏</div>
+      <h3><span data-l="en">Units of everything</span><span data-l="ru">Любые единицы</span><span data-l="uk">Будь-які одиниці</span></h3>
+      <p><span data-l="en">Length, area, volume, mass, temperature, data, speed, energy, power, pressure, fuel economy, flow rate. Even the speed of water in a pipe: 1500 m3/h in m/s at 500 mm.</span><span data-l="ru">Длина, площадь, объём, масса, температура, данные, скорость, энергия, мощность, давление, расход топлива и жидкости. Даже скорость воды в трубе: 1500 м3/ч в м/с при 500 мм.</span><span data-l="uk">Довжина, площа, об'єм, маса, температура, дані, швидкість, енергія, потужність, тиск, витрата пального й рідини. Навіть швидкість води в трубі: 1500 м3/год у м/с при 500 мм.</span></p></div>
+    <div class="card"><div class="ico">🕒</div>
+      <h3><span data-l="en">Time and dates</span><span data-l="ru">Время и даты</span><span data-l="uk">Час і дати</span></h3>
+      <p><span data-l="en">Add up hours, pay by the hour, time zones and calendars: 0:45 + 0:30 + 1:15, 15:00 Kyiv in LA, today + 30 days, 12/31/2026 - today in weeks.</span><span data-l="ru">Сложить часы, посчитать оплату по часам, часовые пояса и календарь: 0:45 + 0:30 + 1:15, 15:00 Kyiv in LA, today + 30 days, 31.01.2027 + 1 month.</span><span data-l="uk">Скласти години, порахувати оплату за годину, часові пояси й календар: 0:45 + 0:30 + 1:15, 15:00 Kyiv in LA, today + 30 days, 31.01.2027 + 1 month.</span></p></div>
+    <div class="card"><div class="ico">％</div>
+      <h3><span data-l="en">Percentages the way you say them</span><span data-l="ru">Проценты, как вы их говорите</span><span data-l="uk">Відсотки, як ви їх кажете</span></h3>
+      <p><span data-l="en">100 + 15%, 15% of 800, 20% off 1500. Numbers in any format: 300,000.00, 300 000,00, 1.234.567, 5k, 2.5 million.</span><span data-l="ru">100 + 15%, 15% от 800, 20% off 1500. Числа в любом формате: 300,000.00, 300 000,00, 1.234.567, 5k, 2.5 млн.</span><span data-l="uk">100 + 15%, 15% від 800, 20% off 1500. Числа в будь-якому форматі: 300,000.00, 300 000,00, 1.234.567, 5k, 2.5 мільйон.</span></p></div>
+    <div class="card"><div class="ico">🏷️</div>
+      <h3><span data-l="en">Variables and totals</span><span data-l="ru">Переменные и итоги</span><span data-l="uk">Змінні й підсумки</span></h3>
+      <p><span data-l="en">price = 1250, then use price below. Labels like Rent: 2000, comments with # and //, and prev, total and avg for the lines above.</span><span data-l="ru">цена = 1250 — и дальше просто цена. Подписи вроде Аренда: 2000, комментарии # и //, а пред, итого и среднее — по строкам выше.</span><span data-l="uk">ціна = 1250 — і далі просто ціна. Підписи на кшталт Оренда: 2000, коментарі # і //, а попер, разом і середнє — за рядками вище.</span></p></div>
+    <div class="card"><div class="ico">🧮</div>
+      <h3><span data-l="en">For engineers too</span><span data-l="ru">И для инженеров</span><span data-l="uk">І для інженерів</span></h3>
+      <p><span data-l="en">sqrt, round, sin, cos, ln, log, min, max, sum, pi and e. Powers, factorials, mod. hex, bin, oct and scientific notation.</span><span data-l="ru">sqrt, round, sin, cos, ln, log, min, max, sum, pi и e. Степени, факториал, mod. hex, bin, oct и научная запись.</span><span data-l="uk">sqrt, round, sin, cos, ln, log, min, max, sum, pi та e. Степені, факторіал, mod. hex, bin, oct і наукова нотація.</span></p></div>
+    <div class="card"><div class="ico">⌨️</div>
+      <h3><span data-l="en">Always one key away</span><span data-l="ru">Всегда под одной клавишей</span><span data-l="uk">Завжди під однією клавішею</span></h3>
+      <p><span data-l="en">A global hotkey (⌃⌥= on Mac, Ctrl+Alt+C on Windows) brings it up from anywhere. Lives in the Dock and the menu bar.</span><span data-l="ru">Глобальная клавиша (⌃⌥= на Mac, Ctrl+Alt+C на Windows) вызывает его откуда угодно. Значок в Dock и строке меню.</span><span data-l="uk">Глобальна клавіша (⌃⌥= на Mac, Ctrl+Alt+C на Windows) викликає його звідусіль. Значок у Dock і рядку меню.</span></p></div>
+    <div class="card"><div class="ico">📋</div>
+      <h3><span data-l="en">Copy in one click</span><span data-l="ru">Копирование в один клик</span><span data-l="uk">Копіювання в один клік</span></h3>
+      <p><span data-l="en">Click a result to copy it. ⌘-click an expression or ⇧⌘C for “expression = result”, ⌥⌘C for the whole sheet.</span><span data-l="ru">Клик по результату — скопирован. ⌘-клик по выражению или ⇧⌘C — «выражение = результат», ⌥⌘C — весь лист.</span><span data-l="uk">Клік по результату — скопійовано. ⌘-клік по виразу або ⇧⌘C — «вираз = результат», ⌥⌘C — увесь аркуш.</span></p></div>
+    <div class="card"><div class="ico">🕘</div>
+      <h3><span data-l="en">Nothing gets lost</span><span data-l="ru">Ничего не теряется</span><span data-l="uk">Нічого не губиться</span></h3>
+      <p><span data-l="en">The sheet saves itself. Searchable history on ⌘Y, help with live examples on F1, autocomplete on F5.</span><span data-l="ru">Лист сохраняется сам. История с поиском — ⌘Y, справка с живыми примерами — F1, автодополнение — F5.</span><span data-l="uk">Аркуш зберігається сам. Історія з пошуком — ⌘Y, довідка з живими прикладами — F1, автодоповнення — F5.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2><span data-l="en">Small, fast, private</span><span data-l="ru">Маленький, быстрый, приватный</span><span data-l="uk">Маленький, швидкий, приватний</span></h2>
+    <p class="lead"><span data-l="en">A native Swift app on Mac. Everything stays on your computer; the only network requests fetch exchange rates from open.er-api.com, bank.gov.ua and api.coingecko.com.</span><span data-l="ru">Родное приложение на Swift для Mac. Всё хранится на вашем компьютере; в сеть он ходит только за курсами валют — open.er-api.com, bank.gov.ua и api.coingecko.com.</span><span data-l="uk">Рідний застосунок на Swift для Mac. Усе зберігається на вашому комп'ютері; у мережу він ходить лише по курси валют — open.er-api.com, bank.gov.ua та api.coingecko.com.</span></p>
+    <p class="note"><span data-l="en">There is a command line too:</span><span data-l="ru">Есть и командная строка:</span><span data-l="uk">Є і командний рядок:</span> <code>exocalc "600 usd in uah"</code></p>
+  </div>
+  <div class="shot narrow"><img src="media/sheet.png" width="760" height="788" alt="ExoCalc" loading="lazy"></div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2><span data-l="en">Install</span><span data-l="ru">Установка</span><span data-l="uk">Встановлення</span></h2>
+  <h3>macOS</h3>
+  <ol class="steps">
+    <li><span data-l="en">Download <code>ExoCalc-macOS.zip</code> from <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> and unzip it.</span><span data-l="ru">Скачайте <code>ExoCalc-macOS.zip</code> с <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> и распакуйте.</span><span data-l="uk">Завантажте <code>ExoCalc-macOS.zip</code> з <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> і розпакуйте.</span></li>
+    <li><span data-l="en">Move ExoCalc to the Applications folder.</span><span data-l="ru">Перетащите ExoCalc в папку «Программы».</span><span data-l="uk">Перетягніть ExoCalc у теку «Програми».</span></li>
+    <li><span data-l="en">The first time, open it with a right click → Open, or in System Settings → Privacy &amp; Security → Open Anyway. The app isn't notarized by Apple yet; this is needed only once.</span><span data-l="ru">В первый раз откройте правой кнопкой → «Открыть» или в «Системных настройках» → «Конфиденциальность и безопасность» → «Всё равно открыть». Приложение пока не заверено Apple — это нужно один раз.</span><span data-l="uk">Першого разу відкрийте правою кнопкою → «Відкрити» або в «Системних параметрах» → «Приватність і безпека» → «Однаково відкрити». Застосунок поки не завірений Apple — це потрібно один раз.</span></li>
+  </ol>
+  <h3><span data-l="en">Or with Homebrew</span><span data-l="ru">Или через Homebrew</span><span data-l="uk">Або через Homebrew</span></h3>
+  <pre class="code"><code>brew tap yan/tap https://git.exokey.top/yan/homebrew-tap
+brew trust yan/tap
+brew install --cask exocalc</code></pre>
+  <p class="note"><span data-l="en">Update with <code>brew upgrade --cask exocalc</code>.</span><span data-l="ru">Обновление — <code>brew upgrade --cask exocalc</code>.</span><span data-l="uk">Оновлення — <code>brew upgrade --cask exocalc</code>.</span></p>
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li><span data-l="en">Download <code>ExoCalc_x.y.z_x64-setup.exe</code> from <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> and run it.</span><span data-l="ru">Скачайте <code>ExoCalc_x.y.z_x64-setup.exe</code> с <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> и запустите.</span><span data-l="uk">Завантажте <code>ExoCalc_x.y.z_x64-setup.exe</code> з <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> і запустіть.</span></li>
+    <li><span data-l="en">The installer isn't code-signed yet, so SmartScreen may warn: click More info → Run anyway.</span><span data-l="ru">Установщик пока не подписан, поэтому SmartScreen может предупредить: нажмите «Подробнее» → «Выполнить в любом случае».</span><span data-l="uk">Інсталятор поки не підписаний, тому SmartScreen може попередити: натисніть «Докладніше» → «Усе одно запустити».</span></li>
+  </ol>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="center"><span data-l="en">Questions and answers</span><span data-l="ru">Вопросы и ответы</span><span data-l="uk">Питання й відповіді</span></h2>
+  <div class="faqs">
+    <details class="card faq"><summary><span data-l="en">What is a notepad calculator?</span><span data-l="ru">Что такое калькулятор-блокнот?</span><span data-l="uk">Що таке калькулятор-блокнот?</span></summary>
+      <p><span data-l="en">A calculator where you type on lines of text instead of pressing buttons, like Soulver or Numi. Each line shows its result on the right, you can name values and refer to them later, and the whole calculation stays visible and editable.</span><span data-l="ru">Калькулятор, в котором вы пишете строками текста, а не жмёте кнопки, как в Soulver или Numi. Каждая строка показывает результат справа, значениям можно дать имена и ссылаться на них ниже, а весь расчёт остаётся перед глазами и правится.</span><span data-l="uk">Калькулятор, у якому ви пишете рядками тексту, а не тиснете кнопки, як у Soulver чи Numi. Кожен рядок показує результат праворуч, значенням можна дати імена й посилатися на них нижче, а весь розрахунок лишається перед очима й редагується.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Is ExoCalc free?</span><span data-l="ru">ExoCalc бесплатный?</span><span data-l="uk">ExoCalc безкоштовний?</span></summary>
+      <p><span data-l="en">Yes. ExoCalc is free and open source under the MIT license; the code is on git.exokey.top.</span><span data-l="ru">Да. ExoCalc бесплатный, с открытым кодом под лицензией MIT; код — на git.exokey.top.</span><span data-l="uk">Так. ExoCalc безкоштовний, з відкритим кодом під ліцензією MIT; код — на git.exokey.top.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Does it work offline?</span><span data-l="ru">Работает ли он без интернета?</span><span data-l="uk">Чи працює він без інтернету?</span></summary>
+      <p><span data-l="en">Yes. Everything except fresh exchange rates works offline, and the last rates are kept so currency conversion works offline too.</span><span data-l="ru">Да. Без интернета работает всё, кроме обновления курсов, а последние курсы сохраняются, так что и пересчёт валют работает офлайн.</span><span data-l="uk">Так. Без інтернету працює все, крім оновлення курсів, а останні курси зберігаються, тож і перерахунок валют працює офлайн.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Can I convert hryvnia at the official NBU rate?</span><span data-l="ru">Можно ли считать гривну по официальному курсу НБУ?</span><span data-l="uk">Чи можна рахувати гривню за офіційним курсом НБУ?</span></summary>
+      <p><span data-l="en">Yes. Turn it on in Settings and the hryvnia is converted at the official National Bank of Ukraine rate from bank.gov.ua.</span><span data-l="ru">Да. Включите в настройках — и гривна будет пересчитываться по официальному курсу Национального банка Украины с bank.gov.ua.</span><span data-l="uk">Так. Увімкніть у налаштуваннях — і гривня перераховуватиметься за офіційним курсом Національного банку України з bank.gov.ua.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Which systems and languages are supported?</span><span data-l="ru">Какие системы и языки поддерживаются?</span><span data-l="uk">Які системи й мови підтримуються?</span></summary>
+      <p><span data-l="en">macOS 12 Monterey and newer on Apple silicon and Intel Macs, and Windows 10 and 11. It understands English, Ukrainian and Russian words, and the app itself speaks all three.</span><span data-l="ru">macOS 12 Monterey и новее на Mac с Apple silicon и Intel, а также Windows 10 и 11. Понимает слова на английском, украинском и русском, и само приложение — на всех трёх языках.</span><span data-l="uk">macOS 12 Monterey і новіші на Mac з Apple silicon та Intel, а також Windows 10 і 11. Розуміє слова англійською, українською й російською, і сам застосунок — усіма трьома мовами.</span></p></details>
+  </div>
+</div></section>
+
+<section id="more"><div class="wrap">
+  <h2 class="center"><span data-l="en">More apps for your Mac</span><span data-l="ru">Ещё приложения для Mac</span><span data-l="uk">Ще застосунки для Mac</span></h2>
+  <div class="apps">
+    <a class="card app" href="https://exokey.top" data-event="exokey">
+      <svg class="appicon" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#161A22"/><g transform="translate(20 20) scale(.6667)"><path d="M86 10 H38 A28 28 0 0 0 10 38 V82 A28 28 0 0 0 38 110 H82 A28 28 0 0 0 110 82 V34" fill="none" stroke="#F2F4F8" stroke-width="12" stroke-linecap="round"/><circle cx="101" cy="19" r="8" fill="#3DD68C"/><path d="M40 49 H78 M69 40 L78 49 L69 58 M80 71 H42 M51 62 L42 71 L51 80" fill="none" stroke="#3DD68C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <div>
+        <h3>ExoKey</h3>
+        <p><span data-l="en">Typed in the wrong layout? ExoKey switches English, Ukrainian and Russian by itself and fixes the text, with local AI autocomplete. Fully offline.</span><span data-l="ru">Набрали не в той раскладке? ExoKey сам переключает английскую, украинскую и русскую и исправляет текст, плюс локальное AI-автодополнение. Полностью офлайн.</span><span data-l="uk">Набрали не в тій розкладці? ExoKey сам перемикає англійську, українську й російську та виправляє текст, плюс локальне AI-автодоповнення. Повністю офлайн.</span></p>
+        <p class="brewline"><code>brew install --cask exokey</code></p>
+        <span class="more-link">exokey.top →</span>
+      </div>
+    </a>
+    <a class="card app" href="https://exocommander.top" data-event="exocommander">
+      <img class="appicon" src="media/exocommander.png" width="64" height="64" alt="">
+      <div>
+        <h3>ExoCommander</h3>
+        <p><span data-l="en">A two-panel file manager for Mac in the spirit of Total Commander and Far Manager: F-keys, SFTP, archives as folders, a command line under the panels.</span><span data-l="ru">Двухпанельный файловый менеджер для Mac в духе Total Commander и Far Manager: F-клавиши, SFTP, архивы как папки, командная строка под панелями.</span><span data-l="uk">Двопанельний файловий менеджер для Mac у дусі Total Commander і Far Manager: F-клавіші, SFTP, архіви як теки, командний рядок під панелями.</span></p>
+        <p class="brewline"><code>brew install --cask exocommander</code></p>
+        <span class="more-link">exocommander.top →</span>
+      </div>
+    </a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 ExoCalc · MIT</span>
+  <span><a href="https://git.exokey.top/yan/ExoCalc">git.exokey.top</a> · <a href="https://exokey.top/feedback/?product=exocalc"><span data-l="en">Feedback</span><span data-l="ru">Отзывы и ошибки</span><span data-l="uk">Відгуки та помилки</span></a> · <a href="https://exokey.top">ExoKey</a> · <a href="https://exocommander.top">ExoCommander</a></span>
+</div></footer>
+<script>
+document.querySelectorAll('[data-event]').forEach(function (a) {
+  a.addEventListener('click', function () { if (window.dataLayer) window.dataLayer.push({ event: a.dataset.event + '_click' }); });
+});
+</script>
+</body>
+</html>

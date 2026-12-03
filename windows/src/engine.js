@@ -320,6 +320,13 @@ class Lexer {
         if (j > i + 2) return [parseInt(s.slice(i + 2, j), radix), j];
       }
     }
+    // Leading zero means a fraction: 0123 → 0.123, 007 → 0.07 (not when a separator follows: 01.5, 01,5).
+    if (s[i] === "0" && i + 1 < n && isDigit(this.code(i + 1))) {
+      let j = i + 1;
+      while (j < n && isDigit(this.code(j))) j++;
+      const sepFollows = j + 1 < n && (s[j] === "," || s[j] === "." || s[j] === "'") && isDigit(this.code(j + 1));
+      if (!sepFollows) return [Number("0." + s.slice(i + 1, j)), j];
+    }
     const groups = [], seps = [], ends = [];
     const readDigits = () => { let g = ""; while (i < n && isDigit(this.code(i))) { g += s[i]; i++; } return g; };
     groups.push(readDigits()); ends.push(i);
@@ -1283,3 +1290,15 @@ export class Engine {
       .sort((a, b) => a.length - b.length || a.localeCompare(b));
   }
 }
+
+// Typing helpers shared by the editors (mirror of Swift `Typing`).
+// Where to put a decimal separator when a number like "0123" is finished:
+// "333-0123" → 4, giving "333-0.123". `before` is the line text up to the caret.
+export function leadingZeroFix(before) {
+  const m = before.match(/(?:^|[^\p{L}\d_.,:'\/])0\d+$/u);
+  if (!m || /\d{4}-0\d*$/.test(before)) return null;
+  return m.index + (m[0][0] === "0" ? 0 : 1) + 1;
+}
+
+// Characters that finish a number ("/", ".", ":" do not: dates and times).
+export function finishesNumber(c) { return " +-−*×÷·^%=);\n\t".includes(c); }

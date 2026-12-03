@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: jandiradmin.ExoCalc
+PackageVersion: 1.3.3
+InstallerType: nullsoft
+Scope: user
+UpgradeBehavior: install
+ReleaseDate: 2026-11-12
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/jandiradmin/ExoCalc/releases/download/v1.3.3/ExoCalc_1.3.3_x64-setup.exe
+  InstallerSha256: D0F2E52212BAF1D8A8CF04F98E1039AEE12D87ECDB2E3693190EE24F2095E6E4
+ManifestType: installer
+ManifestVersion: 1.9.0

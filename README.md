@@ -56,6 +56,15 @@ Windows: `cd windows && npm ci && npx tauri build` (Rust and Node.js required).
 
 Everything is stored locally in `~/Library/Application Support/ExoCalc/`. The only network requests fetch exchange rates from open.er-api.com, bank.gov.ua and api.coingecko.com.
 
+### Code signing policy
+
+Windows releases are built by [GitHub Actions](.github/workflows/windows.yml) from this repository. Free code signing is provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Yan Hordashevskyy](https://github.com/jandiradmin)
+- Approvers: [Yan Hordashevskyy](https://github.com/jandiradmin)
+
+Privacy: ExoCalc does not send any personal data. Network requests are made only to fetch exchange rates (open.er-api.com, bank.gov.ua, api.coingecko.com, api.coinbase.com) and to check GitHub Releases for updates.
+
 ---
 
 ## Українська

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExoCalc — notepad calculator for Mac and Windows with currencies, crypto and units</title>
+<meta name="description" content="ExoCalc is a free notepad calculator for macOS and Windows: type calculations line by line in plain words and see results on the right. Currency and crypto conversion, the NBU hryvnia rate, unit conversion, percentages, time and dates, variables and totals. A Soulver and Numi alternative.">
+<meta name="keywords" content="notepad calculator, calculator for Mac, text calculator, natural language calculator, currency converter Mac, unit converter, crypto calculator, Soulver alternative, Numi alternative, calculator for Windows">
+<link rel="canonical" href="https://exocalc.top/">
+<link rel="alternate" hreflang="en" href="https://exocalc.top/">
+<link rel="alternate" hreflang="uk" href="https://exocalc.top/uk/">
+<link rel="alternate" hreflang="ru" href="https://exocalc.top/ru/">
+<link rel="alternate" hreflang="x-default" href="https://exocalc.top/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExoCalc">
+<meta property="og:title" content="ExoCalc — notepad calculator for Mac and Windows with currencies, crypto and units">
+<meta property="og:description" content="ExoCalc is a free notepad calculator for macOS and Windows: type calculations line by line in plain words and see results on the right. Currency and crypto conversion, the NBU hryvnia rate, unit conversion, percentages, time and dates, variables and totals. A Soulver and Numi alternative.">
+<meta property="og:image" content="https://exocalc.top/media/sheet.png">
+<meta property="og:url" content="https://exocalc.top/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/favicon.ico" sizes="48x48">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="manifest" href="media/site.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ExoCalc",
+  "operatingSystem": "macOS 12 or later, Windows 10/11",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Calculator",
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "USD"
+  },
+  "description": "ExoCalc is a free notepad calculator for macOS and Windows: type calculations line by line in plain words and see results on the right. Currency and crypto conversion, the NBU hryvnia rate, unit conversion, percentages, time and dates, variables and totals. A Soulver and Numi alternative.",
+  "url": "https://exocalc.top/",
+  "downloadUrl": "https://git.exokey.top/yan/ExoCalc/releases/latest",
+  "image": "https://exocalc.top/media/sheet.png",
+  "screenshot": [
+   "https://exocalc.top/media/sheet.png"
+  ],
+  "inLanguage": [
+   "en",
+   "uk",
+   "ru"
+  ]
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "What is a notepad calculator?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "A calculator where you type on lines of text instead of pressing buttons, like Soulver or Numi. Each line shows its result on the right, you can name values and refer to them later, and the whole calculation stays visible and editable."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Is ExoCalc free?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. ExoCalc is free and open source under the MIT license; the code is on git.exokey.top."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Does it work offline?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. Everything except fresh exchange rates works offline, and the last rates are kept so currency conversion works offline too."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Can I convert hryvnia at the official NBU rate?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. Turn it on in Settings and the hryvnia is converted at the official National Bank of Ukraine rate from bank.gov.ua."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Which systems and languages are supported?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "macOS 12 Monterey and newer on Apple silicon and Intel Macs, and Windows 10 and 11. It understands English, Ukrainian and Russian words, and the app itself speaks all three."
+    }
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="brand" href="./"><img src="media/favicon.svg" width="28" height="28" alt=""> ExoCalc</a>
+  <nav class="nav">
+    <a href="#features"><span data-l="en">Features</span></a>
+    <a href="#install"><span data-l="en">Install</span></a>
+    <a href="#faq"><span data-l="en">FAQ</span></a>
+  </nav>
+  <nav class="langs" aria-label="Language"><a href="./" hreflang="en" lang="en" data-lang="en" aria-current="true">EN</a><a href="uk/" hreflang="uk" lang="uk" data-lang="uk">UA</a><a href="ru/" hreflang="ru" lang="ru" data-lang="ru">RU</a></nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <img class="icon" src="media/icon.svg" width="112" height="112" alt="ExoCalc">
+  <h1>
+    <span data-l="en">Write it down.<br>The answer is already there.</span>
+    
+    
+  </h1>
+  <p class="lead">
+    <span data-l="en">ExoCalc is a notepad calculator for Mac and Windows. Type calculations line by line in plain words: currencies and crypto, units, percentages, time and dates. Results appear on the right as you type.</span>
+    
+    
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://git.exokey.top/yan/ExoCalc/releases/latest" data-event="download">
+      <span data-l="en">Download for macOS</span></a>
+    <a class="btn ghost" href="https://git.exokey.top/yan/ExoCalc/releases/latest" data-event="download_windows">
+      <span data-l="en">Download for Windows</span></a>
+  </div>
+  <p class="note">
+    <span data-l="en">Free and open source (MIT) · macOS 12 or later, Apple silicon and Intel · Windows 10 and 11 · English, Українська, Русский</span>
+    
+    
+  </p>
+
+  <div class="sheet" data-l="en" aria-label="Examples">
+    <div class="row"><span class="ex">100 + 15%</span><span class="res">115</span></div>
+    <div class="row"><span class="ex">20% off 1500</span><span class="res">1,200</span></div>
+    <div class="row"><span class="ex">100 km in miles</span><span class="res">62.14 mi</span></div>
+    <div class="row"><span class="ex">18 celsius in fahrenheit</span><span class="res">64.4 °F</span></div>
+    <div class="row"><span class="ex">18:45 - 9:30</span><span class="res">9:15</span></div>
+    <div class="row"><span class="ex">8:30 * $25</span><span class="res">212.5 USD</span></div>
+    <div class="row"><span class="ex">45 m2 * 2.8 m</span><span class="res">126 m³</span></div>
+    <div class="row"><span class="ex">2.5 million / 12</span><span class="res">208,333.33</span></div>
+    <div class="row"><span class="ex">255 in hex</span><span class="res">0xFF</span></div>
+  </div>
+  
+  
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="center">
+    <h2><span data-l="en">A calculator that reads like a note</span></h2>
+    <p class="lead"><span data-l="en">No buttons to hunt for. Write what you mean, keep the whole calculation in front of you, change any line and everything below updates.</span></p>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ico">💱</div>
+      <h3><span data-l="en">Currencies and crypto</span></h3>
+      <p><span data-l="en">About 160 currencies plus BTC, ETH, USDT, SOL, TON and more: 600 usd in uah, $20 + €15. The hryvnia at the official NBU rate if you like. Rates are cached for offline use.</span></p></div>
+    <div class="card"><div class="ico">📏</div>
+      <h3><span data-l="en">Units of everything</span></h3>
+      <p><span data-l="en">Length, area, volume, mass, temperature, data, speed, energy, power, pressure, fuel economy, flow rate. Even the speed of water in a pipe: 1500 m3/h in m/s at 500 mm.</span></p></div>
+    <div class="card"><div class="ico">🕒</div>
+      <h3><span data-l="en">Time and dates</span></h3>
+      <p><span data-l="en">Add up hours, pay by the hour, time zones and calendars: 0:45 + 0:30 + 1:15, 15:00 Kyiv in LA, today + 30 days, 12/31/2026 - today in weeks.</span></p></div>
+    <div class="card"><div class="ico">％</div>
+      <h3><span data-l="en">Percentages the way you say them</span></h3>
+      <p><span data-l="en">100 + 15%, 15% of 800, 20% off 1500. Numbers in any format: 300,000.00, 300 000,00, 1.234.567, 5k, 2.5 million.</span></p></div>
+    <div class="card"><div class="ico">🏷️</div>
+      <h3><span data-l="en">Variables and totals</span></h3>
+      <p><span data-l="en">price = 1250, then use price below. Labels like Rent: 2000, comments with # and //, and prev, total and avg for the lines above.</span></p></div>
+    <div class="card"><div class="ico">🧮</div>
+      <h3><span data-l="en">For engineers too</span></h3>
+      <p><span data-l="en">sqrt, round, sin, cos, ln, log, min, max, sum, pi and e. Powers, factorials, mod. hex, bin, oct and scientific notation.</span></p></div>
+    <div class="card"><div class="ico">⌨️</div>
+      <h3><span data-l="en">Always one key away</span></h3>
+      <p><span data-l="en">A global hotkey (⌃⌥= on Mac, Ctrl+Alt+C on Windows) brings it up from anywhere. Lives in the Dock and the menu bar.</span></p></div>
+    <div class="card"><div class="ico">📋</div>
+      <h3><span data-l="en">Copy in one click</span></h3>
+      <p><span data-l="en">Click a result to copy it. ⌘-click an expression or ⇧⌘C for “expression = result”, ⌥⌘C for the whole sheet.</span></p></div>
+    <div class="card"><div class="ico">🕘</div>
+      <h3><span data-l="en">Nothing gets lost</span></h3>
+      <p><span data-l="en">The sheet saves itself. Searchable history on ⌘Y, help with live examples on F1, autocomplete on F5.</span></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2><span data-l="en">Small, fast, private</span></h2>
+    <p class="lead"><span data-l="en">A native Swift app on Mac. Everything stays on your computer; the only network requests fetch exchange rates from open.er-api.com, bank.gov.ua and api.coingecko.com.</span></p>
+    <p class="note"><span data-l="en">There is a command line too:</span> <code>exocalc "600 usd in uah"</code></p>
+  </div>
+  <div class="shot narrow"><img src="media/sheet.png" width="760" height="788" alt="ExoCalc" loading="lazy"></div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2><span data-l="en">Install</span></h2>
+  <h3>macOS</h3>
+  <ol class="steps">
+    <li><span data-l="en">Download <code>ExoCalc-macOS.zip</code> from <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> and unzip it.</span></li>
+    <li><span data-l="en">Move ExoCalc to the Applications folder.</span></li>
+    <li><span data-l="en">The first time, open it with a right click → Open, or in System Settings → Privacy &amp; Security → Open Anyway. The app isn't notarized by Apple yet; this is needed only once.</span></li>
+  </ol>
+  <h3><span data-l="en">Or with Homebrew</span></h3>
+  <pre class="code"><code>brew tap yan/tap https://git.exokey.top/yan/homebrew-tap
+brew trust yan/tap
+brew install --cask exocalc</code></pre>
+  <p class="note"><span data-l="en">Update with <code>brew upgrade --cask exocalc</code>.</span></p>
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li><span data-l="en">Download <code>ExoCalc_x.y.z_x64-setup.exe</code> from <a href="https://git.exokey.top/yan/ExoCalc/releases/latest">git.exokey.top</a> and run it.</span></li>
+    <li><span data-l="en">The installer isn't code-signed yet, so SmartScreen may warn: click More info → Run anyway.</span></li>
+  </ol>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="center"><span data-l="en">Questions and answers</span></h2>
+  <div class="faqs">
+    <details class="card faq"><summary><span data-l="en">What is a notepad calculator?</span></summary>
+      <p><span data-l="en">A calculator where you type on lines of text instead of pressing buttons, like Soulver or Numi. Each line shows its result on the right, you can name values and refer to them later, and the whole calculation stays visible and editable.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Is ExoCalc free?</span></summary>
+      <p><span data-l="en">Yes. ExoCalc is free and open source under the MIT license; the code is on git.exokey.top.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Does it work offline?</span></summary>
+      <p><span data-l="en">Yes. Everything except fresh exchange rates works offline, and the last rates are kept so currency conversion works offline too.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Can I convert hryvnia at the official NBU rate?</span></summary>
+      <p><span data-l="en">Yes. Turn it on in Settings and the hryvnia is converted at the official National Bank of Ukraine rate from bank.gov.ua.</span></p></details>
+    <details class="card faq"><summary><span data-l="en">Which systems and languages are supported?</span></summary>
+      <p><span data-l="en">macOS 12 Monterey and newer on Apple silicon and Intel Macs, and Windows 10 and 11. It understands English, Ukrainian and Russian words, and the app itself speaks all three.</span></p></details>
+  </div>
+</div></section>
+
+<section id="more"><div class="wrap">
+  <h2 class="center"><span data-l="en">More apps for your Mac</span></h2>
+  <div class="apps">
+    <a class="card app" href="https://exokey.top" data-event="exokey">
+      <svg class="appicon" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#161A22"/><g transform="translate(20 20) scale(.6667)"><path d="M86 10 H38 A28 28 0 0 0 10 38 V82 A28 28 0 0 0 38 110 H82 A28 28 0 0 0 110 82 V34" fill="none" stroke="#F2F4F8" stroke-width="12" stroke-linecap="round"/><circle cx="101" cy="19" r="8" fill="#3DD68C"/><path d="M40 49 H78 M69 40 L78 49 L69 58 M80 71 H42 M51 62 L42 71 L51 80" fill="none" stroke="#3DD68C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <div>
+        <h3>ExoKey</h3>
+        <p><span data-l="en">Typed in the wrong layout? ExoKey switches English, Ukrainian and Russian by itself and fixes the text, with local AI autocomplete. Fully offline.</span></p>
+        <p class="brewline"><code>brew install --cask exokey</code></p>
+        <span class="more-link">exokey.top →</span>
+      </div>
+    </a>
+    <a class="card app" href="https://exocommander.top" data-event="exocommander">
+      <img class="appicon" src="media/exocommander.png" width="64" height="64" alt="">
+      <div>
+        <h3>ExoCommander</h3>
+        <p><span data-l="en">A two-panel file manager for Mac in the spirit of Total Commander and Far Manager: F-keys, SFTP, archives as folders, a command line under the panels.</span></p>
+        <p class="brewline"><code>brew install --cask exocommander</code></p>
+        <span class="more-link">exocommander.top →</span>
+      </div>
+    </a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 ExoCalc · MIT</span>
+  <span><a href="https://git.exokey.top/yan/ExoCalc">git.exokey.top</a> · <a href="https://exokey.top/feedback/?product=exocalc"><span data-l="en">Feedback</span></a> · <a href="https://exokey.top">ExoKey</a> · <a href="https://exocommander.top">ExoCommander</a></span>
+</div></footer>
+<script>
+document.querySelectorAll('[data-event]').forEach(function (a) {
+  a.addEventListener('click', function () { if (window.dataLayer) window.dataLayer.push({ event: a.dataset.event + '_click' }); });
+});
+</script>
+</body>
+</html>

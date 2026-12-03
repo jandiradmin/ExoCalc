@@ -202,9 +202,49 @@ final class CalcTextView: NSTextView {
         onEscape?()
     }
 
+    /// Enter never splits a line: it moves to the empty last line of the sheet (adding one if needed).
+    /// Shift/Option+Enter inserts a plain line break.
+    /// "0123" + space/operator/Enter → "0.123" (separator from settings).
+    private func fixLeadingZero() {
+        let sel = selectedRange()
+        guard sel.length == 0, !hasMarkedText() else { return }
+        let ns = string as NSString
+        let lineStart = ns.lineRange(for: NSRange(location: sel.location, length: 0)).location
+        let before = ns.substring(with: NSRange(location: lineStart, length: sel.location - lineStart))
+        guard let off = Typing.leadingZeroFix(before) else { return }
+        let sep = UserDefaults.standard.string(forKey: "decimalSeparator") == "," ? "," : "."
+        let at = NSRange(location: lineStart + off, length: 0)
+        setSelectedRange(at)
+        super.insertText(sep, replacementRange: at)
+        setSelectedRange(NSRange(location: sel.location + 1, length: 0))
+    }
+
+    override func insertText(_ s: Any, replacementRange r: NSRange) {
+        let str = (s as? String) ?? (s as? NSAttributedString)?.string ?? ""
+        if r.location == NSNotFound, str.count == 1, let c = str.first, Typing.finishesNumber(c) {
+            fixLeadingZero()
+        }
+        super.insertText(s, replacementRange: r)
+    }
+
     override func insertNewline(_ sender: Any?) {
+        fixLeadingZero()
         onNewline?(currentLine)
-        super.insertNewline(sender)
+        let mods = NSApp.currentEvent?.modifierFlags ?? []
+        if mods.contains(.shift) || mods.contains(.option) {
+            super.insertNewline(sender)
+            return
+        }
+        let ns = string as NSString
+        let lastStart = ns.range(of: "\n", options: .backwards).location
+        let last = lastStart == NSNotFound ? string : ns.substring(from: lastStart + 1)
+        let end = NSRange(location: ns.length, length: 0)
+        setSelectedRange(end)
+        if !last.trimmingCharacters(in: .whitespaces).isEmpty {
+            insertText("\n", replacementRange: end)
+        }
+        scrollRangeToVisible(selectedRange())
+        enclosingScrollView?.contentView.needsDisplay = true
     }
 
     override func completions(forPartialWordRange charRange: NSRange,

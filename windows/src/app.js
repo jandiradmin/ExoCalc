@@ -1,4 +1,4 @@
-import { Engine, RateStore, L10n, tr, addStrings, resolveLang } from "./engine.js";
+import { Engine, RateStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber } from "./engine.js";
 import * as P from "./platform.js";
 
 // Windows-specific texts (keys differ from macOS: Ctrl instead of ⌘).
@@ -261,6 +261,17 @@ function replaceRange(start, end, text) {
   ta.setSelectionRange(start, end);
   if (!document.execCommand("insertText", false, text)) ta.setRangeText(text, start, end, "end");
   onInput();
+}
+
+// "0123" + space/operator/Enter → "0.123" (separator from settings).
+function fixLeadingZero() {
+  const p = ta.selectionStart;
+  if (p !== ta.selectionEnd) return;
+  const v = ta.value, ls = v.lastIndexOf("\n", p - 1) + 1;
+  const off = leadingZeroFix(v.slice(ls, p));
+  if (off == null) return;
+  replaceRange(ls + off, ls + off, settings.decimalSeparator === "," ? "," : ".");
+  ta.setSelectionRange(p + 1, p + 1);
 }
 
 function insertLine(s) {
@@ -647,7 +658,18 @@ document.addEventListener("keydown", (e) => {
   if (ctrl && k === "0") { e.preventDefault(); settings.fontSize = 15; applySettings(); saveSettings(); return; }
   if (document.activeElement !== ta || panel) return;
   if (k === "Tab" && !e.shiftKey) { if (complete()) e.preventDefault(); else { e.preventDefault(); replaceRange(ta.selectionStart, ta.selectionEnd, "    "); } return; }
-  if (k === "Enter") addHistory(currentLine());
+  if (!e.isComposing && !e.ctrlKey && !e.metaKey && (k === "Enter" || (k.length === 1 && finishesNumber(k)))) fixLeadingZero();
+  if (k === "Enter") {
+    addHistory(currentLine());
+    if (e.shiftKey || e.altKey || e.isComposing) return; // Shift/Alt+Enter: plain line break
+    // Enter never splits a line: go to the empty last line of the sheet (adding one if needed).
+    e.preventDefault();
+    const v = ta.value;
+    const last = v.slice(v.lastIndexOf("\n") + 1);
+    if (last.trim()) replaceRange(v.length, v.length, "\n");
+    else { ta.setSelectionRange(v.length, v.length); updateStatus(); }
+    ensureCaretVisible();
+  }
 });
 
 window.addEventListener("blur", () => {

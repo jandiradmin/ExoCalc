@@ -208,6 +208,14 @@ struct Lexer {
             }
         }
 
+        // Leading zero means a fraction: 0123 → 0.123, 007 → 0.07 (not when a separator follows: 01.5, 01,5).
+        if s[i] == 48 && i + 1 < n && Lexer.isDigit(s[i + 1]) {
+            var j = i + 1
+            while j < n && Lexer.isDigit(s[j]) { j += 1 }
+            let sepFollows = j + 1 < n && (s[j] == 44 || s[j] == 46 || s[j] == 39) && Lexer.isDigit(s[j + 1])
+            if !sepFollows, let v = Double("0." + str(i + 1, j)) { return (v, j) }
+        }
+
         // Collect digit groups and the separators between them.
         // Understands 300,000.00 · 300 000,00 · 30000,00 · 1.234.567 · 1'000 regardless of settings.
         var groupsArr: [String] = []
@@ -309,5 +317,27 @@ struct Lexer {
             out += "." + g[d + 1]
         }
         return out.isEmpty ? nil : out
+    }
+}
+
+/// Typing helpers shared by the editors.
+public enum Typing {
+    private static let leadingZero = try! NSRegularExpression(
+        pattern: #"(?:^|[^\p{L}\d_.,:'/])(0)\d+$"#)
+    private static let isoDate = try! NSRegularExpression(pattern: #"\d{4}-0\d*$"#)
+
+    /// Where to put a decimal separator when a number like "0123" is finished
+    /// (the user typed a space, an operator or Enter right after it): "333-0123" → 4, giving "333-0.123".
+    /// Returns a UTF-16 offset in `before` (text of the line up to the caret), or nil.
+    public static func leadingZeroFix(_ before: String) -> Int? {
+        let r = NSRange(location: 0, length: (before as NSString).length)
+        guard let m = leadingZero.firstMatch(in: before, range: r),
+              isoDate.firstMatch(in: before, range: r) == nil else { return nil }
+        return m.range(at: 1).location + 1
+    }
+
+    /// Characters that finish a number and trigger `leadingZeroFix` ("/", ".", ":" do not: dates and times).
+    public static func finishesNumber(_ c: Character) -> Bool {
+        " +-−*×÷·^%=);\n\t".contains(c)
     }
 }
