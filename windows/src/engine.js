@@ -192,10 +192,12 @@ export class UnitRegistry {
     if (sameUnit(from, to)) return v;
     if (from.dim !== to.dim) throw new CalcError(tr("cantConvert", from.id, to.id));
     if (from.dim === "currency") {
-      const a = this.rates.perUSD[from.id], b = this.rates.perUSD[to.id];
+      // Pinned rates of the line being calculated, falling back to the live ones.
+      const rate = (code) => (this.rateLookup ? this.rateLookup(code) : undefined) ?? this.rates.perUSD[code];
+      const a = rate(from.id), b = rate(to.id);
       if (!(a > 0) || b === undefined) {
         if (Object.keys(this.rates.perUSD).length <= 1) throw new CalcError(tr("noRates"));
-        throw new CalcError(tr("noRate", this.rates.perUSD[from.id] === undefined ? from.id : to.id));
+        throw new CalcError(tr("noRate", rate(from.id) === undefined ? from.id : to.id));
       }
       return (v / a) * b;
     }
@@ -416,6 +418,9 @@ export const FUNC_ALIASES = {
   min: "min", max: "max", avg: "avg", average: "avg", sum: "sum", fact: "fact", root: "root",
 };
 const PREFIX_FUNCS = new Set(["sqrt", "cbrt", "abs", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "ln", "log", "log2", "exp", "fact"]);
+const RANDOM_WORDS = new Set(["random", "rand", "rnd", "рандом", "случайное", "случайно", "случайный", "випадкове", "випадково", "випадковий"]);
+const RANGE_FROM_WORDS = new Set(["from", "от", "від", "з"]);
+const RANGE_TO_WORDS = new Set(["to", "до", "по"]);
 const PREV_WORDS = new Set(["prev", "ans", "пред", "попер"]);
 const SUM_WORDS = new Set(["sum", "total", "итого", "сумма", "всего", "разом", "підсумок", "усього", "всього"]);
 const AVG_WORDS = new Set(["avg", "average", "среднее", "середнє"]);
@@ -460,6 +465,7 @@ class Parser {
     if (CONSTANTS[low] !== undefined) return true;
     if (tok.text === "√") return true;
     if (FUNC_ALIASES[low] && this.at(this.i + 1).kind === "lparen") return true;
+    if (RANDOM_WORDS.has(low) && this.at(this.i + 1).kind === "lparen") return true;
     return false;
   }
   isVarName(s) {
@@ -754,21 +760,36 @@ class Parser {
       if (!Number.isInteger(day) || !validDate(year, month, day)) throw new CalcError(tr("badDate"));
       return DATE(daysFromCivil(year, month, day));
     }
+    if (RANDOM_WORDS.has(low)) {
+      this.mark(this.i, this.i, "function");
+      this.i++;
+      let args = [];
+      if (this.cur.kind === "lparen") {
+        this.i++;
+        args = this.parseArgs();
+      } else {
+        // "random 1 to 100", "random от 1 до 100", "random 6"
+        if (this.cur.kind === "ident" && RANGE_FROM_WORDS.has(this.cur.text.toLowerCase()) && this.startsOperand(this.at(this.i + 1))) {
+          this.mark(this.i, this.i, "keyword");
+          this.i++;
+        }
+        if (this.startsOperand(this.cur)) {
+          args.push(this.parseExpr());
+          if (this.cur.kind === "ident" && RANGE_TO_WORDS.has(this.cur.text.toLowerCase()) && this.startsOperand(this.at(this.i + 1))) {
+            this.mark(this.i, this.i, "keyword");
+            this.i++;
+            args.push(this.parseExpr());
+          }
+        }
+      }
+      return this.randomValue(args);
+    }
     const f = FUNC_ALIASES[low];
     if (f) {
       if (this.at(this.i + 1).kind === "lparen") {
         this.mark(this.i, this.i, "function");
         this.i += 2;
-        const args = [];
-        if (this.cur.kind === "rparen") this.i++;
-        else for (;;) {
-          args.push(this.parseConversion());
-          if (this.cur.kind === "sep") { this.i++; continue; }
-          if (this.cur.kind === "rparen") { this.i++; break; }
-          if (this.cur.kind === "eof") break;
-          throw new CalcError(tr("expectedParen"));
-        }
-        return this.callFunc(f, args);
+        return this.callFunc(f, this.parseArgs());
       }
       if (PREFIX_FUNCS.has(f) && this.startsOperand(this.at(this.i + 1))) {
         this.mark(this.i, this.i, "function");
@@ -802,6 +823,40 @@ class Parser {
       return V(1, m[0]);
     }
     throw new CalcError(tr("unknown", name));
+  }
+  // Arguments after "(" up to and including ")".
+  parseArgs() {
+    const args = [];
+    if (this.cur.kind === "rparen") { this.i++; return args; }
+    for (;;) {
+      args.push(this.parseConversion());
+      if (this.cur.kind === "sep") { this.i++; continue; }
+      if (this.cur.kind === "rparen") { this.i++; break; }
+      if (this.cur.kind === "eof") break;
+      throw new CalcError(tr("expectedParen"));
+    }
+    return args;
+  }
+  // random → [0, 1); random(n) → whole 1…n; random(a; b) → whole a…b, or fractional if a or b is.
+  randomValue(args) {
+    const plain = (v) => {
+      if (v.unit || v.kind !== "plain") throw new CalcError(tr("plainArg", "random"));
+      return v.isPercent ? v.num / 100 : v.num;
+    };
+    const isWhole = (x) => Number.isInteger(x) && Math.abs(x) < 9e15;
+    let lo = 0, hi = 1, whole = false;
+    if (args.length === 1) {
+      hi = plain(args[0]);
+      if (isWhole(hi) && hi >= 1) { lo = 1; whole = true; }
+    } else if (args.length === 2) {
+      lo = plain(args[0]); hi = plain(args[1]);
+      if (lo > hi) [lo, hi] = [hi, lo];
+      whole = isWhole(lo) && isWhole(hi);
+    } else if (args.length > 2) throw new CalcError(tr("randomUsage"));
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) throw new CalcError(tr("randomUsage"));
+    const r = this.ctx.nextRandom();
+    if (whole) return V(Math.min(hi, lo + Math.floor(r * (hi - lo + 1))));
+    return V(lo + r * (hi - lo));
   }
   blockAggregate() {
     let acc = null, n = 0;
@@ -1131,6 +1186,66 @@ export function defaultSettings() {
   return { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };
 }
 
+// Evaluation state shared by the lines of a sheet.
+class Context {
+  constructor(tz, randomSource) {
+    this.vars = new Map(); this.prev = null; this.block = []; this.localTz = tz;
+    this.timeUsed = false;   // the line read the current date/time (so it gets pinned)
+    this.pin = null;         // the line's pinned outside values (null: nothing is pinned)
+    this.pinDirty = false;
+    this.randomIndex = 0;
+    this.randomSource = randomSource || Math.random;
+  }
+  setTime(d) {
+    const t = Math.floor(d.getTime() / 1000) + tzOffset(this.localTz, d);
+    this._now = d;
+    this._today = Math.floor(t / 86400);
+    this._nowSec = Math.floor((((t % 86400) + 86400) % 86400) / 60) * 60;
+  }
+  get now() { this.timeUsed = true; return this._now; }
+  get today() { this.timeUsed = true; return this._today; }
+  get nowSec() { this.timeUsed = true; return this._nowSec; }
+  // Next random number of the line: the pinned one if there is one, otherwise a new one (pinned).
+  nextRandom() {
+    const k = this.randomIndex++;
+    const p = this.pin;
+    if (!p) return this.randomSource();
+    if (p.n && k < p.n.length) return p.n[k];
+    const x = this.randomSource();
+    p.n = [...(p.n || []), x];
+    this.pinDirty = true;
+    return x;
+  }
+}
+
+const pinEmpty = (p) => p.t == null && !(p.r && Object.keys(p.r).length) && !(p.n && p.n.length);
+
+// What each line took from the outside world the first time it was calculated
+// (rates, current time, random numbers), keyed by line text and occurrence number.
+export class PinStore {
+  constructor(data = null) {
+    this.pins = data && typeof data === "object" ? data : {};
+    this.changed = false;
+  }
+  static key(text, nth) { return nth + "\u0001" + text.trim(); }
+  get count() { return Object.keys(this.pins).length; }
+  pin(key) { return this.pins[key] || {}; }
+  replace(fresh, dirty) {
+    const old = this.pins;
+    if (dirty || Object.keys(fresh).length !== Object.keys(old).length || Object.keys(fresh).some((k) => !old[k])) this.changed = true;
+    this.pins = fresh;
+  }
+  // Forgets all pinned rates (e.g. the rate source was switched); random numbers and times stay.
+  clearRates() {
+    for (const [k, p] of Object.entries(this.pins)) {
+      if (p.r) { delete p.r; this.changed = true; }
+      if (pinEmpty(p)) delete this.pins[k];
+    }
+  }
+  clear() { if (this.count) this.changed = true; this.pins = {}; }
+  toJSON() { return this.pins; }
+}
+
 export class Engine {
   constructor(rates) {
     this.rates = rates;
@@ -1139,14 +1254,49 @@ export class Engine {
     this.lastVariables = [];
     this.now = () => new Date();       // overridable in tests
     this.timeZone = null;              // null = system zone
+    this.randomSource = Math.random;   // overridable in tests
   }
 
-  evaluate(lines, recordVariables = false) {
+  // Evaluates a whole sheet. Lines share variables, `prev` and `sum`.
+  // With `pins`, each line keeps the rates, time and random numbers of its first calculation
+  // until its text changes.
+  evaluate(lines, recordVariables = false, pins = null) {
     const now = this.now(), tz = this.timeZone || localTz();
-    const off = tzOffset(tz, now), t = Math.floor(now.getTime() / 1000) + off;
-    const ctx = { vars: new Map(), prev: null, block: [], now, localTz: tz,
-      today: Math.floor(t / 86400), nowSec: Math.floor((((t % 86400) + 86400) % 86400) / 60) * 60 };
-    const res = lines.map((l) => this.evalLine(l, ctx));
+    const ctx = new Context(tz, this.randomSource);
+    ctx.setTime(now);
+    if (!pins) {
+      const res = lines.map((l) => this.evalLine(l, ctx));
+      if (recordVariables) this.lastVariables = [...ctx.vars.keys()];
+      return res;
+    }
+    const fresh = {}, seen = new Map(), res = [];
+    let dirty = false;
+    for (const line of lines) {
+      const text = line.trim();
+      if (!text) { res.push(this.evalLine(line, ctx)); continue; }
+      const nth = seen.get(text) || 0;
+      seen.set(text, nth + 1);
+      const key = PinStore.key(text, nth);
+      const pin = pins.pin(key);
+      ctx.pin = pin; ctx.pinDirty = false; ctx.randomIndex = 0;
+      ctx.setTime(pin.t != null ? new Date(pin.t * 1000) : now);
+      ctx.timeUsed = false;
+      this.registry.rateLookup = (code) => {
+        if (pin.r && pin.r[code] !== undefined) return pin.r[code];
+        const r = this.rates.perUSD[code];
+        if (r === undefined) return undefined;
+        pin.r = { ...(pin.r || {}), [code]: r };
+        ctx.pinDirty = true;
+        return r;
+      };
+      res.push(this.evalLine(line, ctx));
+      if (ctx.timeUsed && pin.t == null) { pin.t = now.getTime() / 1000; ctx.pinDirty = true; }
+      if (ctx.pinDirty) dirty = true;
+      if (!pinEmpty(pin)) fresh[key] = pin;
+    }
+    this.registry.rateLookup = null;
+    ctx.pin = null;
+    pins.replace(fresh, dirty);
     if (recordVariables) this.lastVariables = [...ctx.vars.keys()];
     return res;
   }
@@ -1285,7 +1435,7 @@ export class Engine {
     const p = prefix.toLowerCase();
     if (!p) return [];
     const words = new Set([...this.registry.completionWords, ...Object.keys(FUNC_ALIASES),
-      "in", "to", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого", "разом", ...this.lastVariables]);
+      "in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого", "разом", ...this.lastVariables]);
     return [...words].filter((w) => w.toLowerCase().startsWith(p) && w.length > prefix.length)
       .sort((a, b) => a.length - b.length || a.localeCompare(b));
   }

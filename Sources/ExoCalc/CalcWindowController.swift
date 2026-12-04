@@ -8,6 +8,8 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     let statusLabel: NSTextField
     private var clickMonitor: Any?
     let engine: Engine
+    /// Rates, time and random numbers each line got when it was first calculated.
+    let pins = PinStore(url: Storage.pinsURL)
     let history: History
     private let textStorage: NSTextStorage   // keep TextKit 1 stack alive (layout manager/container are not retained by the text view)
 
@@ -174,6 +176,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
 
     func saveState() {
         saveWork?.cancel()
+        pins.save()
         Storage.saveSheet(Storage.Sheet(text: textView.string,
                                         selection: textView.selectedRange().location,
                                         scrollY: Double(scrollView.contentView.bounds.origin.y)))
@@ -217,7 +220,8 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         let ns = textView.string as NSString
         let ranges = CalcTextView.splitLines(ns)
         let lines = ranges.map { ns.substring(with: $0) }
-        let results = engine.evaluate(lines: lines, recordVariables: true)
+        let results = engine.evaluate(lines: lines, recordVariables: true, pins: pins)
+        if pins.changed { scheduleSave() }
         textView.lineRanges = ranges
         textView.results = results
         applyHighlights(ranges, results)

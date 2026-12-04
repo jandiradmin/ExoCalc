@@ -15,17 +15,69 @@ public final class Engine {
         self.registry = UnitRegistry(rates: rates)
     }
 
+    /// Overridable in tests: random numbers in [0, 1).
+    public var randomSource: () -> Double = { Double.random(in: 0..<1) }
+
     /// Evaluates a whole sheet. Lines share variables, `prev` and `sum`.
-    public func evaluate(lines: [String], recordVariables: Bool = false) -> [LineResult] {
+    /// With `pins`, each line keeps the rates, time and random numbers of its first calculation
+    /// until its text changes.
+    public func evaluate(lines: [String], recordVariables: Bool = false, pins: PinStore? = nil) -> [LineResult] {
         let ctx = Context()
+        ctx.randomSource = randomSource
         let date = now()
         let tz = timeZone ?? TimeZone.current
-        ctx.now = date
         ctx.localTZ = tz.identifier
-        let t = Int(date.timeIntervalSince1970.rounded(.down)) + tz.secondsFromGMT(for: date)
-        ctx.today = Int((Double(t) / 86400).rounded(.down))
-        ctx.nowSec = Double(((t % 86400) + 86400) % 86400 / 60 * 60)
-        let res = lines.map { evalLine($0, ctx) }
+        func setTime(_ d: Date) {
+            ctx.now = d
+            let t = Int(d.timeIntervalSince1970.rounded(.down)) + tz.secondsFromGMT(for: d)
+            ctx.today = Int((Double(t) / 86400).rounded(.down))
+            ctx.nowSec = Double(((t % 86400) + 86400) % 86400 / 60 * 60)
+        }
+        setTime(date)
+        guard let store = pins else {
+            let res = lines.map { evalLine($0, ctx) }
+            if recordVariables { lastVariables = Array(ctx.vars.keys) }
+            return res
+        }
+
+        var fresh: [String: LinePin] = [:]
+        var seen: [String: Int] = [:]
+        var dirty = false
+        var res: [LineResult] = []
+        res.reserveCapacity(lines.count)
+        for line in lines {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            if text.isEmpty {
+                res.append(evalLine(line, ctx))
+                continue
+            }
+            let nth = seen[text, default: 0]
+            seen[text] = nth + 1
+            let key = PinStore.key(text, nth)
+            let pin = store.pin(for: key)
+            ctx.pin = pin
+            ctx.pinDirty = false
+            ctx.randomIndex = 0
+            setTime(pin.t.map { Date(timeIntervalSince1970: $0) } ?? date)
+            ctx.timeUsed = false
+            registry.rateLookup = { [rates] code in
+                if let r = pin.r?[code] { return r }
+                guard let r = rates.perUSD[code] else { return nil }
+                pin.r = (pin.r ?? [:]).merging([code: r]) { $1 }
+                ctx.pinDirty = true
+                return r
+            }
+            res.append(evalLine(line, ctx))
+            if ctx.timeUsed && pin.t == nil {
+                pin.t = date.timeIntervalSince1970
+                ctx.pinDirty = true
+            }
+            if ctx.pinDirty { dirty = true }
+            if !pin.isEmpty { fresh[key] = pin }
+        }
+        registry.rateLookup = nil
+        ctx.pin = nil
+        store.replace(with: fresh, dirty: dirty)
         if recordVariables { lastVariables = Array(ctx.vars.keys) }
         return res
     }
@@ -247,7 +299,7 @@ public final class Engine {
         guard !p.isEmpty else { return [] }
         var words = Set(registry.completionWords)
         words.formUnion(Parser.funcAliases.keys)
-        words.formUnion(["in", "to", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого"])
+        words.formUnion(["in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого"])
         words.formUnion(lastVariables)
         return words
             .filter { $0.lowercased().hasPrefix(p) && $0.count > prefix.count }

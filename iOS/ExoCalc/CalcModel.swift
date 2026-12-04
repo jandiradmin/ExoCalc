@@ -6,6 +6,8 @@ import ExoCalcCore
 final class CalcModel: ObservableObject {
     let rates: RateStore
     let engine: Engine
+    /// Rates, time and random numbers each line got when it was first calculated.
+    let pins = PinStore(url: CalcModel.dir.appendingPathComponent("pins.json"))
     private let d = UserDefaults.standard
 
     @Published var status = ""
@@ -17,7 +19,7 @@ final class CalcModel: ObservableObject {
     @Published var decimals: Int { didSet { d.set(decimals, forKey: "decimals"); settingsChanged() } }
     @Published var trimZeros: Bool { didSet { d.set(trimZeros, forKey: "trimZeros"); settingsChanged() } }
     @Published var dateFormat: String { didSet { d.set(dateFormat, forKey: "dateFormat"); settingsChanged() } }
-    @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU"); rates.useNBU = useNBU; settingsChanged() } }
+    @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU"); if rates.useNBU != useNBU { rates.useNBU = useNBU; pins.clearRates() }; settingsChanged() } }
     @Published var fontSize: Double { didSet { d.set(fontSize, forKey: "fontSize"); editor?.applyFont() } }
     @Published var language: String {
         didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged() }
@@ -99,6 +101,10 @@ final class CalcModel: ObservableObject {
 
     func textChanged(_ s: String) {
         text = s
+        scheduleSave()
+    }
+
+    private func scheduleSave() {
         saveWork?.cancel()
         let w = DispatchWorkItem { [weak self] in self?.save() }
         saveWork = w
@@ -106,11 +112,14 @@ final class CalcModel: ObservableObject {
     }
 
     func save() {
+        pins.save()
         try? text.write(to: CalcModel.sheetURL, atomically: true, encoding: .utf8)
     }
 
     func evaluate(_ lines: [String]) -> [LineResult] {
-        engine.evaluate(lines: lines)
+        let res = engine.evaluate(lines: lines, pins: pins)
+        if pins.changed { scheduleSave() }
+        return res
     }
 
     func insertExamples() {

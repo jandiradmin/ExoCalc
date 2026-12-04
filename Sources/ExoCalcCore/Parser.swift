@@ -4,10 +4,34 @@ final class Context {
     var vars: [String: Value] = [:]
     var prev: Value?
     var block: [Value] = []
-    var now = Date()
     var localTZ = TimeZone.current.identifier
-    var today = 0
-    var nowSec = 0.0
+    /// Set when the line read the current date/time (so it gets pinned).
+    var timeUsed = false
+    /// The line's pinned outside values (nil: nothing is pinned, e.g. help examples).
+    var pin: LinePin?
+    /// Set when the pin got new values.
+    var pinDirty = false
+    var randomIndex = 0
+    /// Random numbers in [0, 1); overridable in tests.
+    var randomSource: () -> Double = { Double.random(in: 0..<1) }
+
+    private var _now = Date()
+    private var _today = 0
+    private var _nowSec = 0.0
+    var now: Date { get { timeUsed = true; return _now } set { _now = newValue } }
+    var today: Int { get { timeUsed = true; return _today } set { _today = newValue } }
+    var nowSec: Double { get { timeUsed = true; return _nowSec } set { _nowSec = newValue } }
+
+    /// Next random number of the line: the pinned one if there is one, otherwise a new one (pinned).
+    func nextRandom() -> Double {
+        defer { randomIndex += 1 }
+        guard let p = pin else { return randomSource() }
+        if let n = p.n, randomIndex < n.count { return n[randomIndex] }
+        let x = randomSource()
+        p.n = (p.n ?? []) + [x]
+        pinDirty = true
+        return x
+    }
 }
 
 /// Recursive-descent parser that evaluates while parsing.
@@ -61,6 +85,10 @@ final class Parser {
         "sinh", "cosh", "tanh", "ln", "log", "log2", "exp", "fact",
     ]
 
+    static let randomWords: Set<String> = ["random", "rand", "rnd", "рандом", "случайное", "случайно", "случайный", "випадкове", "випадково", "випадковий"]
+    static let rangeFromWords: Set<String> = ["from", "от", "від", "з"]
+    static let rangeToWords: Set<String> = ["to", "до", "по"]
+
     static let prevWords: Set<String> = ["prev", "ans", "пред", "попер"]
     static let sumWords: Set<String> = ["sum", "total", "итого", "сумма", "всего", "разом", "підсумок", "усього", "всього"]
     static let avgWords: Set<String> = ["avg", "average", "среднее", "середнє"]
@@ -101,6 +129,7 @@ final class Parser {
         if Parser.constants[low] != nil { return true }
         if tok.text == "√" { return true }
         if Parser.funcAliases[low] != nil && at(i + 1).kind == .lparen { return true }
+        if Parser.randomWords.contains(low) && at(i + 1).kind == .lparen { return true }
         return false
     }
 
@@ -518,24 +547,36 @@ final class Parser {
             return Value.date(DT.daysFromCivil(year, month, Int(day)))
         }
 
+        if Parser.randomWords.contains(low) {
+            mark(i, i, .function)
+            i += 1
+            var args: [Value] = []
+            if cur.kind == .lparen {
+                i += 1
+                args = try parseArgs()
+            } else {
+                // "random 1 to 100", "random от 1 до 100", "random 6"
+                if cur.kind == .ident, Parser.rangeFromWords.contains(cur.text.lowercased()), startsOperand(at(i + 1)) {
+                    mark(i, i, .keyword)
+                    i += 1
+                }
+                if startsOperand(cur) {
+                    args.append(try parseExpr())
+                    if cur.kind == .ident, Parser.rangeToWords.contains(cur.text.lowercased()), startsOperand(at(i + 1)) {
+                        mark(i, i, .keyword)
+                        i += 1
+                        args.append(try parseExpr())
+                    }
+                }
+            }
+            return try randomValue(args)
+        }
+
         if let f = Parser.funcAliases[low] {
             if at(i + 1).kind == .lparen {
                 mark(i, i, .function)
                 i += 2
-                var args: [Value] = []
-                if cur.kind == .rparen {
-                    i += 1
-                } else {
-                    while true {
-                        let a = try parseConversion()
-                        args.append(a)
-                        if cur.kind == .sep { i += 1; continue }
-                        if cur.kind == .rparen { i += 1; break }
-                        if cur.kind == .eof { break }
-                        throw CalcError(tr("expectedParen"))
-                    }
-                }
-                return try callFunc(f, args)
+                return try callFunc(f, try parseArgs())
             }
             if Parser.prefixFuncs.contains(f), startsOperand(at(i + 1)) {
                 mark(i, i, .function)
@@ -586,6 +627,50 @@ final class Parser {
         }
 
         throw CalcError(tr("unknown", name))
+    }
+
+    /// Arguments after "(" up to and including ")".
+    private func parseArgs() throws -> [Value] {
+        var args: [Value] = []
+        if cur.kind == .rparen {
+            i += 1
+            return args
+        }
+        while true {
+            args.append(try parseConversion())
+            if cur.kind == .sep { i += 1; continue }
+            if cur.kind == .rparen { i += 1; break }
+            if cur.kind == .eof { break }
+            throw CalcError(tr("expectedParen"))
+        }
+        return args
+    }
+
+    /// random → [0, 1); random(n) → whole 1…n; random(a; b) → whole a…b, or fractional if a or b is.
+    private func randomValue(_ args: [Value]) throws -> Value {
+        func plain(_ v: Value) throws -> Double {
+            if v.unit != nil || v.kind != .plain { throw CalcError(tr("plainArg", "random")) }
+            return v.isPercent ? v.num / 100 : v.num
+        }
+        func isWhole(_ x: Double) -> Bool { x == x.rounded() && Swift.abs(x) < 9e15 }
+        var lo = 0.0, hi = 1.0, whole = false
+        switch args.count {
+        case 0: break
+        case 1:
+            hi = try plain(args[0])
+            if isWhole(hi) && hi >= 1 { lo = 1; whole = true }
+        case 2:
+            lo = try plain(args[0])
+            hi = try plain(args[1])
+            if lo > hi { swap(&lo, &hi) }
+            whole = isWhole(lo) && isWhole(hi)
+        default:
+            throw CalcError(tr("randomUsage"))
+        }
+        guard lo.isFinite && hi.isFinite else { throw CalcError(tr("randomUsage")) }
+        let r = ctx.nextRandom()
+        if whole { return Value(Swift.min(hi, lo + (r * (hi - lo + 1)).rounded(.down))) }
+        return Value(lo + r * (hi - lo))
     }
 
     private func blockAggregate() -> (Value, Int) {

@@ -273,6 +273,11 @@ export const STRINGS = {
   "root(x; n)",
   "root(x; n)"
  ],
+ "randomUsage": [
+  "random, random(n) или random(от; до)",
+  "random, random(n) or random(from; to)",
+  "random, random(n) або random(від; до)"
+ ],
  "rootZero": [
   "корень нулевой степени",
   "zeroth root",

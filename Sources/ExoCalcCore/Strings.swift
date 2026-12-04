@@ -67,6 +67,7 @@ private let strings: [String: (String, String, String)] = [
     "angleArg": ("{0}: нужен угол", "{0}: needs an angle", "{0}: потрібен кут"),
     "sqrtNeg": ("корень из отрицательного числа", "square root of a negative number", "корінь з від’ємного числа"),
     "rootUsage": ("root(x; n)", "root(x; n)", "root(x; n)"),
+    "randomUsage": ("random, random(n) или random(от; до)", "random, random(n) or random(from; to)", "random, random(n) або random(від; до)"),
     "rootZero": ("корень нулевой степени", "zeroth root", "корінь нульового степеня"),
     "oneTwoArgs": ("{0}: 1 или 2 аргумента", "{0}: 1 or 2 arguments", "{0}: 1 або 2 аргументи"),
     "logPos": ("логарифм только для x > 0", "logarithm needs x > 0", "логарифм лише для x > 0"),

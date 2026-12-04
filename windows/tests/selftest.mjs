@@ -1,5 +1,5 @@
 // Port of Sources/exocalc-cli/SelfTest.swift — run: node tests/selftest.mjs
-import { Engine, RateStore, L10n, leadingZeroFix } from "../src/engine.js";
+import { Engine, RateStore, PinStore, L10n, leadingZeroFix } from "../src/engine.js";
 
 L10n.lang = "ru";
 const rates = new RateStore();
@@ -493,6 +493,51 @@ for (const [expr, want] of [["12:01 + 1 h", "13:01"], ["12:01:30 + 45 sec", "12:
   const r = dt.evaluateOne(expr);
   const got = r.display ?? "ERR";
   if (got !== want) { ok = false; console.log(`✗ [date] ${expr}\n    want: ${want}\n    got:  ${r.display ?? "ERR " + r.error}`); }
+}
+// random: fixed random source → predictable results
+const re = new Engine(rates);
+for (const [r, expr, want] of [[0, "random(6)", "1"], [0.999, "random(6)", "6"], [0.5, "random(5; 20)", "13"],
+  [0.5, "random(20; 5)", "13"], [0.25, "random", "0.25"], [0.5, "random(0.5; 1.5)", "1"],
+  [0.999, "random 1 to 100", "100"], [0, "random от 1 до 100", "1"], [0.5, "random від 1 до 10", "6"],
+  [0.5, "случайное(10)", "6"], [0.5, "2 random(3)", "4"], [0.5, "random(2.5)", "1.25"],
+  [0.5, "random(1;100) in hex", "0x33"], [0.5, "random(10 usd)", "ERR"], [0.5, "random(1;2;3)", "ERR"]]) {
+  count++;
+  re.randomSource = () => r;
+  const got = re.evaluateOne(expr).display ?? "ERR";
+  if (got !== want) { ok = false; console.log(`✗ [random] ${expr}\n    want: ${want}\n    got:  ${got}`); }
+}
+// Pins: a line keeps its rates, time and random numbers until its text changes.
+{
+  const pr = new RateStore();
+  pr.setTestRates({ USD: 1, UAH: 40 });
+  const pe = new Engine(pr);
+  pe.timeZone = "UTC";
+  pe.now = () => new Date(1793856600 * 1000);
+  let rnd = 0.1;
+  pe.randomSource = () => rnd;
+  let pins = new PinStore();
+  const sheet = ["1 usd in uah", "random(100)", "сегодня", "a = 2", "a * 1 usd in uah", "random(100)"];
+  const check = (step, want) => {
+    count++;
+    const got = pe.evaluate(sheet, false, pins).map((r) => r.display ?? (r.error == null ? "" : "ERR"));
+    if (JSON.stringify(got) !== JSON.stringify(want)) { ok = false; console.log(`✗ [pins] ${step}\n    want: ${JSON.stringify(want)}\n    got:  ${JSON.stringify(got)}`); }
+  };
+  check("first run", ["40 UAH", "11", "05.11.2026, четверг", "2", "80 UAH", "11"]);
+  pins = new PinStore(JSON.parse(JSON.stringify(pins)));   // saved and loaded back
+  pr.setTestRates({ USD: 1, UAH: 50 });
+  pe.now = () => new Date((1793856600 + 86400) * 1000);
+  rnd = 0.5;
+  check("next day", ["40 UAH", "11", "05.11.2026, четверг", "2", "80 UAH", "11"]);
+  sheet[0] = "10 usd in uah";
+  sheet[3] = "a = 3";
+  check("line edited", ["500 UAH", "11", "05.11.2026, четверг", "3", "120 UAH", "11"]);
+  sheet.unshift("");
+  sheet[6] = "random(10)";
+  check("line inserted, new random", ["", "500 UAH", "11", "05.11.2026, четверг", "3", "120 UAH", "6"]);
+  count++;
+  if (pins.count !== 5) { ok = false; console.log(`✗ [pins] extra entries: ${pins.count}`); }
+  pins.clearRates();
+  check("rate source switched", ["", "500 UAH", "11", "05.11.2026, четверг", "3", "150 UAH", "6"]);
 }
 e.settings = { decimalSeparator: ",", groupingSeparator: " ", decimals: 2, trimZeros: true, dateFormat: "dmy" };
 for (const [expr, want] of [["1 234,5 + 0,5", "1 235"], ["2,5 * 2", "5"], ["10/3", "3,33"], ["max(1; 2)", "2"], ["1.500", "1 500"], ["300,000.00*2", "600 000"]]) {

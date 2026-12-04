@@ -107,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let s = AppSettings.shared
         if rates.useNBU != s.useNBU {
             rates.useNBU = s.useNBU
+            calc.pins.clearRates()   // the rate source changed: recalculate with the new rates
             updateRatesStatus()
         }
         calc.applyAppearance()

@@ -216,6 +216,8 @@ public final class UnitRegistry {
     /// Lower-case spellings shared by units that differ only in case: "mw" → [MW, mW].
     private var lowerAll: [String: [CalcUnit]] = [:]
     public let rates: RateStore
+    /// Units per 1 USD for the line being calculated (pinned rates); falls back to `rates`.
+    var rateLookup: ((String) -> Double?)?
     public private(set) var completionWords: [String] = []
 
     public init(rates: RateStore) {
@@ -317,9 +319,10 @@ public final class UnitRegistry {
         if from == to { return v }
         guard from.dim == to.dim else { throw CalcError(tr("cantConvert", from.id, to.id)) }
         if from.dim == .currency {
-            guard let a = rates.perUSD[from.id], let b = rates.perUSD[to.id], a > 0 else {
+            let rate = { (code: String) in self.rateLookup?(code) ?? self.rates.perUSD[code] }
+            guard let a = rate(from.id), let b = rate(to.id), a > 0 else {
                 if rates.perUSD.count <= 1 { throw CalcError(tr("noRates")) }
-                let missing = rates.perUSD[from.id] == nil ? from.id : to.id
+                let missing = rate(from.id) == nil ? from.id : to.id
                 throw CalcError(tr("noRate", missing))
             }
             return v / a * b

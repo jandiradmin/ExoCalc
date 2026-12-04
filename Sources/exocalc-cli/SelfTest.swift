@@ -110,6 +110,57 @@ enum SelfTest {
             if got != want { ok = false; print("✗ [дата] \(expr)\n    ожидалось: \(want)\n    получено:  \(r.display ?? "ERR: " + (r.error ?? "?"))") }
         }
 
+        // random: fixed random source → predictable results
+        var randomCount = 0
+        let re = Engine(rates: rates)
+        for (r, expr, want) in [(0.0, "random(6)", "1"), (0.999, "random(6)", "6"), (0.5, "random(5; 20)", "13"),
+                                (0.5, "random(20; 5)", "13"), (0.25, "random", "0.25"), (0.5, "random(0.5; 1.5)", "1"),
+                                (0.999, "random 1 to 100", "100"), (0.0, "random от 1 до 100", "1"), (0.5, "random від 1 до 10", "6"),
+                                (0.5, "случайное(10)", "6"), (0.5, "2 random(3)", "4"), (0.5, "random(2.5)", "1.25"),
+                                (0.5, "random(1;100) in hex", "0x33"), (0.5, "random(10 usd)", "ERR"), (0.5, "random(1;2;3)", "ERR")] {
+            re.randomSource = { r }
+            let got = re.evaluate(expr).display ?? "ERR"
+            randomCount += 1
+            if got != want { ok = false; print("✗ [random] \(expr)\n    ожидалось: \(want)\n    получено:  \(got)") }
+        }
+
+        // Pins: a line keeps its rates, time and random numbers until its text changes.
+        do {
+            let pr = RateStore(cacheURL: nil)
+            pr.setTestRates(["USD": 1, "UAH": 40])
+            let pe = Engine(rates: pr)
+            pe.timeZone = TimeZone(identifier: "UTC")
+            pe.now = { Date(timeIntervalSince1970: 1793856600) }
+            var rnd = 0.1
+            pe.randomSource = { rnd }
+            let pinsURL = FileManager.default.temporaryDirectory.appendingPathComponent("exocalc-selftest-pins.json")
+            try? FileManager.default.removeItem(at: pinsURL)
+            var pins = PinStore(url: pinsURL)
+            var sheet = ["1 usd in uah", "random(100)", "сегодня", "a = 2", "a * 1 usd in uah", "random(100)"]
+            func check(_ step: String, _ want: [String]) {
+                let got = pe.evaluate(lines: sheet, pins: pins).map { $0.display ?? ($0.error == nil ? "" : "ERR") }
+                randomCount += 1
+                if got != want { ok = false; print("✗ [закрепление] \(step)\n    ожидалось: \(want)\n    получено:  \(got)") }
+            }
+            check("первый расчёт", ["40 UAH", "11", "05.11.2026, четверг", "2", "80 UAH", "11"])
+            pins.save()
+            pins = PinStore(url: pinsURL)   // saved and loaded back
+            try? FileManager.default.removeItem(at: pinsURL)
+            pr.setTestRates(["USD": 1, "UAH": 50])
+            pe.now = { Date(timeIntervalSince1970: 1793856600 + 86400) }
+            rnd = 0.5
+            check("на следующий день", ["40 UAH", "11", "05.11.2026, четверг", "2", "80 UAH", "11"])
+            sheet[0] = "10 usd in uah"
+            sheet[3] = "a = 3"
+            check("строка изменена", ["500 UAH", "11", "05.11.2026, четверг", "3", "120 UAH", "11"])
+            sheet.insert("", at: 0)
+            sheet[6] = "random(10)"
+            check("вставка строки и новый random", ["", "500 UAH", "11", "05.11.2026, четверг", "3", "120 UAH", "6"])
+            if pins.count != 5 { ok = false; print("✗ [закрепление] лишние записи: \(pins.count)") }
+            pins.clearRates()
+            check("после смены источника курсов", ["", "500 UAH", "11", "05.11.2026, четверг", "3", "150 UAH", "6"])
+        }
+
         var comma = CalcSettings()
         comma.decimalSeparator = ","
         comma.groupingSeparator = " "
@@ -119,7 +170,7 @@ enum SelfTest {
             if got != w { ok = false; print("✗ [запятая] \(expr)\n    ожидалось: \(w)\n    получено:  \(got)") }
         }
 
-        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 6 + dtCases.count))" : "Есть ошибки — пришлите этот вывод.")
+        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 6 + dtCases.count + randomCount))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }
 }

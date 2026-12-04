@@ -12,6 +12,7 @@ enum Storage {
     static var sheetURL: URL { dir.appendingPathComponent("sheet.json") }
     static var historyURL: URL { dir.appendingPathComponent("history.json") }
     static var ratesURL: URL { dir.appendingPathComponent("rates.json") }
+    static var pinsURL: URL { dir.appendingPathComponent("pins.json") }
 
     struct Sheet: Codable {
         var text: String

@@ -1,4 +1,4 @@
-import { Engine, RateStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber } from "./engine.js";
+import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber } from "./engine.js";
 import * as P from "./platform.js";
 
 // Windows-specific texts (keys differ from macOS: Ctrl instead of ⌘).
@@ -34,6 +34,7 @@ const ta = $("ta"), hl = $("hl"), resultsEl = $("results"), wrap = $("wrap"), st
 
 const rates = new RateStore();
 const engine = new Engine(rates);
+let pins = new PinStore();   // rates, time and random numbers each line got when first calculated
 let results = [];
 let lineStarts = [0];
 let history = [];
@@ -59,6 +60,7 @@ function scheduleSave() {
 }
 function saveSheet() {
   clearTimeout(saveTimer);
+  if (pins.changed) { pins.changed = false; saveJSON("pins.json", pins); }
   saveJSON("sheet.json", { text: ta.value, selection: ta.selectionStart, scrollY: wrap.scrollTop });
 }
 const saveSettings = () => saveJSON("settings.json", settings);
@@ -98,7 +100,8 @@ function recalc() {
   lineStarts = [];
   let pos = 0;
   for (const l of lines) { lineStarts.push(pos); pos += l.length + 1; }
-  results = engine.evaluate(lines, true);
+  results = engine.evaluate(lines, true, pins);
+  if (pins.changed) scheduleSave();
 
   // result column width
   let maxW = 0;
@@ -397,7 +400,8 @@ function helpSections() {
     [tr("hArith"), ["2 + 3 * 4", "(2 + 3) * 4", "2^10", "10 mod 3", "5!", "800 * 12", "800x12", "1/3"]],
     [tr("hNumbers"), ["300,000.00 * 2", "300 000,00 * 2", "30000,00 * 8", "685,00 - ,99", "1.5 + 1,5"]],
     [tr("hPercent"), ["100 + 15%", "250 - 20%", ru ? "15% от 800" : uk ? "15% від 800" : "15% of 800", "20% off 1500", "5% on 200"]],
-    [tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi"]],
+    [tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
+      "random", "random(6)", "random(1; 100)", "random(0.5; 1.5)", ru ? "random от 1 до 100" : uk ? "random від 1 до 100" : "random 1 to 100"]],
     [tr("hCurrency"), ru ? ["600 долларов в гривнах", "$20 + €15", "100 евро в грн", "1000 грн в долларах", "0.05 btc в usd", "1 eth в гривнах"]
       : uk ? ["600 доларів у гривнях", "$20 + €15", "100 євро у грн", "1000 грн у доларах", "0.05 btc у usd", "1 eth у гривнях"]
       : ["600 usd in uah", "$20 + €15", "100 eur in uah", "1000 uah in usd", "0.05 btc in usd", "1 eth in uah"]],
@@ -533,7 +537,7 @@ function renderSettings(body) {
   $("sBlur").onchange = (e) => { s.hideOnBlur = e.target.checked; saveSettings(); };
   $("sHints").onchange = (e) => { s.showHints = e.target.checked; changed(); };
   $("sAuto").onchange = (e) => { P.setAutostart(e.target.checked).catch(() => { e.target.checked = !e.target.checked; }); };
-  $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); changed(); $("sRates").textContent = ratesStatusText(); };
+  $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); pins.clearRates(); changed(); $("sRates").textContent = ratesStatusText(); };
   $("sRefresh").onclick = () => refreshRates(true);
   $("sUpdBtn").onclick = () => (update ? installUpdate() : checkForUpdate(true));
   $("sHotkey").onclick = (e) => {
@@ -690,6 +694,7 @@ P.onEvent("open-help", () => openPanel("help"));
   rates.useNBU = settings.useNBU;
   rates.load(await loadJSON("rates.json"));
   history = (await loadJSON("history.json")) || [];
+  pins = new PinStore(await loadJSON("pins.json"));
   applySettings();
 
   const sheet = await loadJSON("sheet.json");
