@@ -166,6 +166,11 @@ struct SettingsSheet: View {
                         Text("English").tag("en")
                     }
                 }
+                Section {
+                    Toggle(tr("icloudSync"), isOn: Binding(get: { m.icloudSync }, set: { m.icloudSync = $0 }))
+                } footer: {
+                    Text(tr("icloudSyncHint"))
+                }
                 Section(tr("rates")) {
                     Toggle(tr("useNBU"), isOn: $m.useNBU)
                     Text(m.ratesStatus).font(.footnote).foregroundColor(.secondary)
@@ -236,6 +241,9 @@ struct HistorySheet: View {
                     Text(e.date, format: .dateTime.day().month(.twoDigits).hour().minute())
                         .font(.caption)
                         .foregroundColor(.secondary)
+                    if let n = e.note {
+                        Text(n).font(.caption).foregroundColor(Color(Theme.unit)).lineLimit(1)
+                    }
                     Spacer()
                     Text(e.result)
                         .font(.system(.body, design: .monospaced))

@@ -214,6 +214,12 @@ private let strings: [String: (String, String, String)] = [
     "historyEmpty": ("История пуста", "No history yet", "Історія порожня"),
     "clearConfirm": ("Строки листа сохранятся в истории", "The sheet's lines will be saved to history", "Рядки аркуша збережуться в історії"),
     "clearedTouch": ("Лист очищен, строки сохранены в истории", "Sheet cleared, lines saved to history", "Аркуш очищено, рядки збережено в історії"),
+    "fromDevice": ("с {0}, {1}", "from {0}, {1}", "з {0}, {1}"),
+    "sheetFromCloud": ("Лист обновлён с другого устройства", "Sheet updated from another device", "Аркуш оновлено з іншого пристрою"),
+    "icloudSync": ("Синхронизация iCloud", "iCloud Sync", "Синхронізація iCloud"),
+    "icloudSyncHint": ("Лист, история и настройки на всех устройствах с этим Apple ID. Если лист изменили на двух устройствах, остаётся более новый, строки другого попадают в историю. Курсы не синхронизируются.",
+                       "Sheet, history and settings on all devices with this Apple ID. If the sheet was changed on two devices, the newer one stays and the other one's lines go to history. Rates are not synced.",
+                       "Аркуш, історія та налаштування на всіх пристроях із цим Apple ID. Якщо аркуш змінили на двох пристроях, лишається новіший, рядки іншого потрапляють в історію. Курси не синхронізуються."),
 
     // Help
     "helpHeader": ("ExoCalc — справка", "ExoCalc — Help", "ExoCalc — довідка"),

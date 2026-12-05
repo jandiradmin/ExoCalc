@@ -11,6 +11,10 @@ final class CalcModel: ObservableObject {
     /// "expression = result" lines: added on Enter, on copy and when the sheet is cleared.
     let history = History(url: CalcModel.dir.appendingPathComponent("history.json"))
     private let d = UserDefaults.standard
+    /// iCloud sync (set up at the end of init).
+    private(set) var sync: CloudSync!
+    /// True while a change from another device is being applied: it must not count as a local edit.
+    private var applyingRemote = false
 
     @Published var status = ""
     @Published var statusIsCopy = false
@@ -75,6 +79,18 @@ final class CalcModel: ObservableObject {
         }
         updateRatesStatus()
         refreshRatesIfNeeded()
+
+        let sync = CloudSync(model: self)
+        sync.prepare(sheetURL: CalcModel.sheetURL)
+        self.sync = sync
+        history.onChange = { [weak sync] in sync?.pushHistorySoon() }
+        sync.start()
+    }
+
+    /// Sync switched on in Settings: send/receive everything now.
+    var icloudSync: Bool {
+        get { d.bool(forKey: "icloudSync") }
+        set { objectWillChange.send(); d.set(newValue, forKey: "icloudSync"); if newValue { sync.start() } }
     }
 
     var calcSettings: CalcSettings {
@@ -97,13 +113,46 @@ final class CalcModel: ObservableObject {
         engine.settings = calcSettings
         editor?.recalc()
         updateRatesStatus()
+        if !applyingRemote { sync?.settingsEditedLocally() }
+    }
+
+    func applyRemoteSettings(_ s: [String: Any]) {
+        applyingRemote = true
+        defer { applyingRemote = false }
+        if let v = s["decimalSeparator"] as? String, v != decimalSeparator { decimalSeparator = v }
+        if let v = s["groupingSeparator"] as? String, v != groupingSeparator { groupingSeparator = v }
+        if let v = s["decimals"] as? Int, v != decimals { decimals = v }
+        if let v = s["trimZeros"] as? Bool, v != trimZeros { trimZeros = v }
+        if let v = s["dateFormat"] as? String, v != dateFormat { dateFormat = v }
+        if let v = s["useNBU"] as? Bool, v != useNBU { useNBU = v }
+        if let v = s["language"] as? String, v != language { language = v }
     }
 
     // MARK: - Sheet
 
     func textChanged(_ s: String) {
+        if s != text && !applyingRemote { sync?.sheetEditedLocally() }
         text = s
         scheduleSave()
+    }
+
+    /// Another device's sheet replaces this one (undo brings the old text back).
+    func applyRemoteSheet(_ s: String) {
+        applyingRemote = true
+        defer { applyingRemote = false }
+        if let ed = editor { ed.replaceAll(s) } else { text = s }
+        try? text.write(to: CalcModel.sheetURL, atomically: true, encoding: .utf8)
+        flash(tr("sheetFromCloud"))
+    }
+
+    /// Lines of a sheet that lost a sync conflict: those with a result go to history.
+    func recordLines(_ sheet: String, note: String) {
+        let lines = sheet.components(separatedBy: "\n")
+        for (line, r) in zip(lines, engine.evaluate(lines: lines)) {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            guard let v = r.display, !t.isEmpty, !t.hasPrefix("#") else { continue }
+            history.add(line: line, result: v, note: note)
+        }
     }
 
     private func scheduleSave() {
@@ -116,6 +165,7 @@ final class CalcModel: ObservableObject {
     func save() {
         pins.save()
         try? text.write(to: CalcModel.sheetURL, atomically: true, encoding: .utf8)
+        sync?.pushSheet()
     }
 
     func evaluate(_ lines: [String]) -> [LineResult] {

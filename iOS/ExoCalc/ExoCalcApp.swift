@@ -12,7 +12,7 @@ struct ExoCalcApp: App {
                 .environmentObject(model)
                 .preferredColorScheme(.dark)
                 .onChange(of: phase) { p in
-                    if p == .active { model.refreshRatesIfNeeded() }
+                    if p == .active { model.refreshRatesIfNeeded(); model.sync.start() }
                     if p == .background { model.save() }
                 }
         }

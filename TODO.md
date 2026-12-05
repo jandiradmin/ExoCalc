@@ -6,7 +6,8 @@
       sq/cubic units, mW/MW and b/B, case-ambiguity hints
 
 ## Sync between devices
-- [ ] Mac + iPhone/iPad via iCloud (sheet, history, settings; rates are not synced) — after the Apple Developer membership is paid
+- [x] iPhone ↔ iPad via iCloud key-value store (iOS/ExoCalc/CloudSync.swift; sheet, history, settings except font size; rates are not synced)
+- [ ] Mac via the same store (identifier RU5B5M38AJ.com.jandiradmin.exocalc): needs a provisioning profile with iCloud for the Developer ID build
   - First sync / conflicts: history = union by date (duplicates collapsed);
     sheet = the most recently edited one, lines of the other sheet go to history marked "from <device>, <date>";
     settings = most recently changed. Same rule for offline edits on two devices later. No line-by-line merging.
