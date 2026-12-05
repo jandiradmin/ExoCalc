@@ -549,7 +549,7 @@ final class KeyBar: UIInputView {
         scroll.translatesAutoresizingMaskIntoConstraints = false
         let stack = UIStackView()
         stack.axis = .horizontal
-        stack.spacing = 6
+        stack.spacing = 5
         stack.translatesAutoresizingMaskIntoConstraints = false
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
         let keys: [(String, String)] = [
@@ -628,7 +628,7 @@ final class KeyBar: UIInputView {
         cfg.baseBackgroundColor = kind.tint ?? UIColor(white: 0.32, alpha: 1)
         cfg.baseForegroundColor = kind.foreground
         cfg.cornerStyle = .medium
-        cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
+        cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 7, bottom: 6, trailing: 7)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
             var a = a
             a.font = UIFont.monospacedSystemFont(ofSize: 17, weight: .medium)
@@ -638,7 +638,7 @@ final class KeyBar: UIInputView {
             UIDevice.current.playInputClick()
             action()
         })
-        b.widthAnchor.constraint(greaterThanOrEqualToConstant: 40).isActive = true
+        b.widthAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
         return b
     }
 }
