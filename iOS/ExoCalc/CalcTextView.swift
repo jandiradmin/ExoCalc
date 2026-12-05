@@ -499,6 +499,40 @@ final class ResultLayer: UIView {
     }
 }
 
+/// Key colors follow the sheet's highlighting: conversion words like keywords,
+/// currencies and units like units, "#" like a comment.
+enum KeyKind {
+    case plain, keyword, unit, comment
+
+    static let units: Set<String> = ["$", "€", "₴", "btc", "km", "kg", "h", "min", "day", "m", "l"]
+
+    static func of(_ k: String) -> KeyKind {
+        let convWords: Set<String> = ["in", "в", "у", "at", "при"]
+        if convWords.contains(k) { return .keyword }
+        if units.contains(k) { return .unit }
+        if k == "#" { return .comment }
+        return .plain
+    }
+
+    var foreground: UIColor {
+        switch self {
+        case .plain: return .white
+        case .keyword: return Theme.keyword
+        case .unit: return Theme.unit
+        case .comment: return Theme.comment
+        }
+    }
+
+    /// Background tint, nil = the key's usual gray.
+    var tint: UIColor? {
+        switch self {
+        case .keyword: return Theme.keyword.withAlphaComponent(0.22)
+        case .unit: return Theme.unit.withAlphaComponent(0.12)
+        default: return nil
+        }
+    }
+}
+
 /// Row of keys above the keyboard: operators, conversion words, currencies.
 final class KeyBar: UIInputView {
     private weak var target: CalcTextView?
@@ -521,7 +555,7 @@ final class KeyBar: UIInputView {
         let keys: [(String, String)] = [
             ("+", " + "), ("−", " - "), ("×", " * "), ("÷", " / "), ("^", "^"), ("(", "("), (")", ")"),
             ("%", "%"), ("=", " = "), (":", ":"), (conv, " \(conv) "),
-            ("$", "$"), ("€", "€"), ("₴", "₴"), ("usd", " usd"), ("uah", " uah"), ("eur", " eur"), ("btc", " btc"),
+            ("$", "$"), ("€", "€"), ("₴", "₴"), ("btc", " btc"),
             ("km", " km"), ("kg", " kg"), ("h", " h"), ("min", " min"), ("#", "# "),
         ]
         for (title, insert) in keys {
@@ -588,10 +622,11 @@ final class KeyBar: UIInputView {
     }
 
     private func makeKey(_ title: String, action: @escaping () -> Void) -> UIButton {
+        let kind = KeyKind.of(title)
         var cfg = UIButton.Configuration.filled()
         cfg.title = title
-        cfg.baseBackgroundColor = UIColor(white: 0.32, alpha: 1)
-        cfg.baseForegroundColor = .white
+        cfg.baseBackgroundColor = kind.tint ?? UIColor(white: 0.32, alpha: 1)
+        cfg.baseForegroundColor = kind.foreground
         cfg.cornerStyle = .medium
         cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
@@ -672,8 +707,8 @@ final class NumPad: UIInputView {
             ["#+=", "0", sep, "+", "⏎"],
         ] : [
             ["^", "%", "=", ":", "/", "⌫"],
-            ["$", "€", "₴", "usd", "uah", "eur"],
-            ["btc", "km", "kg", "h", "min", "#"],
+            ["$", "€", "₴", "btc", "km", "kg"],
+            ["h", "min", "day", "m", "l", "#"],
             ["123", conv, at, "␣", "⏎"],
         ]
         for row in rows {
@@ -691,12 +726,13 @@ final class NumPad: UIInputView {
     private func key(_ k: String) -> UIButton {
         let isDigit = (k.first?.isNumber == true && k != "123") || k == "." || k == ","
         let small = compact
+        let kind = KeyKind.of(k)
         var cfg = UIButton.Configuration.filled()
         cfg.title = k
         cfg.cornerStyle = .medium
-        cfg.baseForegroundColor = .white
+        cfg.baseForegroundColor = kind.foreground
         cfg.baseBackgroundColor = k == "⏎" ? Theme.result.withAlphaComponent(0.55)
-            : (isDigit ? UIColor(white: 0.36, alpha: 1) : UIColor(white: 0.24, alpha: 1))
+            : (kind.tint ?? (isDigit ? UIColor(white: 0.36, alpha: 1) : UIColor(white: 0.24, alpha: 1)))
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
             var a = a
             a.font = UIFont.systemFont(ofSize: small ? (isDigit ? 20 : (k.count > 2 ? 15 : 17))
@@ -726,7 +762,7 @@ final class NumPad: UIInputView {
             build()
         case "⏎": t.smartReturn()
         case "=": t.insert(" = ")
-        case "usd", "uah", "eur", "btc", "km", "kg", "h", "min": t.insert(" " + k)
+        case "btc", "km", "kg", "h", "min", "day", "m", "l": t.insert(" " + k)
         case conv: t.insert(" \(conv) ")
         case at: t.insert(" \(at) ")
         case "␣": t.insert(" ")
