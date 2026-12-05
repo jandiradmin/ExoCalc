@@ -618,6 +618,17 @@ final class NumPad: UIInputView {
     private var repeatTimer: Timer?
     private let grid = UIStackView()
     private var page = 0
+    private var heightConstraint: NSLayoutConstraint!
+
+    /// iPhone in landscape: little height, so the keypad gets low and the sheet stays visible.
+    private var compact: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone && traitCollection.verticalSizeClass == .compact
+    }
+
+    private var keypadHeight: CGFloat {
+        if UIDevice.current.userInterfaceIdiom == .pad { return 300 }
+        return compact ? 148 : 236
+    }
 
     init(target: CalcTextView) {
         self.target = target
@@ -634,8 +645,17 @@ final class NumPad: UIInputView {
             grid.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -6),
             grid.topAnchor.constraint(equalTo: topAnchor, constant: 6),
             grid.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -4),
-            heightAnchor.constraint(equalToConstant: h),
         ])
+        heightConstraint = heightAnchor.constraint(equalToConstant: h)
+        heightConstraint.isActive = true
+        build()
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        guard previous?.verticalSizeClass != traitCollection.verticalSizeClass else { return }
+        heightConstraint.constant = keypadHeight
+        grid.spacing = compact ? 4 : 6
         build()
     }
 
@@ -659,7 +679,7 @@ final class NumPad: UIInputView {
         for row in rows {
             let r = UIStackView()
             r.axis = .horizontal
-            r.spacing = 6
+            r.spacing = compact ? 5 : 6
             r.distribution = .fillEqually
             for k in row { r.addArrangedSubview(key(k)) }
             grid.addArrangedSubview(r)
@@ -670,6 +690,7 @@ final class NumPad: UIInputView {
 
     private func key(_ k: String) -> UIButton {
         let isDigit = (k.first?.isNumber == true && k != "123") || k == "." || k == ","
+        let small = compact
         var cfg = UIButton.Configuration.filled()
         cfg.title = k
         cfg.cornerStyle = .medium
@@ -678,7 +699,8 @@ final class NumPad: UIInputView {
             : (isDigit ? UIColor(white: 0.36, alpha: 1) : UIColor(white: 0.24, alpha: 1))
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
             var a = a
-            a.font = UIFont.systemFont(ofSize: isDigit ? 26 : (k.count > 2 ? 18 : 22), weight: isDigit ? .regular : .medium)
+            a.font = UIFont.systemFont(ofSize: small ? (isDigit ? 20 : (k.count > 2 ? 15 : 17))
+                                       : (isDigit ? 26 : (k.count > 2 ? 18 : 22)), weight: isDigit ? .regular : .medium)
             return a
         }
         let b = UIButton(configuration: cfg)
