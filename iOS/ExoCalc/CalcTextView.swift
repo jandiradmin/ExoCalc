@@ -749,13 +749,41 @@ final class NumPad: UIInputView {
             ["h", "min", "day", "m", "l", "#"],
             ["123", conv, at, "␣", "⏎"],
         ]
+        if compact && page == 0 {
+            buildWide(center: rows, conv: conv, at: at)
+            return
+        }
         for row in rows {
-            let r = UIStackView()
-            r.axis = .horizontal
-            r.spacing = compact ? 5 : 6
-            r.distribution = .fillEqually
-            for k in row { r.addArrangedSubview(key(k)) }
-            grid.addArrangedSubview(r)
+            grid.addArrangedSubview(keyRow(row, spacing: compact ? 5 : 6))
+        }
+    }
+
+    private func keyRow(_ keys: [String], spacing: CGFloat) -> UIStackView {
+        let r = UIStackView()
+        r.axis = .horizontal
+        r.spacing = spacing
+        r.distribution = .fillEqually
+        for k in keys { r.addArrangedSubview(key(k)) }
+        return r
+    }
+
+    /// iPhone held sideways: the digits stay a normal-width block in the middle,
+    /// the free sides get the most used extras (units on the left, words and signs on the right).
+    private func buildWide(center: [[String]], conv: String, at: String) {
+        let left: [[String]] = [["$", "€"], ["₴", "btc"], ["km", "kg"], ["h", "min"]]
+        let right: [[String]] = [["^", "%"], [conv, at], ["=", ":"], ["␣", "#"]]
+        for i in 0..<center.count {
+            let l = keyRow(left[i], spacing: 5)
+            let c = keyRow(center[i], spacing: 5)
+            let r = keyRow(right[i], spacing: 5)
+            let row = UIStackView(arrangedSubviews: [l, c, r])
+            row.axis = .horizontal
+            row.spacing = 14
+            row.distribution = .fill
+            // 2 + 5 + 2 keys of the same width.
+            l.widthAnchor.constraint(equalTo: c.widthAnchor, multiplier: 2.0 / 5.0, constant: -3).isActive = true
+            r.widthAnchor.constraint(equalTo: l.widthAnchor).isActive = true
+            grid.addArrangedSubview(row)
         }
     }
 
