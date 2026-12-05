@@ -24,6 +24,11 @@ struct ContentView: View {
                         .keyboardShortcut("/", modifiers: .command)
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    // Quick clear; always asks first (same dialog as the menu item).
+                    Button { confirmClear = true } label: {
+                        Text("C").font(.system(size: 19, weight: .semibold, design: .rounded))
+                    }
+                    .accessibilityLabel(tr("clearSheet"))
                     Menu {
                         Button { model.editor?.undoStep() } label: { Label(tr("undo"), systemImage: "arrow.uturn.backward") }
                         Button { model.editor?.redoStep() } label: { Label(tr("redo"), systemImage: "arrow.uturn.forward") }
