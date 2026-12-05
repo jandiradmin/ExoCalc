@@ -533,6 +533,19 @@ enum KeyKind {
     }
 }
 
+/// Screen facts for the keypad and the key bar.
+enum InputLayout {
+    static func screen(_ w: UIWindow?) -> CGRect {
+        w?.windowScene?.screen.bounds ?? UIScreen.main.bounds
+    }
+
+    /// iPhone held sideways: little height for the sheet.
+    static func landscapePhone(_ w: UIWindow?) -> Bool {
+        let b = screen(w)
+        return UIDevice.current.userInterfaceIdiom == .phone && b.width > b.height
+    }
+}
+
 /// Row of keys above the keyboard: operators, conversion words, currencies.
 final class KeyBar: UIInputView {
     private weak var target: CalcTextView?
@@ -592,12 +605,27 @@ final class KeyBar: UIInputView {
             stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
             done.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
             done.centerYAnchor.constraint(equalTo: centerYAnchor),
-            done.heightAnchor.constraint(equalToConstant: 36),
-            heightAnchor.constraint(equalToConstant: 46),
         ])
+        doneHeight = done.heightAnchor.constraint(equalToConstant: 36)
+        barHeight = heightAnchor.constraint(equalToConstant: 46)
+        NSLayoutConstraint.activate([doneHeight, barHeight])
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    private var barHeight: NSLayoutConstraint!
+    private var doneHeight: NSLayoutConstraint!
+
+    /// Lower bar on an iPhone held sideways.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let compact = InputLayout.landscapePhone(window)
+        let h: CGFloat = compact ? 38 : 46
+        if barHeight.constant != h {
+            barHeight.constant = h
+            doneHeight.constant = compact ? 30 : 36
+        }
+    }
 
     /// "abc" switches to the text keyboard, "123" back to the digits keypad.
     func updateModeKey() {
@@ -655,14 +683,13 @@ final class NumPad: UIInputView {
     private var page = 0
     private var heightConstraint: NSLayoutConstraint!
 
-    /// iPhone in landscape: little height, so the keypad gets low and the sheet stays visible.
-    private var compact: Bool {
-        UIDevice.current.userInterfaceIdiom == .phone && traitCollection.verticalSizeClass == .compact
-    }
+    private var compact: Bool { InputLayout.landscapePhone(window) }
 
+    /// iPhone in landscape: about a third of the screen height (lower on small phones), so the sheet stays visible.
     private var keypadHeight: CGFloat {
         if UIDevice.current.userInterfaceIdiom == .pad { return 300 }
-        return compact ? 148 : 236
+        guard compact else { return 236 }
+        return min(150, max(112, InputLayout.screen(window).height * 0.34))
     }
 
     init(target: CalcTextView) {
@@ -686,12 +713,23 @@ final class NumPad: UIInputView {
         build()
     }
 
-    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
-        super.traitCollectionDidChange(previous)
-        guard previous?.verticalSizeClass != traitCollection.verticalSizeClass else { return }
-        heightConstraint.constant = keypadHeight
-        grid.spacing = compact ? 4 : 6
-        build()
+    private var builtCompact = false
+
+    /// Follows rotation: checked on every layout pass (size classes alone miss some cases).
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let h = keypadHeight
+        if heightConstraint.constant != h { heightConstraint.constant = h }
+        if compact != builtCompact {
+            builtCompact = compact
+            grid.spacing = compact ? 4 : 6
+            build()
+        }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
     }
 
     /// Page 1: digits. Page 2 ("#+="): powers, currencies, units, conversion word.
