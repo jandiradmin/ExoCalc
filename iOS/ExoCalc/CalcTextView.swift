@@ -374,6 +374,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     /// Enter never splits a line: it moves to the empty last line of the sheet (adding one if needed).
     func smartReturn() {
         if fixLeadingZero() { afterExternalChange() }
+        recordCurrentLine()
         let ns = text as NSString
         let lastStart = ns.range(of: "\n", options: .backwards).location
         let last = lastStart == NSNotFound ? text ?? "" : ns.substring(from: lastStart + 1)
@@ -385,6 +386,16 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
             afterExternalChange()
         } else {
             scrollRangeToVisible(selectedRange)
+        }
+    }
+
+    /// The line with the caret goes to history (on Enter).
+    func recordCurrentLine() {
+        let loc = selectedRange.location
+        let ls = lines
+        for (idx, r) in lineRanges.enumerated() where loc <= r.location + r.length {
+            if idx < results.count, idx < ls.count { model?.record(line: ls[idx], result: results[idx]) }
+            return
         }
     }
 

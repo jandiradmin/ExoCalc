@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var showHelp = false
     @State private var showSettings = false
     @State private var confirmClear = false
+    @State private var showHistory = false
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,11 @@ struct ContentView: View {
                     Button { showHelp = true } label: { Image(systemName: "questionmark.circle") }
                         .keyboardShortcut("/", modifiers: .command)
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                        .keyboardShortcut("y", modifiers: .command)
+                        .accessibilityLabel(tr("history"))
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     // Quick clear; always asks first (same dialog as the menu item).
                     Button { confirmClear = true } label: {
@@ -33,6 +39,7 @@ struct ContentView: View {
                         Button { model.editor?.undoStep() } label: { Label(tr("undo"), systemImage: "arrow.uturn.backward") }
                         Button { model.editor?.redoStep() } label: { Label(tr("redo"), systemImage: "arrow.uturn.forward") }
                         Divider()
+                        Button { showHistory = true } label: { Label(tr("history"), systemImage: "clock.arrow.circlepath") }
                         Button { model.editor?.copyAll() } label: { Label(tr("copyAll"), systemImage: "doc.on.doc") }
                         Button { model.insertExamples() } label: { Label(tr("examples"), systemImage: "text.badge.plus") }
                         Button { model.refreshRates() } label: { Label(tr("refreshNow"), systemImage: "arrow.clockwise") }
@@ -45,7 +52,10 @@ struct ContentView: View {
             }
             .confirmationDialog(tr("clearSheet"), isPresented: $confirmClear, titleVisibility: .visible) {
                 Button(tr("clearSheet"), role: .destructive) { model.clearSheet() }
+            } message: {
+                Text(tr("clearConfirm"))
             }
+            .sheet(isPresented: $showHistory) { HistorySheet(history: model.history).environmentObject(model) }
             .sheet(isPresented: $showHelp) { HelpSheet().environmentObject(model) }
             .sheet(isPresented: $showSettings) { SettingsSheet().environmentObject(model) }
         }
@@ -168,6 +178,75 @@ struct SettingsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(tr("done")) { dismiss() } }
             }
+        }
+    }
+}
+
+struct HistorySheet: View {
+    @ObservedObject var history: History
+    @EnvironmentObject var model: CalcModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var confirmClearAll = false
+
+    private var filtered: [History.Entry] {
+        query.isEmpty ? history.entries : history.entries.filter { $0.line.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if history.entries.isEmpty {
+                    Text(tr("historyEmpty")).foregroundColor(.secondary)
+                } else {
+                    Section {
+                        ForEach(filtered) { e in row(e) }
+                            .onDelete { idx in history.remove(ids: Set(idx.map { filtered[$0].id })) }
+                    } footer: {
+                        Text(tr("historyHintTouch"))
+                    }
+                }
+            }
+            .searchable(text: $query, prompt: tr("searchHistory"))
+            .navigationTitle(tr("history"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("clearAll"), role: .destructive) { confirmClearAll = true }
+                        .disabled(history.entries.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("done")) { dismiss() } }
+            }
+            .confirmationDialog(tr("clearAll"), isPresented: $confirmClearAll, titleVisibility: .visible) {
+                Button(tr("clearAll"), role: .destructive) { history.clear() }
+            }
+        }
+    }
+
+    private func row(_ e: History.Entry) -> some View {
+        Button {
+            model.insertLine(e.expr)
+            dismiss()
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(e.expr)
+                    .font(.system(.body, design: .monospaced))
+                    .foregroundColor(.primary)
+                HStack {
+                    Text(e.date, format: .dateTime.day().month(.twoDigits).hour().minute())
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text(e.result)
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundColor(Color(Theme.result))
+                }
+            }
+        }
+        .contextMenu {
+            Button { model.insertLine(e.expr); dismiss() } label: { Label(tr("insertToSheet"), systemImage: "text.insert") }
+            Button { UIPasteboard.general.string = e.line } label: { Label(tr("copyExprResult"), systemImage: "doc.on.doc") }
+            Button(role: .destructive) { history.remove(ids: [e.id]) } label: { Label(tr("delete"), systemImage: "trash") }
         }
     }
 }

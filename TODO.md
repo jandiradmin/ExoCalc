@@ -15,7 +15,6 @@
       The server stores only encrypted blobs and never sees the key.
 
 ## Later
-- [ ] iPhone/iPad: history of calculations with search and clear
 - [ ] iPhone/iPad: widget / Shortcuts action
 - [ ] iPhone/iPad: TestFlight / App Store (needs Apple Developer membership, $99/yr)
 - [ ] Mac: notarization once the Apple Developer membership is active

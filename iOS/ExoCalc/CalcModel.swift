@@ -8,6 +8,8 @@ final class CalcModel: ObservableObject {
     let engine: Engine
     /// Rates, time and random numbers each line got when it was first calculated.
     let pins = PinStore(url: CalcModel.dir.appendingPathComponent("pins.json"))
+    /// "expression = result" lines: added on Enter, on copy and when the sheet is cleared.
+    let history = History(url: CalcModel.dir.appendingPathComponent("history.json"))
     private let d = UserDefaults.standard
 
     @Published var status = ""
@@ -131,13 +133,25 @@ final class CalcModel: ObservableObject {
     }
 
     func clearSheet() {
+        if let ed = editor {
+            for (line, r) in zip(ed.lines, ed.results) { record(line: line, result: r) }
+        }
         editor?.replaceAll("")
+        flash(tr("clearedTouch"))
+    }
+
+    /// Saves a line to history if it calculated to something (comments and errors are skipped).
+    func record(line: String, result r: LineResult) {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard let d = r.display, !t.isEmpty, !t.hasPrefix("#") else { return }
+        history.add(line: line, result: d)
     }
 
     // MARK: - Copy
 
     func copy(line: String, result: String, full: Bool) {
         let s = full ? "\(Examples.expression(ofLine: line)) = \(result)" : result
+        history.add(line: line, result: result)
         UIPasteboard.general.string = s
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         flash(tr("copied", s))

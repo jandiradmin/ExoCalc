@@ -210,6 +210,10 @@ private let strings: [String: (String, String, String)] = [
     "copyExprResult": ("Копировать «выражение = результат»", "Copy “expression = result”", "Копіювати «вираз = результат»"),
     "delete": ("Удалить", "Delete", "Видалити"),
     "historyCount": ("Записей: {0} · двойной клик — вставить в лист", "Entries: {0} · double-click to insert", "Записів: {0} · подвійний клік — вставити в аркуш"),
+    "historyHintTouch": ("Нажмите — вставить в лист · смахните — удалить", "Tap to insert into the sheet · swipe to delete", "Натисніть — вставити в аркуш · змахніть — видалити"),
+    "historyEmpty": ("История пуста", "No history yet", "Історія порожня"),
+    "clearConfirm": ("Строки листа сохранятся в истории", "The sheet's lines will be saved to history", "Рядки аркуша збережуться в історії"),
+    "clearedTouch": ("Лист очищен, строки сохранены в истории", "Sheet cleared, lines saved to history", "Аркуш очищено, рядки збережено в історії"),
 
     // Help
     "helpHeader": ("ExoCalc — справка", "ExoCalc — Help", "ExoCalc — довідка"),
