@@ -9,8 +9,12 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     private(set) var results: [LineResult] = []
     private var lineRanges: [NSRange] = []
     private let overlay = ResultLayer()
-    private var resultColumn: CGFloat = 110
     private let rightPad: CGFloat = 14
+    /// Space between an expression and its result on the same row.
+    private let gap: CGFloat = 18
+    /// Lines whose result does not fit next to the expression: it goes on its own row below.
+    private var stacked: Set<Int> = []
+    private var styledWidth: CGFloat = -1
     private var isHighlighting = false
     private var tapGR: UITapGestureRecognizer!
     private var holdGR: UILongPressGestureRecognizer!
@@ -48,7 +52,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         smartInsertDeleteType = .no
         alwaysBounceVertical = true
         keyboardDismissMode = .interactive
-        textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 40, right: resultColumn)
+        textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 40, right: rightPad)
         delegate = self
         overlay.owner = self
         overlay.isUserInteractionEnabled = false
@@ -110,9 +114,23 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         lineRanges = CalcTextView.splitLines(ns)
         results = model.evaluate(lines)
         highlight()
-        updateColumn()
         setNeedsLayout()
         overlay.setNeedsDisplay()
+    }
+
+    /// What to show on the right of a line: its result, or "?" for a failed line with numbers.
+    private func resultInfo(_ idx: Int, _ r: NSRange) -> (text: String, color: UIColor, isResult: Bool)? {
+        guard idx < results.count, r.length > 0, r.location + r.length <= textStorage.length else { return nil }
+        let res = results[idx]
+        if let d = res.display { return (d, res.warning != nil ? Theme.hint : Theme.result, true) }
+        if res.error != nil, (textStorage.string as NSString).substring(with: r).contains(where: { $0.isNumber }) {
+            return ("?", Theme.hint, false)
+        }
+        return nil
+    }
+
+    private var textAreaWidth: CGFloat {
+        bounds.width - textContainerInset.left - textContainerInset.right - 2 * textContainer.lineFragmentPadding
     }
 
     private func highlight() {
@@ -120,8 +138,33 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         isHighlighting = true
         let sel = selectedRange
         let storage = textStorage
+        let ns = storage.string as NSString
         storage.beginEditing()
         storage.setAttributes([.font: font, .foregroundColor: Theme.text], range: NSRange(location: 0, length: storage.length))
+        // Layout per line: the result sits on the same row when both fit, else on its own row below
+        // (the expression then gets the full width — readable with a large font).
+        stacked = []
+        styledWidth = bounds.width
+        let avail = textAreaWidth
+        let rFont = resultFont
+        // A small gap after every line, like a new paragraph: rows do not merge with a large font.
+        let lineGap = ceil(font.pointSize * 0.3)
+        for (idx, r) in lineRanges.enumerated() {
+            let ps = NSMutableParagraphStyle()
+            ps.paragraphSpacing = lineGap
+            if avail > 0, let info = resultInfo(idx, r) {
+                let rw = min((info.text as NSString).size(withAttributes: [.font: rFont]).width, avail)
+                let ew = ns.substring(with: r).size(withAttributes: [.font: font]).width
+                if ew + gap + rw <= avail {
+                    ps.tailIndent = -(rw + gap)
+                } else {
+                    ps.paragraphSpacing += ceil(rFont.lineHeight) + 2
+                    stacked.insert(idx)
+                }
+            }
+            let end = min(r.location + r.length + 1, storage.length)
+            storage.addAttribute(.paragraphStyle, value: ps, range: NSRange(location: r.location, length: end - r.location))
+        }
         for (idx, r) in lineRanges.enumerated() where idx < results.count {
             for h in results[idx].highlights {
                 let start = r.location + h.start, len = h.end - h.start
@@ -134,27 +177,13 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         isHighlighting = false
     }
 
-    private func updateColumn() {
-        var w: CGFloat = 60
-        let attrs: [NSAttributedString.Key: Any] = [.font: resultFont]
-        for r in results { if let d = r.display { w = max(w, (d as NSString).size(withAttributes: attrs).width) } }
-        let col = min(w + rightPad + 16, max(120, bounds.width * 0.48))
-        if Swift.abs(col - resultColumn) > 1 {
-            resultColumn = col
-            textContainerInset.right = col
-        }
-    }
-
     // MARK: - Layout of results
-
-    private var columnBaseWidth: CGFloat = -1
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // The column cap depends on the width; at launch the sheet is evaluated before the view has its real size.
-        if bounds.width != columnBaseWidth {
-            columnBaseWidth = bounds.width
-            updateColumn()
+        // Same row or own row depends on the width; at launch the sheet is styled before the view has its real size.
+        if bounds.width != styledWidth {
+            highlight()
             overlay.setNeedsDisplay()
         }
         let h = max(contentSize.height, bounds.height)
@@ -166,8 +195,11 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         bringSubviewToFront(overlay)
     }
 
-    override var bounds: CGRect {
-        didSet { if oldValue.width != bounds.width { updateColumn(); overlay.setNeedsDisplay() } }
+    /// The caret keeps the text height (the row under a stacked line is paragraph spacing, not text).
+    override func caretRect(for position: UITextPosition) -> CGRect {
+        var r = super.caretRect(for: position)
+        if let f = font, r.height > f.lineHeight + 4 { r.size.height = ceil(f.lineHeight) + 2 }
+        return r
     }
 
     func computeSlots() {
@@ -176,32 +208,25 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         let length = textStorage.length
         let font = resultFont
         for (idx, r) in lineRanges.enumerated() {
-            guard idx < results.count, r.location < length, r.length > 0 else { continue }
-            let res = results[idx]
-            let text: String
-            let color: UIColor
-            var isResult = true
-            if let d = res.display {
-                text = d
-                color = res.warning != nil ? Theme.hint : Theme.result
-            } else if res.error != nil,
-                      (textStorage.string as NSString).substring(with: r).contains(where: { $0.isNumber }) {
-                text = "?"
-                color = Theme.hint
-                isResult = false
-            } else {
-                continue
-            }
-            let gi = lm.glyphIndexForCharacter(at: r.location)
-            let frag = lm.lineFragmentRect(forGlyphAt: gi, effectiveRange: nil)
-            let attr = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color])
+            guard r.location < length, let info = resultInfo(idx, r) else { continue }
+            let attr = NSAttributedString(string: info.text, attributes: [.font: font, .foregroundColor: info.color])
             var size = attr.size()
-            let maxW = resultColumn - rightPad - 8
+            let maxW = bounds.width - rightPad - textContainerInset.left
             if size.width > maxW { size.width = maxW }
             let x = bounds.width - rightPad - size.width
-            let y = frag.minY + textContainerInset.top + (frag.height - size.height) / 2
+            let y: CGFloat
+            if stacked.contains(idx) {
+                // Own row under the last wrapped piece of the expression.
+                let gi = lm.glyphIndexForCharacter(at: r.location + r.length - 1)
+                let used = lm.lineFragmentUsedRect(forGlyphAt: gi, effectiveRange: nil)
+                y = used.maxY + textContainerInset.top + 1
+            } else {
+                let gi = lm.glyphIndexForCharacter(at: r.location)
+                let used = lm.lineFragmentUsedRect(forGlyphAt: gi, effectiveRange: nil)
+                y = used.minY + textContainerInset.top + (used.height - size.height) / 2
+            }
             slots.append(Slot(rect: CGRect(x: x, y: y, width: size.width, height: size.height),
-                              line: idx, text: attr, isResult: isResult))
+                              line: idx, text: attr, isResult: info.isResult))
         }
     }
 
