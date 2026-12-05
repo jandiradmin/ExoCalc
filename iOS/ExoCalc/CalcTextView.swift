@@ -472,6 +472,8 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         model?.textChanged(text)
         recalc()
         scrollRangeToVisible(selectedRange)
+        // Undo/redo and key presses do not always report a selection change: refresh the warning line.
+        textViewDidChangeSelection(self)
     }
 
     func appendText(_ s: String) {
@@ -565,11 +567,13 @@ final class KeyBar: UIInputView {
         stack.spacing = 5
         stack.translatesAutoresizingMaskIntoConstraints = false
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
+        // Colored groups first (conversion word, then currencies and units), plain signs after.
         let keys: [(String, String)] = [
-            ("+", " + "), ("−", " - "), ("×", " * "), ("÷", " / "), ("^", "^"), ("(", "("), (")", ")"),
-            ("%", "%"), ("=", " = "), (":", ":"), (conv, " \(conv) "),
+            (conv, " \(conv) "),
             ("$", "$"), ("€", "€"), ("₴", "₴"), ("btc", " btc"),
-            ("km", " km"), ("kg", " kg"), ("h", " h"), ("min", " min"), ("#", "# "),
+            ("km", " km"), ("kg", " kg"), ("h", " h"), ("min", " min"),
+            ("+", " + "), ("−", " - "), ("×", " * "), ("÷", " / "), ("^", "^"), ("(", "("), (")", ")"),
+            ("%", "%"), ("=", " = "), (":", ":"), ("#", "# "),
         ]
         for (title, insert) in keys {
             stack.addArrangedSubview(makeKey(title) { [weak self] in self?.target?.insert(insert) })
@@ -579,15 +583,14 @@ final class KeyBar: UIInputView {
         let done = makeKey("⌄") { [weak self] in self?.target?.resignFirstResponder() }
         done.translatesAutoresizingMaskIntoConstraints = false
         addSubview(done)
-        // Fixed on the left: keyboard mode, undo, redo
+        // Fixed on the left: keyboard mode, undo (hold = redo)
         let left = UIStackView()
         left.axis = .horizontal
         left.spacing = 6
         left.translatesAutoresizingMaskIntoConstraints = false
         modeKey = makeKey("abc") { [weak self] in self?.target?.toggleKeyboard() }
         left.addArrangedSubview(modeKey)
-        left.addArrangedSubview(makeIconKey("arrow.uturn.backward") { [weak self] in self?.target?.undoStep() })
-        left.addArrangedSubview(makeIconKey("arrow.uturn.forward") { [weak self] in self?.target?.redoStep() })
+        left.addArrangedSubview(makeUndoKey())
         addSubview(left)
         updateModeKey()
         NSLayoutConstraint.activate([
@@ -636,17 +639,45 @@ final class KeyBar: UIInputView {
         scroll?.isHidden = numeric
     }
 
-    private func makeIconKey(_ symbol: String, action: @escaping () -> Void) -> UIButton {
+    private var redoFired = false
+
+    /// Tap = undo, hold = redo; a small ↷ in the corner tells that holding does something.
+    private func makeUndoKey() -> UIButton {
         var cfg = UIButton.Configuration.plain()
-        cfg.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+        cfg.image = UIImage(systemName: "arrow.uturn.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
         cfg.baseForegroundColor = UIColor(white: 0.85, alpha: 1)
         cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
-        let b = UIButton(configuration: cfg, primaryAction: UIAction { _ in
+        let b = UIButton(configuration: cfg)
+        b.accessibilityLabel = tr("undo")
+        b.accessibilityHint = tr("redo")
+        b.addAction(UIAction { [weak self] _ in
+            guard let self = self else { return }
+            if self.redoFired { self.redoFired = false; return }
             UIDevice.current.playInputClick()
-            action()
-        })
-        b.widthAnchor.constraint(equalToConstant: 36).isActive = true
+            self.target?.undoStep()
+        }, for: .touchUpInside)
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(undoHeld(_:)))
+        hold.minimumPressDuration = 0.45
+        hold.cancelsTouchesInView = false
+        b.addGestureRecognizer(hold)
+        let badge = UIImageView(image: UIImage(systemName: "arrow.uturn.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 8, weight: .bold)))
+        badge.tintColor = UIColor(white: 0.85, alpha: 0.55)
+        badge.translatesAutoresizingMaskIntoConstraints = false
+        badge.isUserInteractionEnabled = false
+        b.addSubview(badge)
+        NSLayoutConstraint.activate([
+            b.widthAnchor.constraint(equalToConstant: 40),
+            badge.topAnchor.constraint(equalTo: b.topAnchor, constant: 1),
+            badge.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -1),
+        ])
         return b
+    }
+
+    @objc private func undoHeld(_ g: UILongPressGestureRecognizer) {
+        guard g.state == .began else { return }
+        redoFired = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        target?.redoStep()
     }
 
     private func makeKey(_ title: String, action: @escaping () -> Void) -> UIButton {
