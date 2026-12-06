@@ -38,6 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         calc.loadState()
+        let sync = CloudSync(calc: calc, history: history)
+        sync.prepare()
+        calc.sync = sync
+        sync.settingsMaybeChanged()   // remembers the current settings
+        sync.start()
 
         buildMainMenu()
         setupStatusItem()
@@ -65,6 +70,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] _ in DispatchQueue.main.async { self?.settingsChanged() } }
             .store(in: &cancellables)
 
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.calc.sync?.start()
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(appResigned),
                                                name: NSApplication.didResignActiveNotification, object: nil)
         showWindow()
@@ -115,6 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             updateRatesStatus()
         }
         calc.applyAppearance()
+        calc.sync?.settingsMaybeChanged()
         if lastHotKey != (s.hotKeyCode, s.hotKeyMods) { applyHotKey() }
         let policy: NSApplication.ActivationPolicy = s.showInDock ? .regular : .accessory
         if NSApp.activationPolicy() != policy {

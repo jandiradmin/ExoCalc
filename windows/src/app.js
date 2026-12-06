@@ -754,6 +754,17 @@ document.addEventListener("keydown", (e) => {
   if (ctrl && k === "-") { e.preventDefault(); settings.fontSize = Math.max(10, settings.fontSize - 1); applySettings(); saveSettings(); return; }
   if (ctrl && k === "0") { e.preventDefault(); settings.fontSize = 15; applySettings(); saveSettings(); return; }
   if (document.activeElement !== ta || panel) return;
+  // Auto brackets (same rules as the Mac): "(" wraps a selection or becomes "()" unless a number follows;
+  // ")" steps over a ")" already there; Backspace in "(|)" removes both.
+  if ((k === "(" || k === ")" || k === "Backspace") && !e.ctrlKey && !e.altKey && !e.isComposing) {
+    const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value, next = v[b];
+    if (k === ")" && a === b && next === ")") { e.preventDefault(); ta.setSelectionRange(a + 1, a + 1); updateStatus(); return; }
+    if (k === "Backspace" && a === b && a > 0 && v.slice(a - 1, a + 1) === "()") { e.preventDefault(); replaceRange(a - 1, a + 1, ""); return; }
+    if (k === "(") {
+      if (a !== b) { e.preventDefault(); replaceRange(a, b, "(" + v.slice(a, b) + ")"); return; }
+      if (!(next && /[\p{L}\p{N}($€₴]/u.test(next))) { e.preventDefault(); replaceRange(a, a, "()"); ta.setSelectionRange(a + 1, a + 1); return; }
+    }
+  }
   if (k === "Tab" && !e.shiftKey) { if (complete()) e.preventDefault(); else { e.preventDefault(); replaceRange(ta.selectionStart, ta.selectionEnd, "    "); } return; }
   if (!e.isComposing && !e.ctrlKey && !e.metaKey && (k === "Enter" || (k.length === 1 && finishesNumber(k)))) fixLeadingZero();
   if (k === "Enter") {

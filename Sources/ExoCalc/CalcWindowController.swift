@@ -19,6 +19,8 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
 
     private var saveWork: DispatchWorkItem?
     lazy var demo = DemoPlayer(calc: self)
+    var sync: CloudSync?
+    private var applyingRemote = false
     /// Nothing saved yet: the first launch starts with the demo lesson.
     var pendingDemo = false
     private var statusOverrideUntil = Date.distantPast
@@ -187,6 +189,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     func saveState() {
         saveWork?.cancel()
         if demo.running { return }
+        defer { sync?.pushSheet() }
         pins.save()
         Storage.saveSheet(Storage.Sheet(text: textView.string,
                                         selection: textView.selectedRange().location,
@@ -403,6 +406,33 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         flashStatus(tr("copiedAll"))
     }
 
+    /// Another device's sheet replaces this one (⌘Z brings the old text back).
+    func applyRemoteSheet(_ s: String) {
+        applyingRemote = true
+        defer { applyingRemote = false }
+        let len = (textView.string as NSString).length
+        let all = NSRange(location: 0, length: len)
+        if textView.shouldChangeText(in: all, replacementString: s) {
+            textView.replaceCharacters(in: all, with: s)
+            textView.didChangeText()
+        }
+        saveWork?.cancel()
+        pins.save()
+        Storage.saveSheet(Storage.Sheet(text: textView.string, selection: textView.selectedRange().location,
+                                        scrollY: Double(scrollView.contentView.bounds.origin.y)))
+        flashStatus(tr("sheetFromCloud"))
+    }
+
+    /// Lines of a sheet that lost a sync conflict: those with a result go to history.
+    func recordLines(_ sheet: String, note: String) {
+        let lines = sheet.components(separatedBy: "\n")
+        for (line, r) in zip(lines, engine.evaluate(lines: lines)) {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            guard let v = r.display, !t.isEmpty, !t.hasPrefix("#") else { continue }
+            history.add(expr: Examples.expression(ofLine: line), result: v, note: note)
+        }
+    }
+
     func recordHistory(line idx: Int) {
         guard idx < textView.results.count, let d = textView.results[idx].display else { return }
         history.add(expr: expression(of: idx), result: d)
@@ -440,6 +470,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     // MARK: - Delegates
 
     func textDidChange(_ notification: Notification) {
+        if !applyingRemote { sync?.sheetEditedLocally() }
         recalc()
         scheduleSave()
     }

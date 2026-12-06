@@ -221,10 +221,45 @@ final class CalcTextView: NSTextView {
 
     override func insertText(_ s: Any, replacementRange r: NSRange) {
         let str = (s as? String) ?? (s as? NSAttributedString)?.string ?? ""
+        if r.location == NSNotFound, str == "(" || str == ")", autoBracket(str) { return }
         if r.location == NSNotFound, str.count == 1, let c = str.first, Typing.finishesNumber(c) {
             fixLeadingZero()
         }
         super.insertText(s, replacementRange: r)
+    }
+
+    /// Typed brackets: "(" with a selection wraps it; "(" not followed by a number becomes "()"
+    /// with the caret inside; ")" in front of a ")" just steps over it. Returns true if handled.
+    private func autoBracket(_ b: String) -> Bool {
+        let ns = string as NSString
+        let sel = selectedRange()
+        let next: Character? = sel.location + sel.length < ns.length
+            ? Character(ns.substring(with: NSRange(location: sel.location + sel.length, length: 1))) : nil
+        if b == ")" {
+            guard sel.length == 0, next == ")" else { return false }
+            setSelectedRange(NSRange(location: sel.location + 1, length: 0))
+            return true
+        }
+        if sel.length > 0 {
+            let inner = ns.substring(with: sel)
+            super.insertText("(" + inner + ")", replacementRange: sel)
+            return true
+        }
+        if let n = next, n.isNumber || n.isLetter || n == "(" || n == "$" || n == "€" || n == "₴" { return false }
+        super.insertText("()", replacementRange: sel)
+        setSelectedRange(NSRange(location: sel.location + 1, length: 0))
+        return true
+    }
+
+    /// Backspace in an empty pair "(|)" removes both brackets.
+    override func deleteBackward(_ sender: Any?) {
+        let ns = string as NSString
+        let sel = selectedRange()
+        if sel.length == 0, sel.location > 0, sel.location < ns.length,
+           ns.substring(with: NSRange(location: sel.location - 1, length: 2)) == "()" {
+            setSelectedRange(NSRange(location: sel.location - 1, length: 2))
+        }
+        super.deleteBackward(sender)
     }
 
     override func insertNewline(_ sender: Any?) {

@@ -88,6 +88,16 @@ struct SettingsView: View {
                 }
             }
 
+            Section(tr("icloudSync")) {
+                Toggle(tr("icloudSync"), isOn: Binding(
+                    get: { UserDefaults.standard.bool(forKey: "icloudSync") },
+                    set: { UserDefaults.standard.set($0, forKey: "icloudSync"); s.objectWillChange.send() }))
+                Text(tr("icloudSyncHint"))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Section(tr("rates")) {
                 Toggle(tr("useNBU"), isOn: $s.useNBU)
                 Text(s.ratesStatus).foregroundColor(.secondary)
