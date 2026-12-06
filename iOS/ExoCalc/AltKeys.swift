@@ -25,7 +25,8 @@ enum AltKeys {
         case "kg": return mass
         case "l": return volume
         case "h", "min", "day": return time
-        case "of", "от", "від": return [atWord]
+        case "in", "в", "у": return [atWord]
+        case "%": return [ofWord]
         default: return []
         }
     }

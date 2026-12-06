@@ -13,6 +13,9 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 CalcEditor(model: model)
                     .ignoresSafeArea(.container, edges: .bottom)
+                    .overlay(alignment: .bottom) {
+                        if let step = model.demoStep { DemoCard(step: step) }
+                    }
                 statusBar
             }
             .background(Color(Theme.bg))
@@ -32,8 +35,11 @@ struct ContentView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     // Quick clear; always asks first (same dialog as the menu item).
                     Button { confirmClear = true } label: {
-                        Text("C").font(.system(size: 19, weight: .bold, design: .rounded))
-                            .foregroundColor(Color(red: 1, green: 0.27, blue: 0.23))
+                        // Same circle as "?" and "…", only red.
+                        // Filled, so it reads as a calculator key and not as "©".
+                        Image(systemName: "c.circle.fill")
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, Color(red: 1, green: 0.27, blue: 0.23))
                     }
                     .accessibilityLabel(tr("clearSheet"))
                     Menu {
@@ -43,6 +49,7 @@ struct ContentView: View {
                         Button { showHistory = true } label: { Label(tr("history"), systemImage: "clock.arrow.circlepath") }
                         Button { model.editor?.copyAll() } label: { Label(tr("copyAll"), systemImage: "doc.on.doc") }
                         Button { model.insertExamples() } label: { Label(tr("examples"), systemImage: "text.badge.plus") }
+                        Button { model.startDemo() } label: { Label(tr("demoTitle"), systemImage: "play.circle") }
                         Button { model.refreshRates() } label: { Label(tr("refreshNow"), systemImage: "arrow.clockwise") }
                         Divider()
                         Button(role: .destructive) { confirmClear = true } label: { Label(tr("clearSheet"), systemImage: "trash") }
@@ -59,6 +66,11 @@ struct ContentView: View {
             .sheet(isPresented: $showHistory) { HistorySheet(history: model.history).environmentObject(model) }
             .sheet(isPresented: $showHelp) { HelpSheet().environmentObject(model) }
             .sheet(isPresented: $showSettings) { SettingsSheet().environmentObject(model) }
+            .onAppear {
+                guard model.pendingDemo else { return }
+                model.pendingDemo = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { model.startDemo() }
+            }
         }
     }
 
@@ -79,6 +91,45 @@ struct ContentView: View {
     }
 }
 
+/// Caption of the demo lesson with Skip / Next.
+struct DemoCard: View {
+    @EnvironmentObject var model: CalcModel
+    let step: Int
+
+    var body: some View {
+        let steps = Examples.demoSteps()
+        let last = step + 1 >= steps.count
+        VStack(alignment: .leading, spacing: 12) {
+            Text(steps[step].caption)
+                .font(.body.weight(.medium))
+                .foregroundColor(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Text("\(step + 1)/\(steps.count)")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundColor(.secondary)
+                Spacer()
+                if !last {
+                    Button(tr("demoSkip")) { model.endDemo() }
+                        .foregroundColor(.secondary)
+                        .padding(.trailing, 8)
+                }
+                Button(last ? tr("demoStart") : tr("demoNext")) { model.nextDemoStep() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(Theme.result).opacity(0.8))
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.17)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.12)))
+        .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .animation(.easeOut(duration: 0.2), value: step)
+    }
+}
+
 struct HelpSheet: View {
     @EnvironmentObject var model: CalcModel
     @Environment(\.dismiss) private var dismiss
@@ -87,6 +138,13 @@ struct HelpSheet: View {
         NavigationStack {
             List {
                 Section {
+                    Button {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.startDemo() }
+                    } label: {
+                        Label(tr("demoTitle"), systemImage: "play.circle.fill")
+                            .font(.headline)
+                    }
                     Text(tr("helpTapHint"))
                         .font(.footnote)
                         .foregroundColor(.secondary)

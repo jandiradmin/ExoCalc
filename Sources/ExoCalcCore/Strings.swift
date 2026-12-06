@@ -221,6 +221,20 @@ private let strings: [String: (String, String, String)] = [
                        "Sheet, history and settings on all devices with this Apple ID. If the sheet was changed on two devices, the newer one stays and the other one's lines go to history. Rates are not synced.",
                        "Аркуш, історія та налаштування на всіх пристроях із цим Apple ID. Якщо аркуш змінили на двох пристроях, лишається новіший, рядки іншого потрапляють в історію. Курси не синхронізуються."),
 
+    // Demo lesson
+    "demoTitle": ("Демо-урок", "Demo Lesson", "Демо-урок"),
+    "demoNext": ("Дальше", "Next", "Далі"),
+    "demoSkip": ("Пропустить", "Skip", "Пропустити"),
+    "demoStart": ("Начать", "Start", "Почати"),
+    "demo1": ("Пишите выражение как в заметке — ответ сразу появляется справа.", "Type an expression like a note — the answer appears on the right.", "Пишіть вираз як у нотатці — відповідь одразу з'являється праворуч."),
+    "demo2": ("Проценты пишутся как говорятся.", "Percentages are written the way you say them.", "Відсотки пишуться так, як кажуться."),
+    "demo3": ("Валюты и крипта: курсы обновляются сами.", "Currencies and crypto: rates update by themselves.", "Валюти й крипта: курси оновлюються самі."),
+    "demo4": ("Единицы измерения переводятся словом «в».", "Units convert with the word “in”.", "Одиниці вимірювання переводяться словом «у»."),
+    "demo5": ("Время и даты: разница, сложение, дни до даты.", "Time and dates: differences, additions, days until a date.", "Час і дати: різниця, додавання, дні до дати."),
+    "demo6": ("Переменные: дайте числу имя и считайте с ним.", "Variables: give a number a name and calculate with it.", "Змінні: дайте числу ім'я і рахуйте з ним."),
+    "demo7": ("Нажмите на зелёный результат — он скопируется. Удерживайте клавишу — там спрятаны ещё значки.", "Tap a green result to copy it. Hold a key to see the extras hidden behind it.", "Натисніть на зелений результат — він скопіюється. Утримуйте клавішу — там сховані ще значки."),
+    "demoDone": ("Готово! Лист чистый — пишите своё. Примеры и этот урок — в справке «?».", "Done! The sheet is clean — write your own. Examples and this lesson are in Help “?”.", "Готово! Аркуш чистий — пишіть своє. Приклади й цей урок — у довідці «?»."),
+
     // Help
     "helpHeader": ("ExoCalc — справка", "ExoCalc — Help", "ExoCalc — довідка"),
     "helpIntro": ("Пишите выражения обычными словами. Кликните по примеру — он добавится в лист.",

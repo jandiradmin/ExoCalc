@@ -19,6 +19,14 @@ final class CalcModel: ObservableObject {
     @Published var status = ""
     @Published var statusIsCopy = false
     @Published var ratesStatus = ""
+    /// Demo lesson step on screen, nil when no demo runs.
+    @Published var demoStep: Int?
+    /// Nothing saved yet: the first launch starts with the demo.
+    var pendingDemo = false
+    private var demoSaved = ""
+    private var demoShown = ""
+    private var demoTimer: Timer?
+    var demoRunning: Bool { demoStep != nil }
 
     @Published var decimalSeparator: String { didSet { d.set(decimalSeparator, forKey: "decimalSeparator"); fixGrouping(); settingsChanged() } }
     @Published var groupingSeparator: String { didSet { d.set(groupingSeparator, forKey: "groupingSeparator"); fixGrouping(); settingsChanged() } }
@@ -71,7 +79,7 @@ final class CalcModel: ObservableObject {
         if let saved = try? String(contentsOf: CalcModel.sheetURL, encoding: .utf8) {
             text = saved
         } else {
-            text = Examples.welcomeLines(hotkey: nil).joined(separator: "\n")
+            pendingDemo = true
         }
         rates.onChange = { [weak self] in
             self?.editor?.recalc()
@@ -131,6 +139,8 @@ final class CalcModel: ObservableObject {
     // MARK: - Sheet
 
     func textChanged(_ s: String) {
+        // The demo types on a borrowed sheet: nothing of it is saved or synced.
+        if demoRunning { return }
         if s != text && !applyingRemote { sync?.sheetEditedLocally() }
         text = s
         scheduleSave()
@@ -163,6 +173,7 @@ final class CalcModel: ObservableObject {
     }
 
     func save() {
+        if demoRunning { return }
         pins.save()
         try? text.write(to: CalcModel.sheetURL, atomically: true, encoding: .utf8)
         sync?.pushSheet()
@@ -172,6 +183,65 @@ final class CalcModel: ObservableObject {
         let res = engine.evaluate(lines: lines, pins: pins)
         if pins.changed { scheduleSave() }
         return res
+    }
+
+    // MARK: - Demo lesson
+
+    /// Types example lines step by step on an empty sheet; the user's sheet comes back at the end.
+    func startDemo() {
+        guard !demoRunning, let ed = editor else { return }
+        demoSaved = text
+        demoShown = ""
+        ed.resignFirstResponder()
+        ed.isEditable = false
+        ed.contentInset.bottom = 200   // room under the demo card
+        ed.setDemoText("")
+        demoStep = 0
+        typeDemoStep()
+    }
+
+    func nextDemoStep() {
+        guard let step = demoStep else { return }
+        if step + 1 >= Examples.demoSteps().count { endDemo(); return }
+        finishTyping()
+        demoStep = step + 1
+        typeDemoStep()
+    }
+
+    func endDemo() {
+        demoTimer?.invalidate()
+        demoTimer = nil
+        demoStep = nil
+        editor?.isEditable = true
+        editor?.contentInset.bottom = 0
+        editor?.setDemoText(demoSaved)
+        text = demoSaved
+        flash(tr("demoDone"))
+    }
+
+    private var demoTarget = ""
+
+    private func typeDemoStep() {
+        guard let step = demoStep else { return }
+        let lines = Examples.demoSteps()[step].lines
+        guard !lines.isEmpty else { return }
+        demoTarget = demoShown + (demoShown.isEmpty ? "" : "\n\n") + lines.joined(separator: "\n")
+        demoTimer?.invalidate()
+        demoTimer = Timer.scheduledTimer(withTimeInterval: 0.04, repeats: true) { [weak self] t in
+            guard let self = self else { t.invalidate(); return }
+            guard self.demoShown.count < self.demoTarget.count else { t.invalidate(); return }
+            self.demoShown = String(self.demoTarget.prefix(self.demoShown.count + 1))
+            self.editor?.setDemoText(self.demoShown)
+        }
+    }
+
+    /// "Next" pressed while typing: show the whole step at once.
+    private func finishTyping() {
+        demoTimer?.invalidate()
+        if demoShown.count < demoTarget.count {
+            demoShown = demoTarget
+            editor?.setDemoText(demoShown)
+        }
     }
 
     func insertExamples() {

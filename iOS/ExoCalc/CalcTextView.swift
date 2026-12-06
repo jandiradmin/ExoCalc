@@ -485,6 +485,13 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         scrollRangeToVisible(selectedRange)
     }
 
+    /// Demo lesson: shows text without touching undo or the saved sheet.
+    func setDemoText(_ s: String) {
+        text = s
+        recalc()
+        scrollRangeToVisible(NSRange(location: (s as NSString).length, length: 0))
+    }
+
     func replaceAll(_ s: String) {
         // Through the undo-aware path so shake/⌘Z can bring it back.
         let all = textRange(from: beginningOfDocument, to: endOfDocument)
@@ -775,7 +782,6 @@ final class NumPad: UIInputView {
         grid.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let sep = target?.model?.decimalSeparator == "," ? "," : "."
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
-        let at = AltKeys.ofWord
         let rows: [[String]] = page == 0 ? [
             ["7", "8", "9", "÷", "⌫"],
             ["4", "5", "6", "×", "("],
@@ -785,10 +791,10 @@ final class NumPad: UIInputView {
             ["^", "%", "=", ":", "/", "⌫"],
             ["$", "€", "₴", "btc", "km", "kg"],
             ["h", "min", "day", "m", "l", "#"],
-            ["123", conv, at, "␣", "⏎"],
+            ["123", conv, "␣", "⏎"],
         ]
         if compact && page == 0 {
-            buildWide(center: rows, conv: conv, at: at)
+            buildWide(center: rows, conv: conv)
             return
         }
         for row in rows {
@@ -801,15 +807,31 @@ final class NumPad: UIInputView {
         r.axis = .horizontal
         r.spacing = spacing
         r.distribution = .fillEqually
-        for k in keys { r.addArrangedSubview(key(k)) }
+        guard keys.contains("␣") && keys.count < 5 else {
+            for k in keys { r.addArrangedSubview(key(k)) }
+            return r
+        }
+        // Wide space bar: two key widths, the rest one each.
+        r.distribution = .fill
+        var first: UIView?
+        for k in keys {
+            let b = key(k)
+            r.addArrangedSubview(b)
+            if let f = first {
+                b.widthAnchor.constraint(equalTo: f.widthAnchor, multiplier: k == "␣" ? 2 : 1,
+                                         constant: k == "␣" ? spacing : 0).isActive = true
+            } else {
+                first = b
+            }
+        }
         return r
     }
 
     /// iPhone held sideways: the digits stay a normal-width block in the middle,
     /// the free sides get the most used extras (units on the left, words and signs on the right).
-    private func buildWide(center: [[String]], conv: String, at: String) {
+    private func buildWide(center: [[String]], conv: String) {
         let left: [[String]] = [["$", "€"], ["₴", "btc"], ["km", "kg"], ["h", "min"]]
-        let right: [[String]] = [["^", "%"], [conv, at], ["=", ":"], ["␣", "#"]]
+        let right: [[String]] = [["^", "%"], [conv, "/"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)
             let c = keyRow(center[i], spacing: 5)
@@ -863,14 +885,12 @@ final class NumPad: UIInputView {
     private func press(_ k: String) {
         guard let t = target else { return }
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
-        let at = AltKeys.ofWord
         switch k {
         case "#+=", "123":
             page = page == 0 ? 1 : 0
             build()
         case "⏎": t.smartReturn()
         case conv: t.insert(" \(conv) ")
-        case at: t.insert(" \(at) ")
         default: t.insert(AltKeys.text(k))
         }
     }
