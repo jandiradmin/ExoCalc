@@ -5,10 +5,12 @@ import ExoCalcCore
 struct HelpView: View {
     private let engine: Engine
     private let onInsert: (String) -> Void
+    private let onDemo: () -> Void
 
-    init(engine: Engine, onInsert: @escaping (String) -> Void) {
+    init(engine: Engine, onInsert: @escaping (String) -> Void, onDemo: @escaping () -> Void) {
         self.engine = engine
         self.onInsert = onInsert
+        self.onDemo = onDemo
     }
 
 
@@ -42,6 +44,9 @@ struct HelpView: View {
                     .font(.title2.bold())
                 Text(tr("helpIntro"))
                     .foregroundColor(.secondary)
+                Button { onDemo() } label: {
+                    Label(tr("demoTitle"), systemImage: "play.circle.fill")
+                }
 
                 ForEach(sections.indices, id: \.self) { si in
                     let title = sections[si].0

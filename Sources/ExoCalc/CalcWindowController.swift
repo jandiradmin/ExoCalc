@@ -18,11 +18,18 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     var ratesText: () -> String = { "" }
 
     private var saveWork: DispatchWorkItem?
+    lazy var demo = DemoPlayer(calc: self)
+    /// Nothing saved yet: the first launch starts with the demo lesson.
+    var pendingDemo = false
     private var statusOverrideUntil = Date.distantPast
     private let statusHeight: CGFloat = 24
 
     func welcomeText() -> String {
         Examples.welcomeText(engine: engine, hotkey: hotKeyText())
+    }
+
+    @objc func startDemo(_ sender: Any?) {
+        demo.start()
     }
 
     @objc func insertExamples(_ sender: Any?) {
@@ -168,14 +175,15 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
                 self.scrollView.reflectScrolledClipView(self.scrollView.contentView)
             }
         } else {
-            textView.string = welcomeText()
-            textView.setSelectedRange(NSRange(location: (textView.string as NSString).length, length: 0))
+            textView.string = ""
+            pendingDemo = true
             recalc()
         }
     }
 
     func saveState() {
         saveWork?.cancel()
+        if demo.running { return }
         pins.save()
         Storage.saveSheet(Storage.Sheet(text: textView.string,
                                         selection: textView.selectedRange().location,

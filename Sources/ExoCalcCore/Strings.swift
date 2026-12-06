@@ -233,6 +233,8 @@ private let strings: [String: (String, String, String)] = [
     "demo5": ("Время и даты: разница, сложение, дни до даты.", "Time and dates: differences, additions, days until a date.", "Час і дати: різниця, додавання, дні до дати."),
     "demo6": ("Переменные: дайте числу имя и считайте с ним.", "Variables: give a number a name and calculate with it.", "Змінні: дайте числу ім'я і рахуйте з ним."),
     "demo7": ("Нажмите на зелёный результат — он скопируется. Удерживайте клавишу — там спрятаны ещё значки.", "Tap a green result to copy it. Hold a key to see the extras hidden behind it.", "Натисніть на зелений результат — він скопіюється. Утримуйте клавішу — там сховані ще значки."),
+    "demo7d": ("Кликните по зелёному результату — он скопируется. ⇧-клик копирует «выражение = результат».", "Click a green result to copy it. ⇧-click copies “expression = result”.", "Клікніть по зеленому результату — він скопіюється. ⇧-клік копіює «вираз = результат»."),
+    "demoDoneD": ("Готово! Лист чистый — пишите своё. Примеры и этот урок — в справке (F1).", "Done! The sheet is clean — write your own. Examples and this lesson are in Help (F1).", "Готово! Аркуш чистий — пишіть своє. Приклади й цей урок — у довідці (F1)."),
     "demoDone": ("Готово! Лист чистый — пишите своё. Примеры и этот урок — в справке «?».", "Done! The sheet is clean — write your own. Examples and this lesson are in Help “?”.", "Готово! Аркуш чистий — пишіть своє. Приклади й цей урок — у довідці «?»."),
 
     // Help

@@ -546,5 +546,15 @@ for (const [expr, want] of [["1 234,5 + 0,5", "1 235"], ["2,5 * 2", "5"], ["10/3
   const got = r.display ?? "ERR: " + r.error;
   if (got !== want) { ok = false; console.log(`✗ [comma] ${expr}\n    want: ${want}\n    got:  ${got}`); }
 }
+// "год": hours in Ukrainian, a year in Russian.
+e.settings = { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };
+for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", "15% від 2 год", "0.3 h"], ["ru", "1 год в day", "365.24 days"]]) {
+  count++;
+  L10n.lang = lang;
+  const r = e.evaluateOne(expr);
+  const got = r.display ?? "ERR: " + r.error;
+  if (got !== want) { ok = false; console.log(`✗ [год] ${expr}\n    want: ${want}\n    got:  ${got}`); }
+}
+L10n.lang = "ru";
 console.log(ok ? `✓ All ${count} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);

@@ -121,3 +121,14 @@ button.btn.rec { border-color: #5b8def; background: #2c3b5c; }
 .hrow .d { color: #777; font-size: 11px; font-family: "Segoe UI", sans-serif; white-space: nowrap; }
 .hrow button { visibility: hidden; }
 .hrow:hover button { visibility: visible; }
+
+/* Demo lesson card */
+#demo { position: fixed; left: 12px; right: 12px; bottom: 38px; z-index: 5; background: #2b2c30; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; padding: 12px 14px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+#demo[hidden] { display: none; }
+#demo p { margin: 0 0 10px; color: #fff; font-size: 14px; font-weight: 500; }
+#demo div { display: flex; align-items: center; gap: 8px; }
+#demoCount { flex: 1; color: var(--status); font-size: 11px; }
+button.btn.primary { background: #4f7a1f; border-color: #6a9a2e; }
+button.btn.primary:hover { background: #5c8c24; }
+button.demoBtn { margin: 4px 0 6px; }

@@ -911,6 +911,16 @@ export const STRINGS = {
   "Tap a green result to copy it. Hold a key to see the extras hidden behind it.",
   "Натисніть на зелений результат — він скопіюється. Утримуйте клавішу — там сховані ще значки."
  ],
+ "demo7d": [
+  "Кликните по зелёному результату — он скопируется. ⇧-клик копирует «выражение = результат».",
+  "Click a green result to copy it. ⇧-click copies “expression = result”.",
+  "Клікніть по зеленому результату — він скопіюється. ⇧-клік копіює «вираз = результат»."
+ ],
+ "demoDoneD": [
+  "Готово! Лист чистый — пишите своё. Примеры и этот урок — в справке (F1).",
+  "Done! The sheet is clean — write your own. Examples and this lesson are in Help (F1).",
+  "Готово! Аркуш чистий — пишіть своє. Приклади й цей урок — у довідці (F1)."
+ ],
  "demoDone": [
   "Готово! Лист чистый — пишите своё. Примеры и этот урок — в справке «?».",
   "Done! The sheet is clean — write your own. Examples and this lesson are in Help “?”.",

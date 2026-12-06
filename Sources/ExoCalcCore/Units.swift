@@ -263,6 +263,8 @@ public final class UnitRegistry {
 
     /// Order: exact-case unit → exact currency alias/code → case-insensitive unit → case-insensitive currency.
     public func lookup(_ s: String) -> CalcUnit? {
+        // "год" is hours in Ukrainian ("2 год", "км/год") and a year in Russian.
+        if L10n.lang == .uk, s.lowercased() == "год", let h = exact["h"] { return h }
         if let u = exact[s] { return u }
         if let c = curExact[s] { return currency(c) }
         let codeLike = UnitRegistry.isCodeLike(s)

@@ -68,6 +68,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(appResigned),
                                                name: NSApplication.didResignActiveNotification, object: nil)
         showWindow()
+        if calc.pendingDemo {
+            calc.pendingDemo = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.calc.demo.start() }
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -221,10 +225,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showHelp() {
         if helpWindow == nil {
-            let view = HelpView(engine: engine) { [weak self] expr in
+            let view = HelpView(engine: engine, onInsert: { [weak self] expr in
                 self?.calc.insertLine(expr)
                 self?.showWindow()
-            }
+            }, onDemo: { [weak self] in
+                self?.helpWindow?.close()
+                self?.showWindow()
+                self?.calc.demo.start()
+            })
             helpWindow = makeWindow(tr("helpTitle"), view, resizable: true)
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -381,6 +389,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         submenu(tr("help"), [
             item(tr("helpItem"), #selector(showHelp), f1, [], target: self),
             item(tr("helpAlt"), #selector(showHelp), "/", [.command], target: self),
+            .separator(),
+            item(tr("demoTitle"), #selector(CalcWindowController.startDemo(_:)), "", [], target: calc),
         ])
 
         NSApp.mainMenu = main

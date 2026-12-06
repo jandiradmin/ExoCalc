@@ -27,6 +27,9 @@ addStrings({
   trayShow: ["Показать / скрыть", "Show / Hide", "Показати / сховати"],
   trayQuit: ["Выйти", "Quit", "Вийти"],
   copied: ["Скопировано: {0}", "Copied: {0}", "Скопійовано: {0}"],
+  demo7d: ["Кликните по зелёному результату — он скопируется. Shift+клик копирует «выражение = результат».",
+           "Click a green result to copy it. Shift+click copies “expression = result”.",
+           "Клікніть по зеленому результату — він скопіюється. Shift+клік копіює «вираз = результат»."],
 });
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +63,7 @@ function scheduleSave() {
 }
 function saveSheet() {
   clearTimeout(saveTimer);
+  if (demoStep !== null) return;   // the demo types on a borrowed sheet
   if (pins.changed) { pins.changed = false; saveJSON("pins.json", pins); }
   saveJSON("sheet.json", { text: ta.value, selection: ta.selectionStart, scrollY: wrap.scrollTop });
 }
@@ -399,7 +403,7 @@ function helpSections() {
   return [
     [tr("hArith"), ["2 + 3 * 4", "(2 + 3) * 4", "2^10", "10 mod 3", "5!", "800 * 12", "800x12", "1/3"]],
     [tr("hNumbers"), ["300,000.00 * 2", "300 000,00 * 2", "30000,00 * 8", "685,00 - ,99", "1.5 + 1,5"]],
-    [tr("hPercent"), ["100 + 15%", "250 - 20%", ru ? "15% от 800" : uk ? "15% від 800" : "15% of 800", ru ? "20% от $1500" : uk ? "20% від $1500" : "20% of $1500", ru ? "15% от 2 ч" : uk ? "15% від 2 h" : "15% of 2 h", "20% off 1500", "5% on 200"]],
+    [tr("hPercent"), ["100 + 15%", "250 - 20%", ru ? "15% от 800" : uk ? "15% від 800" : "15% of 800", ru ? "20% от $1500" : uk ? "20% від $1500" : "20% of $1500", ru ? "15% от 2 ч" : uk ? "15% від 2 год" : "15% of 2 h", "20% off 1500", "5% on 200"]],
     [tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
       "random", "random(6)", "random(1; 100)", "random(0.5; 1.5)", ru ? "random от 1 до 100" : uk ? "random від 1 до 100" : "random 1 to 100"]],
     [tr("hCurrency"), ru ? ["600 долларов в гривнах", "$20 + €15", "100 евро в грн", "1000 грн в долларах", "0.05 btc в usd", "1 eth в гривнах"]
@@ -416,8 +420,89 @@ function helpSections() {
   ];
 }
 
+// ───────────────────────── Demo lesson ─────────────────────────
+// Port of Examples.demoSteps(touch: false) and DemoPlayer (Mac).
+
+function demoSteps() {
+  const ru = L10n.lang === "ru", uk = L10n.lang === "uk";
+  return [
+    [tr("demo1"), ["1250 * 3", "2^10"]],
+    [tr("demo2"), [ru ? "20% от 1500" : uk ? "20% від 1500" : "20% of 1500", "1500 - 20%"]],
+    [tr("demo3"), ru ? ["600 долларов в гривнах", "0.01 btc в usd"] : uk ? ["600 доларів у гривнях", "0.01 btc у usd"] : ["600 usd in uah", "0.01 btc in usd"]],
+    [tr("demo4"), ru ? ["70 кг в фунтах", "5 футов в см"] : uk ? ["70 кг у фунтах", "5 футів у см"] : ["70 kg in lb", "5 ft in cm"]],
+    [tr("demo5"), ru ? ["18:15 - 9:40", "сегодня + 30 дней", "до 31.12"] : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]],
+    [tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"] : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]],
+    [tr("demo7d"), []],
+  ];
+}
+
+let demoStep = null, demoSaved = "", demoShown = "", demoTarget = "", demoTimer = null;
+
+function setDemoText(s) {
+  ta.value = s;
+  recalc();
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function startDemo() {
+  if (demoStep !== null) return;
+  closePanel();
+  saveSheet();
+  demoSaved = ta.value;
+  demoShown = "";
+  ta.readOnly = true;
+  setDemoText("");
+  $("demo").hidden = false;
+  demoStep = 0;
+  showDemoStep();
+}
+
+function showDemoStep() {
+  const steps = demoSteps();
+  const [caption, lines] = steps[demoStep];
+  const last = demoStep + 1 >= steps.length;
+  $("demoText").textContent = caption;
+  $("demoCount").textContent = `${demoStep + 1}/${steps.length}`;
+  $("demoNext").textContent = tr(last ? "demoStart" : "demoNext");
+  $("demoSkip").textContent = tr("demoSkip");
+  $("demoSkip").hidden = last;
+  $("demoNext").focus();
+  if (!lines.length) return;
+  demoTarget = demoShown + (demoShown ? "\n\n" : "") + lines.join("\n");
+  clearInterval(demoTimer);
+  demoTimer = setInterval(() => {
+    if (demoShown.length >= demoTarget.length) { clearInterval(demoTimer); return; }
+    demoShown = demoTarget.slice(0, demoShown.length + 1);
+    setDemoText(demoShown);
+  }, 35);
+}
+
+function nextDemoStep() {
+  if (demoStep === null) return;
+  if (demoStep + 1 >= demoSteps().length) { endDemo(); return; }
+  clearInterval(demoTimer);
+  if (demoShown.length < demoTarget.length) { demoShown = demoTarget; setDemoText(demoShown); }
+  demoStep++;
+  showDemoStep();
+}
+
+function endDemo() {
+  if (demoStep === null) return;
+  clearInterval(demoTimer);
+  demoStep = null;
+  $("demo").hidden = true;
+  ta.readOnly = false;
+  setDemoText(demoSaved);
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  ta.focus();
+  flashStatus(tr("demoDoneD"));
+}
+
+$("demoNext").onclick = nextDemoStep;
+$("demoSkip").onclick = endDemo;
+
 function helpHTML() {
-  let h = `<p class="muted">${esc(tr("helpIntro"))}</p>`;
+  let h = `<p class="muted">${esc(tr("helpIntro"))}</p><button class="btn primary demoBtn" type="button" id="demoStart">▶ ${esc(tr("demoTitle"))}</button>`;
   for (const [title, lines] of helpSections()) {
     const res = engine.evaluate(lines);
     h += `<div class="sec">${esc(title)}</div>`;
@@ -635,12 +720,19 @@ $("btnSettings").onclick = () => openPanel("settings");
 $("panelClose").onclick = closePanel;
 $("modal").addEventListener("mousedown", (e) => { if (e.target.id === "modal") closePanel(); });
 $("panelBody").addEventListener("click", (e) => {
+  if (e.target.closest("#demoStart")) { startDemo(); return; }
   const ex = e.target.closest(".ex");
   if (ex) { closePanel(); insertLine(ex.dataset.ex); }
 });
 
 document.addEventListener("keydown", (e) => {
   if (recording) return;
+  if (demoStep !== null) {
+    // During the demo: Enter = next, Esc = skip, nothing else touches the sheet.
+    if (e.key === "Enter") { e.preventDefault(); nextDemoStep(); }
+    else if (e.key === "Escape") { e.preventDefault(); endDemo(); }
+    return;
+  }
   const ctrl = e.ctrlKey && !e.altKey;
   const k = e.key;
   // Block browser shortcuts (reload, print, find, zoom…)
@@ -705,10 +797,11 @@ P.onEvent("open-help", () => openPanel("help"));
     ta.setSelectionRange(p, p);
     requestAnimationFrame(() => { wrap.scrollTop = sheet.scrollY || 0; });
   } else {
+    // First launch: a clean sheet and the demo lesson instead of a wall of examples.
     if (rates.isStale) await Promise.race([refreshRates(), new Promise((r) => setTimeout(r, 4000))]);
-    ta.value = welcomeText();
+    ta.value = "";
     recalc();
-    ta.setSelectionRange(ta.value.length, ta.value.length);
+    setTimeout(startDemo, 500);
   }
   ta.focus();
 

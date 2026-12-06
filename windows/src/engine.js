@@ -172,6 +172,8 @@ export class UnitRegistry {
     return list && list.length > 1 ? list : null;
   }
   lookup(s) {
+    // "год" is hours in Ukrainian ("2 год", "км/год") and a year in Russian.
+    if (L10n.lang === "uk" && s.toLowerCase() === "год" && this.exact.has("h")) return this.exact.get("h");
     if (this.exact.has(s)) return this.exact.get(s);
     if (this.curExact.has(s)) return this.currency(this.curExact.get(s));
     const codeLike = isCodeLike(s);

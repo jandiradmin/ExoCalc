@@ -11,7 +11,7 @@ public enum Examples {
             (tr("hPercent"), ["100 + 15%", "250 - 20%",
                               ru ? "15% от 800" : (uk ? "15% від 800" : "15% of 800"),
                               ru ? "20% от $1500" : (uk ? "20% від $1500" : "20% of $1500"),
-                              ru ? "15% от 2 ч" : (uk ? "15% від 2 h" : "15% of 2 h"),
+                              ru ? "15% от 2 ч" : (uk ? "15% від 2 год" : "15% of 2 h"),
                               "20% off 1500", "5% on 200"]),
             (tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "ln(e)",
                            "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
@@ -49,7 +49,8 @@ public enum Examples {
     }
 
     /// Demo lesson: caption and the lines typed for it, step by step.
-    public static func demoSteps() -> [(caption: String, lines: [String])] {
+    /// `touch`: iPhone/iPad wording for the last tip; desktop speaks of clicks.
+    public static func demoSteps(touch: Bool = true) -> [(caption: String, lines: [String])] {
         let ru = L10n.lang == .ru, uk = L10n.lang == .uk
         return [
             (tr("demo1"), ["1250 * 3", "2^10"]),
@@ -62,7 +63,7 @@ public enum Examples {
                          : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]),
             (tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"]
                          : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]),
-            (tr("demo7"), []),
+            (tr(touch ? "demo7" : "demo7d"), []),
         ]
     }
 
