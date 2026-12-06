@@ -10,11 +10,14 @@ xcrun simctl boot $U 2>/dev/null || true
 xcrun simctl bootstatus $U -b >/dev/null
 xcrun simctl ui $U appearance dark
 xcrun simctl status_bar $U override --time "9:41" --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+xcrun simctl uninstall $U $BID 2>/dev/null || true
 xcrun simctl install $U $APP
 xcrun simctl spawn $U defaults write $BID language -string $LANG_
 xcrun simctl spawn $U defaults write $BID dateFormat -string $DF
 xcrun simctl spawn $U defaults write $BID fontSize -float ${FS:-18}
 xcrun simctl spawn $U defaults write $BID icloudSync -bool false
+xcrun simctl spawn $U defaults write $BID trimZeros -bool true
+xcrun simctl spawn $U defaults write $BID decimals -int 2
 xcrun simctl launch $U $BID >/dev/null; sleep 6; xcrun simctl terminate $U $BID || true
 D=$(xcrun simctl get_app_container $U $BID data)/Library/Application\ Support/ExoCalc
 mkdir -p "$D"
