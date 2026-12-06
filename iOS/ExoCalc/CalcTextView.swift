@@ -506,7 +506,9 @@ final class ResultLayer: UIView {
 enum KeyKind {
     case plain, keyword, unit, comment
 
-    static let units: Set<String> = ["$", "€", "₴", "btc", "km", "kg", "h", "min", "day", "m", "l"]
+    /// Units written as words: inserted with a space before them.
+    static let wordUnits: Set<String> = ["btc", "km", "kg", "h", "min", "day", "m", "l"]
+    static let units: Set<String> = wordUnits.union(["$", "€", "₴", "£", "¥"]).union(AltKeys.words)
 
     static func of(_ k: String) -> KeyKind {
         let convWords: Set<String> = ["in", "в", "у", "at", "при"]
@@ -575,8 +577,13 @@ final class KeyBar: UIInputView {
             ("+", " + "), ("−", " - "), ("×", " * "), ("÷", " / "), ("^", "^"), ("(", "("), (")", ")"),
             ("%", "%"), ("=", " = "), (":", ":"), ("#", "# "),
         ]
+        let sep = target.model?.decimalSeparator == "," ? "," : "."
         for (title, insert) in keys {
-            stack.addArrangedSubview(makeKey(title) { [weak self] in self?.target?.insert(insert) })
+            let b = makeKey(title) { [weak self] in self?.target?.insert(insert) }
+            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(title, sep: sep)) { [weak self] k in
+                self?.target?.insert(AltKeys.text(k))
+            }
+            stack.addArrangedSubview(b)
         }
         addSubview(scroll)
         scroll.addSubview(stack)
@@ -845,6 +852,10 @@ final class NumPad: UIInputView {
                 UIDevice.current.playInputClick()
                 self?.press(k)
             }, for: .touchUpInside)
+            let sep = target?.model?.decimalSeparator == "," ? "," : "."
+            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(k, sep: sep)) { [weak self] alt in
+                self?.target?.insert(AltKeys.text(alt))
+            }
         }
         return b
     }
@@ -858,18 +869,9 @@ final class NumPad: UIInputView {
             page = page == 0 ? 1 : 0
             build()
         case "⏎": t.smartReturn()
-        case "=": t.insert(" = ")
-        case "btc", "km", "kg", "h", "min", "day", "m", "l": t.insert(" " + k)
         case conv: t.insert(" \(conv) ")
         case at: t.insert(" \(at) ")
-        case "␣": t.insert(" ")
-        case "/": t.insert("/")
-        case "#": t.insert("# ")
-        case "÷": t.insert(" / ")
-        case "×": t.insert(" * ")
-        case "−": t.insert(" - ")
-        case "+": t.insert(" + ")
-        default: t.insert(k)
+        default: t.insert(AltKeys.text(k))
         }
     }
 
