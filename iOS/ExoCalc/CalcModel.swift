@@ -81,6 +81,9 @@ final class CalcModel: ObservableObject {
         } else {
             pendingDemo = true
         }
+        // After an update to a new version the demo shows once more (what is new is in it).
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        if d.string(forKey: "demoVersion") != version { pendingDemo = true }
         rates.onChange = { [weak self] in
             self?.editor?.recalc()
             self?.updateRatesStatus()
@@ -192,6 +195,7 @@ final class CalcModel: ObservableObject {
         guard !demoRunning, let ed = editor else { return }
         demoSaved = text
         demoShown = ""
+        d.set(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "", forKey: "demoVersion")
         ed.resignFirstResponder()
         ed.isEditable = false
         ed.contentInset.bottom = 200   // room under the demo card

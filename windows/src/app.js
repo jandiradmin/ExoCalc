@@ -450,6 +450,7 @@ function startDemo() {
   saveSheet();
   demoSaved = ta.value;
   demoShown = "";
+  if (appVer && appVer !== "dev") { settings.demoVersion = appVer; saveSettings(); }
   ta.readOnly = true;
   setDemoText("");
   $("demo").hidden = false;
@@ -812,6 +813,8 @@ P.onEvent("open-help", () => openPanel("help"));
 
   // Updates: check shortly after start and every 6 hours; click the status line to install.
   appVer = await P.appVersion().catch(() => "");
+  // After an update to a new version the demo shows once more.
+  if (appVer && appVer !== "dev" && settings.demoVersion !== appVer && sheet && typeof sheet.text === "string") setTimeout(startDemo, 800);
   statusEl.addEventListener("click", () => { if (update && statusEl.className === "upd") installUpdate(); });
   setTimeout(() => checkForUpdate(false), 8000);
   setInterval(() => checkForUpdate(false), 6 * 60 * 60 * 1000);

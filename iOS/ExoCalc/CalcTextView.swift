@@ -436,7 +436,55 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     }
 
     func deleteOne() {
+        // Empty pair "(|)": both go.
+        let ns = text as NSString
+        let sel = selectedRange
+        if sel.length == 0, sel.location > 0, sel.location < ns.length,
+           ns.substring(with: NSRange(location: sel.location - 1, length: 2)) == "()" {
+            selectedRange = NSRange(location: sel.location - 1, length: 2)
+        }
         deleteBackward()
+        afterExternalChange()
+    }
+
+    /// One "( )" key that guesses which bracket is meant:
+    /// selection → wrapped; before a number → "("; after a number with an open "(" → ")"
+    /// (or a step over a ")" already there); after a number with nothing open → " * ()";
+    /// anywhere else (line start, after an operator) → "()" with the caret inside.
+    func smartParen() {
+        let ns = text as NSString
+        let sel = selectedRange
+        if sel.length > 0 {
+            let inner = ns.substring(with: sel)
+            insertText("(" + inner + ")")
+            afterExternalChange()
+            return
+        }
+        let loc = sel.location
+        let nl = ns.range(of: "\n", options: .backwards, range: NSRange(location: 0, length: loc))
+        let start = nl.location == NSNotFound ? 0 : nl.location + 1
+        let line = ns.substring(with: NSRange(location: start, length: loc - start))
+        let open = line.filter { $0 == "(" }.count - line.filter { $0 == ")" }.count
+        let prev = line.last
+        let next: Character? = loc < ns.length ? Character(ns.substring(with: NSRange(location: loc, length: 1))) : nil
+        let closable = prev.map { $0.isNumber || $0.isLetter || $0 == ")" || $0 == "%" || $0 == "." || $0 == "!" } ?? false
+
+        if closable, open > 0, next == ")" {
+            selectedRange = NSRange(location: loc + 1, length: 0)   // step over the auto-inserted ")"
+            afterExternalChange()
+            return
+        }
+        if let n = next, n.isNumber || n.isLetter || n == "(" || n == "$" || n == "€" || n == "₴" {
+            insertText("(")
+        } else if closable && open > 0 {
+            insertText(")")
+        } else if closable {
+            insertText(" * ()")
+            selectedRange = NSRange(location: selectedRange.location - 1, length: 0)
+        } else {
+            insertText("()")
+            selectedRange = NSRange(location: selectedRange.location - 1, length: 0)
+        }
         afterExternalChange()
     }
 
@@ -784,8 +832,8 @@ final class NumPad: UIInputView {
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
         let rows: [[String]] = page == 0 ? [
             ["7", "8", "9", "÷", "⌫"],
-            ["4", "5", "6", "×", "("],
-            ["1", "2", "3", "−", ")"],
+            ["4", "5", "6", "×", "( )"],
+            ["1", "2", "3", "−", "%"],
             ["#+=", "0", sep, "+", "⏎"],
         ] : [
             ["^", "%", "=", ":", "/", "⌫"],
@@ -831,7 +879,7 @@ final class NumPad: UIInputView {
     /// the free sides get the most used extras (units on the left, words and signs on the right).
     private func buildWide(center: [[String]], conv: String) {
         let left: [[String]] = [["$", "€"], ["₴", "btc"], ["km", "kg"], ["h", "min"]]
-        let right: [[String]] = [["^", "%"], [conv, "/"], ["=", ":"], ["␣", "#"]]
+        let right: [[String]] = [["^", "√"], [conv, "/"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)
             let c = keyRow(center[i], spacing: 5)
@@ -890,6 +938,7 @@ final class NumPad: UIInputView {
             page = page == 0 ? 1 : 0
             build()
         case "⏎": t.smartReturn()
+        case "( )": t.smartParen()
         case conv: t.insert(" \(conv) ")
         default: t.insert(AltKeys.text(k))
         }

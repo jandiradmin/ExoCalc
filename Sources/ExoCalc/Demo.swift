@@ -23,6 +23,7 @@ final class DemoPlayer: NSObject {
     func start() {
         guard !running, let c = calc, let cv = c.window.contentView else { return }
         saved = c.textView.string
+        UserDefaults.standard.set(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "", forKey: "demoVersion")
         savedSelection = c.textView.selectedRange().location
         shown = ""
         c.textView.isEditable = false

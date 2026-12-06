@@ -163,6 +163,9 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     // MARK: - State
 
     func loadState() {
+        // After an update to a new version the demo shows once more.
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        if !version.isEmpty, UserDefaults.standard.string(forKey: "demoVersion") != version { pendingDemo = true }
         if let s = Storage.loadSheet(), !s.text.hasPrefix("# ExoCalc — F1") {
             textView.string = s.text
             let loc = min(max(0, s.selection), (s.text as NSString).length)
