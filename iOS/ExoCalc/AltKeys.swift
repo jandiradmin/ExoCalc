@@ -1,4 +1,5 @@
 import UIKit
+import ExoCalcCore
 
 /// Extra keys behind a long press, grouped by meaning (like accents on the system keyboard).
 enum AltKeys {
@@ -24,9 +25,15 @@ enum AltKeys {
         case "kg": return mass
         case "l": return volume
         case "h", "min", "day": return time
+        case "of", "от", "від": return [atWord]
         default: return []
         }
     }
+
+    /// "20% of 1500": the percent word of the current language.
+    static var ofWord: String { L10n.lang == .ru ? "от" : (L10n.lang == .uk ? "від" : "of") }
+    /// Pipe diameter for flow speed ("1500 m3/h in m/s at 500 mm"): rare, so behind "of".
+    static var atWord: String { L10n.lang == .en ? "at" : "при" }
 
     /// Every word-like unit or code: inserted with a space before it.
     static let words: Set<String> = Set(length + mass + volume + time + crypto + ["chf", "pln", "gbp"])
@@ -41,6 +48,7 @@ enum AltKeys {
         case "=": return " = "
         case "#": return "# "
         case "␣": return " "
+        case "of", "от", "від", "at", "при", "in", "в", "у": return " \(k) "
         default:
             if words.contains(k) || KeyKind.wordUnits.contains(k) { return " " + k }
             return k
@@ -112,7 +120,7 @@ final class AltKeyHandler: NSObject {
     private var popup: AltPopup?
 
     @discardableResult
-    static func attach(to button: UIButton, host: UIView, options: [String], insert: @escaping (String) -> Void) -> AltKeyHandler? {
+    static func attach(to button: UIButton, host: UIView, options: [String], small: Bool = false, insert: @escaping (String) -> Void) -> AltKeyHandler? {
         guard !options.isEmpty else { return nil }
         let h = AltKeyHandler(host: host, options: options, insert: insert)
         let g = UILongPressGestureRecognizer(target: h, action: #selector(held(_:)))
@@ -121,18 +129,27 @@ final class AltKeyHandler: NSObject {
         // The recognizer keeps its target weakly: the button holds the handler.
         objc_setAssociatedObject(button, &AltKeyHandler.key, h, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 
-        let dot = UIView()
-        dot.backgroundColor = UIColor(white: 1, alpha: 0.4)
-        dot.layer.cornerRadius = 2
-        dot.isUserInteractionEnabled = false
-        dot.translatesAutoresizingMaskIntoConstraints = false
-        button.addSubview(dot)
+        // What hides behind the key, written small along its top edge.
+        let hint = UILabel()
+        hint.text = options.count > 3 ? options.prefix(3).joined(separator: " ") + "…" : options.joined(separator: " ")
+        hint.font = UIFont.systemFont(ofSize: small ? 8 : 10, weight: .semibold)
+        hint.textColor = UIColor(white: 1, alpha: 0.5)
+        hint.textAlignment = .center
+        hint.adjustsFontSizeToFitWidth = true
+        hint.minimumScaleFactor = 0.6
+        hint.isUserInteractionEnabled = false
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(hint)
         NSLayoutConstraint.activate([
-            dot.widthAnchor.constraint(equalToConstant: 4),
-            dot.heightAnchor.constraint(equalToConstant: 4),
-            dot.topAnchor.constraint(equalTo: button.topAnchor, constant: 4),
-            dot.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -4),
+            hint.topAnchor.constraint(equalTo: button.topAnchor, constant: small ? 1 : 3),
+            hint.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 3),
+            hint.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -3),
         ])
+        // Title a little lower, under the hint.
+        if var cfg = button.configuration {
+            cfg.contentInsets.top += small ? 6 : 9
+            button.configuration = cfg
+        }
 
         button.accessibilityCustomActions = options.map { o in
             UIAccessibilityCustomAction(name: o) { _ in insert(o); return true }
@@ -149,7 +166,9 @@ final class AltKeyHandler: NSObject {
     }
 
     @objc private func held(_ g: UILongPressGestureRecognizer) {
-        guard let host = host, let key = g.view else { return }
+        guard let base = host, let key = g.view else { return }
+        // The keyboard window spans the screen: there the row fits above any key, even the top one.
+        let host: UIView = base.window ?? base
         switch g.state {
         case .began:
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -157,10 +176,10 @@ final class AltKeyHandler: NSObject {
             let cellW = max(40, min(56, k.width))
             let h = min(50, max(38, k.height))
             let p = AltPopup(options: options, cellWidth: cellW, height: h)
-            // Above the key when there is room, otherwise over it.
+            // Above the key, so the finger does not hide it.
             var x = k.midX - cellW / 2 - 4
             x = max(4, min(host.bounds.width - p.bounds.width - 4, x))
-            let y = k.minY - h - 4 >= 0 ? k.minY - h - 4 : max(0, k.minY)
+            let y = max(0, k.minY - h - 8)
             p.frame.origin = CGPoint(x: x, y: y)
             host.addSubview(p)
             popup = p

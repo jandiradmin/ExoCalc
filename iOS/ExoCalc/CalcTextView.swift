@@ -511,7 +511,7 @@ enum KeyKind {
     static let units: Set<String> = wordUnits.union(["$", "€", "₴", "£", "¥"]).union(AltKeys.words)
 
     static func of(_ k: String) -> KeyKind {
-        let convWords: Set<String> = ["in", "в", "у", "at", "при"]
+        let convWords: Set<String> = ["in", "в", "у", "at", "при", "of", "от", "від"]
         if convWords.contains(k) { return .keyword }
         if units.contains(k) { return .unit }
         if k == "#" { return .comment }
@@ -580,7 +580,7 @@ final class KeyBar: UIInputView {
         let sep = target.model?.decimalSeparator == "," ? "," : "."
         for (title, insert) in keys {
             let b = makeKey(title) { [weak self] in self?.target?.insert(insert) }
-            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(title, sep: sep)) { [weak self] k in
+            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(title, sep: sep), small: true) { [weak self] k in
                 self?.target?.insert(AltKeys.text(k))
             }
             stack.addArrangedSubview(b)
@@ -775,7 +775,7 @@ final class NumPad: UIInputView {
         grid.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let sep = target?.model?.decimalSeparator == "," ? "," : "."
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
-        let at = L10n.lang == .en ? "at" : "при"
+        let at = AltKeys.ofWord
         let rows: [[String]] = page == 0 ? [
             ["7", "8", "9", "÷", "⌫"],
             ["4", "5", "6", "×", "("],
@@ -853,7 +853,7 @@ final class NumPad: UIInputView {
                 self?.press(k)
             }, for: .touchUpInside)
             let sep = target?.model?.decimalSeparator == "," ? "," : "."
-            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(k, sep: sep)) { [weak self] alt in
+            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(k, sep: sep), small: small) { [weak self] alt in
                 self?.target?.insert(AltKeys.text(alt))
             }
         }
@@ -863,7 +863,7 @@ final class NumPad: UIInputView {
     private func press(_ k: String) {
         guard let t = target else { return }
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
-        let at = L10n.lang == .en ? "at" : "при"
+        let at = AltKeys.ofWord
         switch k {
         case "#+=", "123":
             page = page == 0 ? 1 : 0
