@@ -1,14 +1,14 @@
 # ExoCalc — Privacy Policy
 
-_Last updated: November 27, 2026 · ExoCalc for iPhone, iPad, Mac and Windows_
+_Last updated: December 6, 2026 · ExoCalc for iPhone, iPad, Mac and Windows_
 
 ## English
 
 **ExoCalc does not collect, store or share any personal data.** There are no accounts, no analytics, no ads and no tracking.
 
-### Data on your device
+### Data on your devices
 
-Your calculations and settings are stored only on your device. They are never sent to us or to anyone else. Deleting the app deletes them.
+Your calculations, history and settings are stored on your device. On iPhone and iPad they can also sync between your own devices through your iCloud account (Apple's iCloud key-value storage); you can turn this off in Settings. We have no access to your iCloud data, and nothing is ever sent to us or to anyone else. Deleting the app deletes the data on that device.
 
 ### Internet access
 
@@ -20,7 +20,7 @@ The app is suitable for all ages and collects no data from anyone, including chi
 
 ### Changes and contact
 
-If this policy changes, the new version will be published on this page. Questions: [git.exokey.top/yan/ExoCalc/issues](https://git.exokey.top/yan/ExoCalc/issues).
+If this policy changes, the new version will be published on this page. Questions: [github.com/jandiradmin/ExoCalc/issues](https://github.com/jandiradmin/ExoCalc/issues).
 
 ## Українська
 
@@ -28,7 +28,7 @@ If this policy changes, the new version will be published on this page. Question
 
 ### Дані на пристрої
 
-Ваші обчислення та налаштування зберігаються лише на вашому пристрої й нікуди не надсилаються. Видалення застосунку видаляє і їх.
+Ваші обчислення, історія та налаштування зберігаються на вашому пристрої. На iPhone та iPad вони також можуть синхронізуватися між вашими пристроями через ваш обліковий запис iCloud (сховище ключ-значення iCloud від Apple); це можна вимкнути в налаштуваннях. Ми не маємо доступу до ваших даних в iCloud, і нічого не надсилається ні нам, ні комусь іншому. Видалення застосунку видаляє дані на цьому пристрої.
 
 ### Доступ до інтернету
 
@@ -40,7 +40,7 @@ If this policy changes, the new version will be published on this page. Question
 
 ### Зміни та контакти
 
-Якщо політика зміниться, нова версія з’явиться на цій сторінці. Питання: [git.exokey.top/yan/ExoCalc/issues](https://git.exokey.top/yan/ExoCalc/issues).
+Якщо політика зміниться, нова версія з’явиться на цій сторінці. Питання: [github.com/jandiradmin/ExoCalc/issues](https://github.com/jandiradmin/ExoCalc/issues).
 
 ## Русский
 
@@ -48,7 +48,7 @@ If this policy changes, the new version will be published on this page. Question
 
 ### Данные на устройстве
 
-Ваши вычисления и настройки хранятся только на вашем устройстве и никуда не отправляются. Удаление приложения удаляет и их.
+Ваши вычисления, история и настройки хранятся на вашем устройстве. На iPhone и iPad они также могут синхронизироваться между вашими устройствами через ваш аккаунт iCloud (хранилище ключ-значение iCloud от Apple); это можно выключить в настройках. У нас нет доступа к вашим данным в iCloud, и ничего не отправляется ни нам, ни кому-либо ещё. Удаление приложения удаляет данные на этом устройстве.
 
 ### Доступ в интернет
 
@@ -60,4 +60,4 @@ If this policy changes, the new version will be published on this page. Question
 
 ### Изменения и контакты
 
-Если политика изменится, новая версия появится на этой странице. Вопросы: [git.exokey.top/yan/ExoCalc/issues](https://git.exokey.top/yan/ExoCalc/issues).
+Если политика изменится, новая версия появится на этой странице. Вопросы: [github.com/jandiradmin/ExoCalc/issues](https://github.com/jandiradmin/ExoCalc/issues).

@@ -32,7 +32,8 @@ struct ContentView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     // Quick clear; always asks first (same dialog as the menu item).
                     Button { confirmClear = true } label: {
-                        Text("C").font(.system(size: 19, weight: .semibold, design: .rounded))
+                        Text("C").font(.system(size: 19, weight: .bold, design: .rounded))
+                            .foregroundColor(Color(red: 1, green: 0.27, blue: 0.23))
                     }
                     .accessibilityLabel(tr("clearSheet"))
                     Menu {

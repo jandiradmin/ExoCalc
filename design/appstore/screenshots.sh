@@ -14,6 +14,7 @@ xcrun simctl install $U $APP
 xcrun simctl spawn $U defaults write $BID language -string $LANG_
 xcrun simctl spawn $U defaults write $BID dateFormat -string $DF
 xcrun simctl spawn $U defaults write $BID fontSize -float ${FS:-18}
+xcrun simctl spawn $U defaults write $BID icloudSync -bool false
 xcrun simctl launch $U $BID >/dev/null; sleep 6; xcrun simctl terminate $U $BID || true
 D=$(xcrun simctl get_app_container $U $BID data)/Library/Application\ Support/ExoCalc
 mkdir -p "$D"

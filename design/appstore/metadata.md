@@ -5,10 +5,9 @@ Common (App Information / Pricing):
 - Category: Utilities (secondary: Finance)
 - Price: Free · Age rating: 4+ (all answers "None")
 - App Privacy: Data Not Collected
-- Privacy Policy URL: https://git.exokey.top/yan/ExoCalc/src/branch/main/PRIVACY.md
-  (when exocalc.top is live: https://exocalc.top/privacy.html)
-- Support URL: https://git.exokey.top/yan/ExoCalc/issues
-- Marketing URL: https://exocalc.top (when live)
+- Privacy Policy URL: https://github.com/jandiradmin/ExoCalc/blob/main/PRIVACY.md
+- Support URL: https://github.com/jandiradmin/ExoCalc/issues
+- Marketing URL: https://github.com/jandiradmin/ExoCalc (optional)
 - Copyright: 2026 Yan Hordashevskyy
 
 Screenshots: `en/`, `ru/`, `uk/` → iphone-1..4 (6.9″), ipad-1..4 (13″).
@@ -25,7 +24,7 @@ Screenshots: `en/`, `ru/`, `uk/` → iphone-1..4 (6.9″), ipad-1..4 (13″).
 Type math as plain text and see answers instantly. Live currency and crypto rates, units, time, dates and percentages — all in one notepad.
 
 **Keywords** (100):
-calculator,notepad,currency,converter,units,crypto,percent,soulver,numi,text,math,exchange,rate,uah
+calculator,notepad,currency,converter,units,crypto,percent,text,notes,sum,math,exchange,rate,uah
 
 **Description:**
 ExoCalc is a notepad calculator. Write calculations line by line in plain words, and the answer appears on the right as you type.
@@ -51,10 +50,12 @@ MADE FOR DAILY USE
 • Optional official National Bank of Ukraine rate for the hryvnia
 • Built-in help with examples
 • English, Ukrainian and Russian
-• iPhone and iPad
+• History of calculations: tap an entry to put it back on the sheet
+• Keypad with units and currencies, colored like the sheet
+• iPhone and iPad, synced through iCloud
 
 PRIVATE BY DESIGN
-No account, no ads, no tracking. Your notes stay on your device. The app goes online only to download exchange rates.
+No account, no ads, no tracking. Your sheet, history and settings sync between your iPhone and iPad through your own iCloud — we never see them. Otherwise the app goes online only to download exchange rates.
 
 ExoCalc is also available for Mac and Windows.
 
@@ -96,10 +97,12 @@ ExoCalc — калькулятор-блокнот. Пишіть обчислен
 • Офіційний курс гривні НБУ (вмикається в налаштуваннях)
 • Вбудована довідка з прикладами
 • Українська, англійська та російська мови
-• iPhone та iPad
+• Історія обчислень: натисніть запис, щоб повернути його в аркуш
+• Клавіатура з одиницями й валютами, кольори як в аркуші
+• iPhone та iPad, синхронізація через iCloud
 
 ПРИВАТНІСТЬ
-Без облікового запису, реклами й стеження. Ваші записи залишаються на пристрої. В інтернет застосунок виходить лише по курси валют.
+Без облікового запису, реклами й стеження. Аркуш, історія та налаштування синхронізуються між вашими iPhone та iPad через ваш власний iCloud — ми їх не бачимо. Крім цього, в інтернет застосунок виходить лише по курси валют.
 
 ExoCalc також є для Mac і Windows.
 
@@ -141,9 +144,11 @@ ExoCalc — калькулятор-блокнот. Пишите вычислен
 • Официальный курс гривны НБУ (включается в настройках)
 • Встроенная справка с примерами
 • Русский, украинский и английский языки
-• iPhone и iPad
+• История вычислений: нажмите запись, чтобы вернуть её в лист
+• Клавиатура с единицами и валютами, цвета как в листе
+• iPhone и iPad, синхронизация через iCloud
 
 ПРИВАТНОСТЬ
-Без учётной записи, рекламы и слежки. Ваши записи остаются на устройстве. В интернет приложение выходит только за курсами валют.
+Без учётной записи, рекламы и слежки. Лист, история и настройки синхронизируются между вашими iPhone и iPad через ваш собственный iCloud — мы их не видим. Кроме этого, в интернет приложение выходит только за курсами валют.
 
 ExoCalc также есть для Mac и Windows.
