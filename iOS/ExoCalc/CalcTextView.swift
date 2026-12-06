@@ -448,8 +448,8 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     }
 
     /// One "( )" key that guesses which bracket is meant:
-    /// selection → wrapped; before a number → "("; after a number with an open "(" → ")"
-    /// (or a step over a ")" already there); after a number with nothing open → " * ()";
+    /// selection → wrapped; before a number → "("; after a number → ")" (a step over a ")"
+    /// already there; with nothing open, "(" goes to the start of the expression);
     /// anywhere else (line start, after an operator) → "()" with the caret inside.
     func smartParen() {
         let ns = text as NSString
@@ -479,8 +479,17 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         } else if closable && open > 0 {
             insertText(")")
         } else if closable {
-            insertText(" * ()")
-            selectedRange = NSRange(location: selectedRange.location - 1, length: 0)
+            // Nothing open: close here and open at the start of the expression ("88 + 6" → "(88 + 6)").
+            let lineNS = line as NSString
+            let eq = lineNS.range(of: "=", options: .backwards)
+            var openAt = eq.location == NSNotFound ? 0 : eq.location + 1
+            while openAt < lineNS.length, lineNS.character(at: openAt) == 32 { openAt += 1 }
+            textStorage.beginEditing()
+            insertText(")")
+            selectedRange = NSRange(location: start + openAt, length: 0)
+            insertText("(")
+            textStorage.endEditing()
+            selectedRange = NSRange(location: loc + 2, length: 0)
         } else {
             insertText("()")
             selectedRange = NSRange(location: selectedRange.location - 1, length: 0)
@@ -531,6 +540,11 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         recalc()
         selectedRange = NSRange(location: (text as NSString).length, length: 0)
         scrollRangeToVisible(selectedRange)
+    }
+
+    /// No keypad while the demo lesson types.
+    override var canBecomeFirstResponder: Bool {
+        model?.demoRunning == true ? false : super.canBecomeFirstResponder
     }
 
     /// Demo lesson: shows text without touching undo or the saved sheet.
