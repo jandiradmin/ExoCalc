@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: jandiradmin.ExoCalc
+PackageVersion: 1.3.5
+PackageLocale: en-US
+Publisher: Yan Hordashevskyy
+PublisherUrl: https://github.com/jandiradmin
+PublisherSupportUrl: https://github.com/jandiradmin/ExoCalc/issues
+Author: Yan Hordashevskyy
+PackageName: ExoCalc
+PackageUrl: https://github.com/jandiradmin/ExoCalc
+License: MIT
+LicenseUrl: https://github.com/jandiradmin/ExoCalc/blob/main/LICENSE
+Copyright: © 2026 Yan Hordashevskyy
+ShortDescription: Notepad calculator with currencies and units
+Description: |-
+  Minimalist notepad calculator: type calculations line by line and see results on the right.
+  Converts currencies (world rates, NBU hryvnia rate, crypto) and units, understands English, Ukrainian and Russian words.
+Moniker: exocalc
+Tags:
+- calculator
+- currency
+- converter
+- notepad
+- units
+ReleaseNotesUrl: https://github.com/jandiradmin/ExoCalc/releases/tag/v1.3.5
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
