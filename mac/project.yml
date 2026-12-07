@@ -29,3 +29,28 @@ targets:
         SWIFT_VERSION: "5.0"
         ARCHS: "arm64 x86_64"
         ONLY_ACTIVE_ARCH: NO
+  # Mac App Store build: sandboxed, no GitHub updater (APPSTORE flag). Same bundle id as iOS → one App Store record.
+  ExoCalcAppStore:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../Sources/ExoCalc
+      - path: ../Resources/AppIcon.icns
+        buildPhase: resources
+    dependencies:
+      - package: ExoCalcCore
+        product: ExoCalcCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jandiradmin.exocalc
+        PRODUCT_NAME: ExoCalc
+        INFOPLIST_FILE: ../Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: ExoCalcAppStore.entitlements
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: RU5B5M38AJ
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "5.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: APPSTORE
+        ARCHS: "arm64 x86_64"
+        ONLY_ACTIVE_ARCH: NO

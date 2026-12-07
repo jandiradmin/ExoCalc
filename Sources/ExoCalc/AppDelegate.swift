@@ -293,6 +293,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func hiddenUnless(_ on: Bool, _ i: NSMenuItem) -> NSMenuItem { i.isHidden = !on; return i }
+
     @objc func checkUpdates() {
         showWindow()
         calc.flashStatus(tr("updChecking"))
@@ -326,7 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         add(tr("help"), #selector(showHelp))
         add(tr("settings…"), #selector(showSettings))
         add(tr("refreshRates"), #selector(refreshRates))
-        add(tr("updCheck") + "…", #selector(checkUpdates))
+        if Updater.enabled { add(tr("updCheck") + "…", #selector(checkUpdates)) }
         m.addItem(.separator())
         let quit = NSMenuItem(title: tr("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         m.addItem(quit)
@@ -356,7 +358,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         submenu("ExoCalc", [
             item(tr("about"), #selector(showAbout), "", [], target: self),
             .separator(),
-            item(tr("updCheck") + "…", #selector(checkUpdates), "", [], target: self),
+            hiddenUnless(Updater.enabled, item(tr("updCheck") + "…", #selector(checkUpdates), "", [], target: self)),
             item(tr("settings…"), #selector(showSettings), ",", target: self),
             .separator(),
             item(tr("closeWindow"), #selector(NSWindow.performClose(_:)), "w"),

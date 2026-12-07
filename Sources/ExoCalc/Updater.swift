@@ -4,6 +4,12 @@ import ExoCalcCore
 /// Checks GitHub Releases for a newer ExoCalc and installs it in place.
 final class Updater {
     static let shared = Updater()
+    /// The Mac App Store build (APPSTORE flag) is updated by the App Store, so it never checks GitHub.
+    #if APPSTORE
+    static let enabled = false
+    #else
+    static let enabled = true
+    #endif
     private let api = URL(string: "https://api.github.com/repos/jandiradmin/ExoCalc/releases/latest")!
 
     struct Release {
@@ -31,6 +37,7 @@ final class Updater {
     }
 
     func check(completion: ((Result<Release?, Error>) -> Void)? = nil) {
+        guard Updater.enabled else { return }
         var req = URLRequest(url: api, timeoutInterval: 15)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.setValue("ExoCalc/\(currentVersion)", forHTTPHeaderField: "User-Agent")
