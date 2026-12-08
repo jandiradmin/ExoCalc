@@ -28,7 +28,7 @@ final class CalcModel: ObservableObject {
     private var demoTimer: Timer?
     var demoRunning: Bool { demoStep != nil }
 
-    @Published var decimalSeparator: String { didSet { d.set(decimalSeparator, forKey: "decimalSeparator"); fixGrouping(); settingsChanged() } }
+    @Published var decimalSeparator: String { didSet { d.set(decimalSeparator, forKey: "decimalSeparator"); fixGrouping(); settingsChanged(); editor?.rebuildKeys() } }
     @Published var groupingSeparator: String { didSet { d.set(groupingSeparator, forKey: "groupingSeparator"); fixGrouping(); settingsChanged() } }
     @Published var decimals: Int { didSet { d.set(decimals, forKey: "decimals"); settingsChanged() } }
     @Published var trimZeros: Bool { didSet { d.set(trimZeros, forKey: "trimZeros"); settingsChanged() } }
@@ -36,7 +36,7 @@ final class CalcModel: ObservableObject {
     @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU"); if rates.useNBU != useNBU { rates.useNBU = useNBU; pins.clearRates() }; settingsChanged() } }
     @Published var fontSize: Double { didSet { d.set(fontSize, forKey: "fontSize"); editor?.applyFont() } }
     @Published var language: String {
-        didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged() }
+        didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged(); editor?.rebuildKeys() }
     }
 
     /// The editor registers itself here.

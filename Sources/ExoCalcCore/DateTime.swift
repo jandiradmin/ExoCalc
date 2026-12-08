@@ -63,15 +63,16 @@ enum DT {
         "січень": 1, "січня": 1, "лютий": 2, "лютого": 2, "березень": 3, "березня": 3, "квітень": 4, "квітня": 4,
         "травень": 5, "травня": 5, "червень": 6, "червня": 6, "липень": 7, "липня": 7, "серпень": 8, "серпня": 8,
         "вересень": 9, "вересня": 9, "жовтень": 10, "жовтня": 10, "листопад": 11, "листопада": 11, "грудень": 12, "грудня": 12,
+        "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12, "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8, "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12,
     ]
 
     static let dayWords: [String: Int] = [
-        "today": 0, "сегодня": 0, "сьогодні": 0,
-        "tomorrow": 1, "завтра": 1,
-        "yesterday": -1, "вчера": -1, "вчора": -1,
+        "today": 0, "сегодня": 0, "сьогодні": 0, "hoy": 0, "aujourd’hui": 0, "aujourd'hui": 0, "aujourdhui": 0,
+        "tomorrow": 1, "завтра": 1, "mañana": 1, "demain": 1,
+        "yesterday": -1, "вчера": -1, "вчора": -1, "ayer": -1, "hier": -1,
     ]
-    static let nowWords: Set<String> = ["now", "сейчас", "зараз"]
-    static let untilWords: Set<String> = ["until", "till", "до"]
+    static let nowWords: Set<String> = ["now", "сейчас", "зараз", "ahora", "maintenant"]
+    static let untilWords: Set<String> = ["until", "till", "до", "hasta"]
 
     static let zones: [String: CalcZone] = {
         var z: [String: CalcZone] = [:]

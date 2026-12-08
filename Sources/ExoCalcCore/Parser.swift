@@ -51,7 +51,7 @@ final class Parser {
     var decimals = 2
     private var override: (index: Int, value: Double)?
 
-    static let convWords: Set<String> = ["in", "to", "as", "into", "в", "во", "у"]
+    static let convWords: Set<String> = ["in", "to", "as", "into", "в", "во", "у", "en"]
 
     static let formatWords: [String: NumFormat] = [
         "hex": .hex, "bin": .bin, "binary": .bin, "oct": .oct, "octal": .oct,
@@ -61,7 +61,7 @@ final class Parser {
     static let scales: [String: Double] = [
         "k": 1e3, "тис": 1e3, "тисяч": 1e3, "тисячі": 1e3, "мільйон": 1e6, "мільйонів": 1e6, "мільярд": 1e9, "мільярдів": 1e9, "thousand": 1e3, "thousands": 1e3, "тыс": 1e3, "тысяча": 1e3, "тысячи": 1e3, "тысяч": 1e3,
         "M": 1e6, "mln": 1e6, "million": 1e6, "millions": 1e6, "млн": 1e6, "миллион": 1e6, "миллиона": 1e6, "миллионов": 1e6,
-        "bn": 1e9, "billion": 1e9, "billions": 1e9, "млрд": 1e9, "миллиард": 1e9, "миллиарда": 1e9, "миллиардов": 1e9,
+        "bn": 1e9, "billion": 1e9, "billions": 1e9, "mil": 1e3, "millón": 1e6, "millon": 1e6, "millones": 1e6, "milliard": 1e9, "milliards": 1e9, "млрд": 1e9, "миллиард": 1e9, "миллиарда": 1e9, "миллиардов": 1e9,
     ]
 
     static let constants: [String: Double] = [
@@ -85,13 +85,13 @@ final class Parser {
         "sinh", "cosh", "tanh", "ln", "log", "log2", "exp", "fact",
     ]
 
-    static let randomWords: Set<String> = ["random", "rand", "rnd", "рандом", "случайное", "случайно", "случайный", "випадкове", "випадково", "випадковий"]
-    static let rangeFromWords: Set<String> = ["from", "от", "від", "з"]
-    static let rangeToWords: Set<String> = ["to", "до", "по"]
+    static let randomWords: Set<String> = ["random", "rand", "rnd", "рандом", "случайное", "случайно", "случайный", "випадкове", "випадково", "випадковий", "aleatorio", "azar", "aléatoire", "hasard"]
+    static let rangeFromWords: Set<String> = ["from", "от", "від", "з", "de", "desde"]
+    static let rangeToWords: Set<String> = ["to", "до", "по", "a", "hasta", "à"]
 
-    static let prevWords: Set<String> = ["prev", "ans", "пред", "попер"]
-    static let sumWords: Set<String> = ["sum", "total", "итого", "сумма", "всего", "разом", "підсумок", "усього", "всього"]
-    static let avgWords: Set<String> = ["avg", "average", "среднее", "середнє"]
+    static let prevWords: Set<String> = ["prev", "ans", "пред", "попер", "anterior", "préc", "prec"]
+    static let sumWords: Set<String> = ["sum", "total", "итого", "сумма", "всего", "разом", "підсумок", "усього", "всього", "suma", "somme"]
+    static let avgWords: Set<String> = ["avg", "average", "среднее", "середнє", "promedio", "media", "moyenne"]
 
     init(_ tokens: [Token], reg: UnitRegistry, ctx: Context) {
         t = tokens
@@ -380,7 +380,7 @@ final class Parser {
                     l = try modulo(l, r)
                     continue
                 }
-                if l.isPercent && (low == "of" || low == "от" || low == "від" || low == "off" || low == "on") {
+                if l.isPercent && (low == "of" || low == "от" || low == "від" || low == "de" || low == "off" || low == "on") {
                     mark(i, i, .keyword)
                     i += 1
                     let r = try parseUnary()

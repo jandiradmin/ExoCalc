@@ -3,24 +3,29 @@ import Foundation
 /// Example sheets and help examples shared by the Mac and iPhone/iPad apps.
 public enum Examples {
     public static func helpSections() -> [(String, [String])] {
-        let ru = L10n.lang == .ru, uk = L10n.lang == .uk
-        let conv = ru ? "в" : (uk ? "у" : "in")
+        let ru = L10n.lang == .ru, uk = L10n.lang == .uk, es = L10n.lang == .es, fr = L10n.lang == .fr
+        let conv = ru ? "в" : (uk ? "у" : (es || fr ? "en" : "in"))
         return [
             (tr("hArith"), ["2 + 3 * 4", "(2 + 3) * 4", "2^10", "10 mod 3", "5!", "800 * 12", "800x12", "1/3"]),
             (tr("hNumbers"), ["300,000.00 * 2", "300 000,00 * 2", "30000,00 * 8", "1.5 + 1,5", "19,480.00 + 2150"]),
             (tr("hPercent"), ["100 + 15%", "250 - 20%",
-                              ru ? "15% от 800" : (uk ? "15% від 800" : "15% of 800"),
-                              ru ? "20% от $1500" : (uk ? "20% від $1500" : "20% of $1500"),
-                              ru ? "15% от 2 ч" : (uk ? "15% від 2 год" : "15% of 2 h"),
+                              ru ? "15% от 800" : (uk ? "15% від 800" : (es || fr ? "15% de 800" : "15% of 800")),
+                              ru ? "20% от $1500" : (uk ? "20% від $1500" : (es || fr ? "20% de $1500" : "20% of $1500")),
+                              ru ? "15% от 2 ч" : (uk ? "15% від 2 год" : (es || fr ? "15% de 2 h" : "15% of 2 h")),
                               "20% off 1500", "5% on 200"]),
             (tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "ln(e)",
                            "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
                            "random", "random(6)", "random(1; 100)", "random(0.5; 1.5)",
-                           ru ? "random от 1 до 100" : (uk ? "random від 1 до 100" : "random 1 to 100")]),
+                           ru ? "random от 1 до 100" : (uk ? "random від 1 до 100"
+                                : (es ? "random de 1 a 100" : (fr ? "random de 1 à 100" : "random 1 to 100")))]),
             (tr("hCurrency"), ru ? ["600 usd в uah", "600 долларов в гривнах", "$20 + €15", "100 евро в грн",
                                     "1000 грн в долларах", "0.05 btc в usd", "1 eth в гривнах"]
                             : uk ? ["600 usd у uah", "600 доларів у гривнях", "$20 + €15", "100 євро у грн",
                                     "1000 грн у доларах", "0.05 btc у usd", "1 eth у гривнях"]
+                            : es ? ["600 usd en eur", "600 dólares en euros", "$20 + €15", "100 euros en dólares",
+                                    "100 libras esterlinas en euros", "0.05 btc en usd", "1 eth en euros"]
+                            : fr ? ["600 usd en eur", "600 dollars en euros", "$20 + €15", "100 euros en dollars",
+                                    "100 livres sterling en euros", "0.05 btc en usd", "1 eth en euros"]
                                  : ["600 usd in uah", "$20 + €15", "100 eur in uah", "1000 uah in usd",
                                     "0.05 btc in usd", "1 eth in uah"]),
             (tr("hUnits"), ru ? ["18 цельсия в фаренгейтах", "100 км в милях", "5 футов в см", "70 кг в фунтах",
@@ -29,21 +34,35 @@ public enum Examples {
                          : uk ? ["18 цельсія у фаренгейтах", "100 км у милях", "5 футів у см", "70 кг у фунтах",
                                  "1.5 години у хвилинах", "1 GB \(conv) MB", "100 км/ч у m/s", "3 m * 4 m",
                                  "120 км / 1.5 години", "1 км + 300 м", "9 л/100км у mpg", "30 mpg у л/100км", "100 км/год у м/сек", "1500 м3/год у л/с", "1500 м3/год у м/с при 500 мм", "2 м/с у м3/год при 100 мм", "30 л/хв у м/с при 1 дюйм"]
+                         : es ? ["18 centígrados en fahrenheit", "100 km en millas", "5 pies en cm", "70 kg en libras",
+                                 "1.5 horas en minutos", "1 GB en MB", "100 km/h en m/s", "3 m * 4 m",
+                                 "120 km / 1.5 h", "1 km + 300 m", "9 l/100km en mpg", "30 mpg en l/100km", "100 km/h en m/sec", "1500 m3/h en l/s", "1500 m3/h en m/s at 500 mm", "2 m/s en m3/h at 100 mm", "30 l/min en m/s at 1 inch"]
+                         : fr ? ["18 celsius en fahrenheit", "100 km en miles", "5 pieds en cm", "70 kg en livres",
+                                 "1.5 heures en minutes", "1 GB en MB", "100 km/h en m/s", "3 m * 4 m",
+                                 "120 km / 1.5 h", "1 km + 300 m", "9 l/100km en mpg", "30 mpg en l/100km", "100 km/h en m/sec", "1500 m3/h en l/s", "1500 m3/h en m/s at 500 mm", "2 m/s en m3/h at 100 mm", "30 l/min en m/s at 1 inch"]
                               : ["18 celsius in fahrenheit", "100 km in miles", "5 ft in cm", "70 kg in lb",
                                  "1.5 hours in minutes", "1 GB in MB", "100 km/h in m/s", "3 m * 4 m",
                                  "120 km / 1.5 h", "1 km + 300 m", "9 l/100km in mpg", "30 mpg in l/100km", "100 km/h in m/sec", "1500 m3/h in l/s", "1500 m3/h in m/s at 500 mm", "2 m/s in m3/h at 100 mm", "30 l/min in m/s at 1 inch"]),
             (tr("hTime"), ru ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min в мин", "3pm + 30 min", "сейчас", "сейчас в Киеве", "15:00 Киев в LA"]
                         : uk ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min у хв", "3pm + 30 min", "зараз", "зараз у Києві", "15:00 Київ у LA"]
+                        : es ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min en min", "3pm + 30 min", "ahora", "ahora en Madrid", "15:00 Madrid en LA"]
+                        : fr ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min en min", "3pm + 30 min", "maintenant", "15:00 Paris en Tokyo", "15:00 Paris en LA"]
                              : ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min in min", "3pm + 30 min", "now", "now in Kyiv", "15:00 Kyiv in LA"]),
             (tr("hDates"), ru ? ["сегодня + 30 дней", "12.12.2026 + 2 недели", "31.01.2027 + 1 месяц", "31.12.2026 - сегодня", "до 31.12", "до 31.12 в неделях", "12 декабря 2026"]
                          : uk ? ["сьогодні + 30 днів", "12.12.2026 + 2 тижні", "31.01.2027 + 1 місяць", "31.12.2026 - сьогодні", "до 31.12", "до 31.12 у тижнях", "12 грудня 2026"]
+                         : es ? ["hoy + 30 días", "12.12.2026 + 2 semanas", "31.01.2027 + 1 mes", "31.12.2026 - hoy", "hasta 31.12", "hasta 31.12 en semanas", "12 diciembre 2026"]
+                         : fr ? ["aujourd’hui + 30 jours", "12.12.2026 + 2 semaines", "31.01.2027 + 1 mois", "31.12.2026 - aujourd’hui", "31.12.2026 - aujourd’hui en semaines", "demain", "12 décembre 2026"]
                               : ["today + 30 days", "12/12/2026 + 2 weeks", "01/31/2027 + 1 month", "12/31/2026 - today", "12/31/2026 - today in weeks", "December 12, 2026"]),
-            (tr("hBases"), ["255 \(conv) hex", "0xFF + 1", "10 \(conv) bin", ru ? "5k + 2.5 млн" : (uk ? "5k + 2.5 мільйон" : "5k + 2.5 million"), "1234567 \(conv) sci"]),
+            (tr("hBases"), ["255 \(conv) hex", "0xFF + 1", "10 \(conv) bin", ru ? "5k + 2.5 млн" : (uk ? "5k + 2.5 мільйон" : (es ? "5 mil + 2.5 millones" : (fr ? "5k + 2.5 millions" : "5k + 2.5 million"))), "1234567 \(conv) sci"]),
             (tr("hVars"), ru ? ["цена = 1250", "кол = 3", "цена * кол", "пред + 100"]
                         : uk ? ["ціна = 1250", "кількість = 3", "ціна * кількість", "попер + 100"]
+                        : es ? ["precio = 1250", "cantidad = 3", "precio * cantidad", "anterior + 100"]
+                        : fr ? ["prix = 1250", "quantité = 3", "prix * quantité", "préc + 100"]
                              : ["price = 1250", "qty = 3", "price * qty", "prev + 100"]),
             (tr("hTotals"), ru ? ["Аренда: 2000", "Свет: 150", "Интернет: 30", "итого"]
                           : uk ? ["Оренда: 2000", "Світло: 150", "Інтернет: 30", "разом"]
+                          : es ? ["Alquiler: 2000", "Luz: 150", "Internet: 30", "total"]
+                          : fr ? ["Loyer: 2000", "Électricité: 150", "Internet: 30", "total"]
                                : ["Rent: 2000", "Power: 150", "Internet: 30", "total"]),
         ]
     }
@@ -51,18 +70,26 @@ public enum Examples {
     /// Demo lesson: caption and the lines typed for it, step by step.
     /// `touch`: iPhone/iPad wording for the last tip; desktop speaks of clicks.
     public static func demoSteps(touch: Bool = true) -> [(caption: String, lines: [String])] {
-        let ru = L10n.lang == .ru, uk = L10n.lang == .uk
+        let ru = L10n.lang == .ru, uk = L10n.lang == .uk, es = L10n.lang == .es, fr = L10n.lang == .fr
         return [
             (tr("demo1"), ["1250 * 3", "2^10"]),
-            (tr("demo2"), [ru ? "20% от 1500" : (uk ? "20% від 1500" : "20% of 1500"), "1500 - 20%"]),
+            (tr("demo2"), [ru ? "20% от 1500" : (uk ? "20% від 1500" : (es || fr ? "20% de 1500" : "20% of 1500")), "1500 - 20%"]),
             (tr("demo3"), ru ? ["600 долларов в гривнах", "0.01 btc в usd"]
-                         : uk ? ["600 доларів у гривнях", "0.01 btc у usd"] : ["600 usd in uah", "0.01 btc in usd"]),
+                         : uk ? ["600 доларів у гривнях", "0.01 btc у usd"]
+                         : es ? ["600 dólares en euros", "0.01 btc en usd"]
+                         : fr ? ["600 dollars en euros", "0.01 btc en usd"] : ["600 usd in uah", "0.01 btc in usd"]),
             (tr("demo4"), ru ? ["70 кг в фунтах", "5 футов в см"]
-                         : uk ? ["70 кг у фунтах", "5 футів у см"] : ["70 kg in lb", "5 ft in cm"]),
+                         : uk ? ["70 кг у фунтах", "5 футів у см"]
+                         : es ? ["70 kg en libras", "5 pies en cm"]
+                         : fr ? ["70 kg en livres", "5 pieds en cm"] : ["70 kg in lb", "5 ft in cm"]),
             (tr("demo5"), ru ? ["18:15 - 9:40", "сегодня + 30 дней", "до 31.12"]
-                         : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]),
+                         : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"]
+                         : es ? ["18:15 - 9:40", "hoy + 30 días", "hasta 31.12"]
+                         : fr ? ["18:15 - 9:40", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]),
             (tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"]
-                         : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]),
+                         : uk ? ["ціна = 1250", "ціна * 3 - 10%"]
+                         : es ? ["precio = 1250", "precio * 3 - 10%"]
+                         : fr ? ["prix = 1250", "prix * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]),
             (tr(touch ? "demo7" : "demo7d"), []),
         ]
     }
@@ -106,6 +133,30 @@ public enum Examples {
             "# Variables and totals", "price = 1250", "price * 3", "",
             "Rent: 2000", "Power: 150", "total",
         ]
+        case .es: return [
+            "# ¡Bienvenido a ExoCalc! Escribe una expresión — la respuesta aparece a la derecha.",
+            hotkey.map { "# F1 — ayuda · Esc — ocultar · \($0) — abrir desde cualquier app" } ?? "# Toca un resultado verde para copiarlo, mantén pulsado para copiar «expresión = resultado»",
+            "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
+            "# Porcentajes", "20% de 1500", "1500 - 20%", "",
+            "# Divisas (los tipos se actualizan solos)", "600 dólares en euros", "100 euros en dólares", "0.01 btc en usd", "",
+            "# Unidades", "18 centígrados en fahrenheit", "100 km en millas", "1 galón en litros", "70 kg en libras", "",
+            "# Hora y fechas", "18:15 - 9:40", "23:30 + 2 h", "15:00 Madrid en LA", "hoy + 30 días", "31.12.2026 - hoy", "",
+            "# Números en cualquier formato", "300 000,00 * 2", "300,000.00 * 2", "",
+            "# Variables y totales", "precio = 1250", "precio * 3", "",
+            "Alquiler: 2000", "Luz: 150", "total",
+        ]
+        case .fr: return [
+            "# Bienvenue dans ExoCalc ! Tapez une expression — la réponse apparaît à droite.",
+            hotkey.map { "# F1 — aide · Échap — masquer · \($0) — ouvrir depuis n’importe quelle app" } ?? "# Touchez un résultat vert pour le copier, maintenez pour copier « expression = résultat »",
+            "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
+            "# Pourcentages", "20% de 1500", "1500 - 20%", "",
+            "# Devises (taux mis à jour automatiquement)", "600 dollars en euros", "100 euros en dollars", "0.01 btc en usd", "",
+            "# Unités", "18 celsius en fahrenheit", "100 km en miles", "1 gallon en litres", "70 kg en livres", "",
+            "# Heures et dates", "18:15 - 9:40", "23:30 + 2 h", "15:00 Paris en LA", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui", "",
+            "# Nombres dans tous les formats", "300 000,00 * 2", "300,000.00 * 2", "",
+            "# Variables et totaux", "prix = 1250", "prix * 3", "",
+            "Loyer: 2000", "Électricité: 150", "total",
+        ]
         }
     }
 
@@ -117,7 +168,7 @@ public enum Examples {
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.isEmpty || t.hasPrefix("#") || t.contains("=") || t.allSatisfy({ $0.isLetter }) { return line }
             // Lines that depend on today/now are not frozen with "= answer" (it would go stale).
-            if t.range(of: "(today|now|сегодня|сейчас|сьогодні|зараз|завтра|tomorrow|вчера|вчора|yesterday|\\bдо\\b|until|kyiv|київ|киев|\\bla\\b)",
+            if t.range(of: "(today|now|сегодня|сейчас|сьогодні|зараз|завтра|tomorrow|вчера|вчора|yesterday|\\bдо\\b|until|kyiv|київ|киев|\\bla\\b|hoy|ahora|mañana|ayer|hasta|aujourd|maintenant|demain|hier)",
                        options: [.regularExpression, .caseInsensitive]) != nil { return line }
             guard let d = r.display else { return line }
             return "\(line) = \(d)"

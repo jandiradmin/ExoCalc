@@ -42,7 +42,7 @@ enum AltKeys {
         case "×": return bar ? [] : ["^", "√"]
         case "+": return bar ? [] : ["="]
         case "^": return ["√"]
-        case "in", "в", "у": return [atWord, ofWord]
+        case "in", "в", "у", "en": return [atWord, ofWord]
         default: return []
         }
     }
@@ -53,10 +53,26 @@ enum AltKeys {
         return options.joined(separator: " ")
     }
 
+    /// "100 km in mi": the conversion word of the current language.
+    static var convWord: String {
+        switch L10n.lang {
+        case .ru: return "в"
+        case .uk: return "у"
+        case .en: return "in"
+        default: return "en"
+        }
+    }
     /// "20% of 1500": the percent word of the current language.
-    static var ofWord: String { L10n.lang == .ru ? "от" : (L10n.lang == .uk ? "від" : "of") }
+    static var ofWord: String {
+        switch L10n.lang {
+        case .ru: return "от"
+        case .uk: return "від"
+        case .en: return "of"
+        default: return "de"
+        }
+    }
     /// Pipe diameter for flow speed ("1500 m3/h in m/s at 500 mm").
-    static var atWord: String { L10n.lang == .en ? "at" : "при" }
+    static var atWord: String { L10n.lang == .ru || L10n.lang == .uk ? "при" : "at" }
 
     /// Text a key puts into the sheet.
     static func text(_ k: String) -> String {
@@ -68,7 +84,7 @@ enum AltKeys {
         case "=": return " = "
         case "#": return "# "
         case "␣": return " "
-        case "of", "от", "від", "at", "при", "in", "в", "у": return " \(k) "
+        case "of", "от", "від", "de", "at", "при", "in", "в", "у", "en": return " \(k) "
         default:
             if units.contains(k) && !symbols.contains(k) { return " " + k }
             return k

@@ -89,7 +89,9 @@ struct Lexer {
             }
             if Lexer.isLetter(c) {
                 var j = i + 1
-                while j < n && Lexer.isIdentCont(s[j]) { j += 1 }
+                // An apostrophe between letters stays in the word: "aujourd’hui".
+                while j < n && (Lexer.isIdentCont(s[j])
+                                || ((s[j] == 0x27 || s[j] == 0x2019) && j + 1 < n && Lexer.isLetter(s[j + 1]))) { j += 1 }
                 push(.ident, str(i, j), i, j)
                 i = j
                 continue

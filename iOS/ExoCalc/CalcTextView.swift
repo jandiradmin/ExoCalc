@@ -116,6 +116,28 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         highlight()
         setNeedsLayout()
         overlay.setNeedsDisplay()
+        scheduleSuggestions()
+    }
+
+    private static var hintPending = false
+
+    /// Once per run loop pass: typing fires both a text and a selection change.
+    func scheduleSuggestions() {
+        guard !CalcTextView.hintPending else { return }
+        CalcTextView.hintPending = true
+        DispatchQueue.main.async { [weak self] in
+            CalcTextView.hintPending = false
+            guard let self = self, let bar = self.inputAccessoryView as? KeyBar else { return }
+            bar.showSuggestions(self.isFirstResponder ? self.computeSuggestions() : .none)
+        }
+    }
+
+    /// Language or decimal separator changed: key titles and captions are built anew.
+    func rebuildKeys() {
+        inputAccessoryView = KeyBar(target: self)
+        inputView = numericKeyboard ? NumPad(target: self) : nil
+        if isFirstResponder { reloadInputViews() }
+        scheduleSuggestions()
     }
 
     /// What to show on the right of a line: its result, or "?" for a failed line with numbers.
@@ -400,6 +422,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     }
 
     func textViewDidChangeSelection(_ tv: UITextView) {
+        scheduleSuggestions()
         if let w = currentWarning() { model?.status = "⚠ " + w } else if model?.statusIsCopy == false { model?.status = "" }
     }
 
@@ -578,7 +601,7 @@ enum KeyKind {
     static var units: Set<String> { AltKeys.units }
 
     static func of(_ k: String) -> KeyKind {
-        let convWords: Set<String> = ["in", "в", "у", "at", "при", "of", "от", "від"]
+        let convWords: Set<String> = ["in", "в", "у", "en", "at", "при", "of", "от", "від", "de"]
         if convWords.contains(k) { return .keyword }
         if units.contains(k) { return .unit }
         if k == "#" { return .comment }
@@ -622,6 +645,8 @@ final class KeyBar: UIInputView {
     private weak var target: CalcTextView?
     private var modeKey: UIButton!
     private var scroll: UIScrollView!
+    private let hints = SuggestRow()
+    private var current = Suggestions.none
 
     init(target: CalcTextView) {
         self.target = target
@@ -635,7 +660,7 @@ final class KeyBar: UIInputView {
         stack.axis = .horizontal
         stack.spacing = 5
         stack.translatesAutoresizingMaskIntoConstraints = false
-        let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
+        let conv = AltKeys.convWord
         // Colored groups first (conversion word, then currencies and units), plain signs after.
         // One key per group of units (hold for the rest), every sign once.
         let keys: [String] = [conv] + AltKeys.groups.map(\.main)
@@ -651,6 +676,13 @@ final class KeyBar: UIInputView {
         }
         addSubview(scroll)
         scroll.addSubview(stack)
+        hints.translatesAutoresizingMaskIntoConstraints = false
+        hints.isHidden = true
+        hints.onPick = { [weak self] it in
+            guard let self = self else { return }
+            self.target?.pickSuggestion(it, self.current)
+        }
+        addSubview(hints)
         let done = makeKey("⌄") { [weak self] in self?.target?.resignFirstResponder() }
         done.translatesAutoresizingMaskIntoConstraints = false
         addSubview(done)
@@ -672,6 +704,10 @@ final class KeyBar: UIInputView {
             scroll.trailingAnchor.constraint(equalTo: done.leadingAnchor, constant: -6),
             scroll.topAnchor.constraint(equalTo: topAnchor, constant: 5),
             scroll.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5),
+            hints.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
+            hints.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
+            hints.topAnchor.constraint(equalTo: scroll.topAnchor),
+            hints.bottomAnchor.constraint(equalTo: scroll.bottomAnchor),
             stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -707,7 +743,16 @@ final class KeyBar: UIInputView {
         modeKey?.configuration?.title = numeric ? "abc" : "123"
         modeKey?.configuration?.baseBackgroundColor = UIColor(white: 0.45, alpha: 1)
         // In "123" mode the keypad has all signs; the bar only scrolls extras over the text keyboard.
-        scroll?.isHidden = numeric
+        // Hints, when there are any, take the place of the extras.
+        let hinting = !current.items.isEmpty
+        scroll?.isHidden = numeric || hinting
+        hints.isHidden = !hinting
+    }
+
+    func showSuggestions(_ s: Suggestions) {
+        current = s
+        hints.show(s.items)
+        updateModeKey()
     }
 
     private var redoFired = false
@@ -838,7 +883,7 @@ final class NumPad: UIInputView {
     private func build() {
         grid.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let sep = target?.model?.decimalSeparator == "," ? "," : "."
-        let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
+        let conv = AltKeys.convWord
         let rows: [[String]] = page == 0 ? [
             ["7", "8", "9", "÷", "⌫"],
             ["4", "5", "6", "×", "( )"],
@@ -949,7 +994,7 @@ final class NumPad: UIInputView {
 
     private func press(_ k: String) {
         guard let t = target else { return }
-        let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
+        let conv = AltKeys.convWord
         switch k {
         case "#+=", "123":
             page = page == 0 ? 1 : 0

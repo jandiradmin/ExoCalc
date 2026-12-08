@@ -9,6 +9,7 @@ enum SelfTest {
         let e = Engine(rates: rates)
 
         let cases: [(String, String)] = [
+            ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 days"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
             ("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("2^10", "1,024"), ("-2^2", "-4"),
             ("10 mod 3", "1"), ("5!", "120"), ("14/105", "0.13"), ("20/72=0.2777777778", "0.28"),
             ("19,480.00+2150", "21,630"), ("800×12", "9,600"), ("800x12", "9,600"), ("320000/45", "7,111.11"),
@@ -70,6 +71,7 @@ enum SelfTest {
         dt.now = { Date(timeIntervalSince1970: 1793856600) }
         dt.timeZone = TimeZone(identifier: "America/Los_Angeles")
         let dtCases: [(String, String)] = [
+            ("12 diciembre 2026", "12.12.2026, суббота"), ("12 décembre 2026", "12.12.2026, суббота"), ("hoy", "04.11.2026, среда"), ("aujourd’hui + 1 jour", "05.11.2026, четверг"), ("mañana", "05.11.2026, четверг"),
             ("12:01 + 1 h", "13:01"),
             ("12:01:30 + 45 sec", "12:02:15"),
             ("23:30 + 2 h", "01:30 (+1 дн)"),

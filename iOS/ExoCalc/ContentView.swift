@@ -223,6 +223,8 @@ struct SettingsSheet: View {
                         Text("Русский").tag("ru")
                         Text("Українська").tag("uk")
                         Text("English").tag("en")
+                        Text("Español").tag("es")
+                        Text("Français").tag("fr")
                     }
                 }
                 Section {

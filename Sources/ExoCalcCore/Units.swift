@@ -37,17 +37,17 @@ private func d(_ id: String, _ dim: UnitDim, _ f: Double, _ a: [String], off: Do
 
 private let unitDefs: [Def] = [
     // Length — base metre
-    d("mm", .length, 0.001, ["millimeter", "millimeters", "millimetre", "millimetres", "мм", "миллиметр", "миллиметров", "миллиметра", "міліметр", "міліметрів"]),
-    d("cm", .length, 0.01, ["centimeter", "centimeters", "centimetre", "centimetres", "см", "сантиметр", "сантиметров", "сантиметра"]),
+    d("mm", .length, 0.001, ["millimeter", "millimeters", "millimetre", "millimetres", "мм", "миллиметр", "миллиметров", "миллиметра", "міліметр", "міліметрів", "milímetro", "milímetros", "millimètre", "millimètres"]),
+    d("cm", .length, 0.01, ["centimeter", "centimeters", "centimetre", "centimetres", "см", "сантиметр", "сантиметров", "сантиметра", "centímetro", "centímetros", "centimètre", "centimètres"]),
     d("dm", .length, 0.1, ["decimeter", "decimeters", "дм"]),
-    d("m", .length, 1, ["meter", "meters", "metre", "metres", "м", "метр", "метров", "метра", "метры", "метрів"]),
-    d("km", .length, 1000, ["kilometer", "kilometers", "kilometre", "kilometres", "км", "километр", "километров", "километра", "кілометр", "кілометрів", "кілометри"]),
+    d("m", .length, 1, ["meter", "meters", "metre", "metres", "м", "метр", "метров", "метра", "метры", "метрів", "metro", "metros", "mètre", "mètres"]),
+    d("km", .length, 1000, ["kilometer", "kilometers", "kilometre", "kilometres", "км", "километр", "километров", "километра", "кілометр", "кілометрів", "кілометри", "kilómetro", "kilómetros", "kilometro", "kilometros", "kilomètre", "kilomètres"]),
     d("µm", .length, 1e-6, ["um", "micrometer", "micrometers", "micron", "microns", "мкм"]),
     d("nm", .length, 1e-9, ["nanometer", "nanometers", "нм"]),
-    d("in", .length, 0.0254, ["inch", "inches", "дюйм", "дюймов", "дюйма"]),
-    d("ft", .length, 0.3048, ["foot", "feet", "фут", "футов", "фута"]),
-    d("yd", .length, 0.9144, ["yard", "yards", "ярд", "ярдов", "ярда"]),
-    d("mi", .length, 1609.344, ["mile", "miles", "миля", "миль", "мили", "милях", "миля"]),
+    d("in", .length, 0.0254, ["inch", "inches", "дюйм", "дюймов", "дюйма", "pulgada", "pulgadas", "pouce", "pouces"]),
+    d("ft", .length, 0.3048, ["foot", "feet", "фут", "футов", "фута", "pie", "pies", "pied", "pieds"]),
+    d("yd", .length, 0.9144, ["yard", "yards", "ярд", "ярдов", "ярда", "yarda", "yardas"]),
+    d("mi", .length, 1609.344, ["mile", "miles", "миля", "миль", "мили", "милях", "миля", "milla", "millas"]),
     d("nmi", .length, 1852, ["nautical mile", "nautical miles", "морская миля", "морских миль"]),
 
     // Area — base m²
@@ -55,7 +55,7 @@ private let unitDefs: [Def] = [
     d("cm²", .area, 1e-4, ["cm2", "cm^2", "sq cm", "см²", "см2"]),
     d("m²", .area, 1, ["m2", "m^2", "sq m", "sqm", "square meter", "square meters", "square metre", "м²", "м2", "кв м", "квм"]),
     d("km²", .area, 1e6, ["km2", "km^2", "sq km", "square kilometer", "square kilometers", "км²", "км2", "кв км"]),
-    d("ha", .area, 1e4, ["hectare", "hectares", "га", "гектар", "гектаров", "гектара"]),
+    d("ha", .area, 1e4, ["hectare", "hectares", "га", "гектар", "гектаров", "гектара", "hectárea", "hectáreas"]),
     d("сотка", .area, 100, ["сотки", "соток", "ar", "are", "ares"]),
     d("ft²", .area, 0.09290304, ["ft2", "ft^2", "sq ft", "sqft", "square foot", "square feet"]),
     d("in²", .area, 0.00064516, ["in2", "in^2", "sq in", "square inch", "square inches"]),
@@ -64,9 +64,9 @@ private let unitDefs: [Def] = [
     d("mi²", .area, 2589988.110336, ["mi2", "sq mi", "square mile", "square miles"]),
 
     // Volume — base m³
-    d("ml", .volume, 1e-6, ["mL", "milliliter", "milliliters", "millilitre", "мл", "миллилитр", "миллилитров"]),
+    d("ml", .volume, 1e-6, ["mL", "milliliter", "milliliters", "millilitre", "мл", "миллилитр", "миллилитров", "mililitro", "mililitros"]),
     d("cl", .volume, 1e-5, ["centiliter", "centiliters"]),
-    d("l", .volume, 1e-3, ["L", "liter", "liters", "litre", "litres", "л", "литр", "литров", "литра", "литры", "літр", "літрів", "літри"]),
+    d("l", .volume, 1e-3, ["L", "liter", "liters", "litre", "litres", "л", "литр", "литров", "литра", "литры", "літр", "літрів", "літри", "litro", "litros"]),
     d("m³", .volume, 1, ["m3", "m^3", "cubic meter", "cubic meters", "cubic metre", "м³", "м3", "куб", "кубов", "куба", "кубометр", "кубометров"]),
     d("cm³", .volume, 1e-6, ["cm3", "cm^3", "cc", "см³", "см3"]),
     d("mm³", .volume, 1e-09, ["mm3", "mm^3"]),
@@ -74,10 +74,10 @@ private let unitDefs: [Def] = [
     d("ft³", .volume, 0.028316846592, ["ft3", "ft^3", "cu ft", "cubic foot", "cubic feet"]),
     d("in³", .volume, 1.6387064e-05, ["in3", "in^3", "cu in", "cubic inch", "cubic inches"]),
     d("yd³", .volume, 0.764554857984, ["yd3", "yd^3", "cu yd", "cubic yard", "cubic yards"]),
-    d("gal", .volume, 0.003785411784, ["gallon", "gallons", "галлон", "галлонов", "галлона", "галон", "галонів", "галони"]),
+    d("gal", .volume, 0.003785411784, ["gallon", "gallons", "галлон", "галлонов", "галлона", "галон", "галонів", "галони", "galón", "galones"]),
     d("qt", .volume, 0.000946352946, ["quart", "quarts"]),
     d("pt", .volume, 0.000473176473, ["pint", "pints"]),
-    d("cup", .volume, 0.0002365882365, ["cups", "стакан", "стакана", "стаканов"]),
+    d("cup", .volume, 0.0002365882365, ["cups", "стакан", "стакана", "стаканов", "taza", "tazas", "tasse", "tasses"]),
     d("fl oz", .volume, 2.95735295625e-5, ["floz", "fluid ounce", "fluid ounces"]),
     d("tbsp", .volume, 1.478676478125e-5, ["tablespoon", "tablespoons"]),
     d("tsp", .volume, 4.92892159375e-6, ["teaspoon", "teaspoons"]),
@@ -85,26 +85,26 @@ private let unitDefs: [Def] = [
 
     // Mass — base kg
     d("mg", .mass, 1e-6, ["milligram", "milligrams", "мг", "миллиграмм"]),
-    d("g", .mass, 1e-3, ["gram", "grams", "gramme", "gr", "г", "гр", "грамм", "граммов", "грамма", "грам", "грамів"]),
-    d("kg", .mass, 1, ["kilogram", "kilograms", "kilo", "kilos", "кг", "килограмм", "килограммов", "килограмма", "кило", "кілограм", "кілограмів"]),
-    d("t", .mass, 1000, ["ton", "tons", "tonne", "tonnes", "т", "тонна", "тонн", "тонны", "тонну"]),
-    d("lb", .mass, 0.45359237, ["lbs", "pound", "pounds", "фунт", "фунтов", "фунта"]),
-    d("oz", .mass, 0.028349523125, ["ounce", "ounces", "унция", "унций", "унции"]),
+    d("g", .mass, 1e-3, ["gram", "grams", "gramme", "gr", "г", "гр", "грамм", "граммов", "грамма", "грам", "грамів", "gramo", "gramos", "grammes"]),
+    d("kg", .mass, 1, ["kilogram", "kilograms", "kilo", "kilos", "кг", "килограмм", "килограммов", "килограмма", "кило", "кілограм", "кілограмів", "kilogramo", "kilogramos", "kilogramme", "kilogrammes"]),
+    d("t", .mass, 1000, ["ton", "tons", "tonne", "tonnes", "т", "тонна", "тонн", "тонны", "тонну", "tonelada", "toneladas"]),
+    d("lb", .mass, 0.45359237, ["lbs", "pound", "pounds", "фунт", "фунтов", "фунта", "libra", "libras", "livre", "livres"]),
+    d("oz", .mass, 0.028349523125, ["ounce", "ounces", "унция", "унций", "унции", "onza", "onzas"]),
     d("st", .mass, 6.35029318, ["stone", "stones"]),
     d("ct", .mass, 0.0002, ["carat", "carats", "карат", "карата"]),
 
     // Time — base second
     d("ms", .time, 0.001, ["millisecond", "milliseconds", "мс"]),
-    d("s", .time, 1, ["sec", "secs", "second", "seconds", "с", "сек", "секунда", "секунд", "секунды", "секунду", "секунди"]),
-    d("min", .time, 60, ["mins", "minute", "minutes", "мин", "минута", "минут", "минуты", "минуту", "хв", "хвилина", "хвилин", "хвилини"]),
-    d("h", .time, 3600, ["hr", "hrs", "hour", "hours", "ч", "час", "часа", "часов", "година", "годин", "години"]),
-    d("day", .time, 86400, ["days", "d", "день", "дня", "дней", "дн", "сутки", "суток", "днів", "дні", "доба", "діб"]),
-    d("week", .time, 604800, ["weeks", "wk", "неделя", "недели", "недель", "нед", "неделю", "тиждень", "тижні", "тижнів"]),
-    d("month", .time, 2629746, ["months", "мес", "месяц", "месяца", "месяцев", "місяць", "місяці", "місяців"]),
-    d("year", .time, 31556952, ["years", "yr", "yrs", "год", "года", "лет", "рік", "роки", "років"]),
+    d("s", .time, 1, ["sec", "secs", "second", "seconds", "с", "сек", "секунда", "секунд", "секунды", "секунду", "секунди", "segundo", "segundos", "seconde", "secondes"]),
+    d("min", .time, 60, ["mins", "minute", "minutes", "мин", "минута", "минут", "минуты", "минуту", "хв", "хвилина", "хвилин", "хвилини", "minuto", "minutos"]),
+    d("h", .time, 3600, ["hr", "hrs", "hour", "hours", "ч", "час", "часа", "часов", "година", "годин", "години", "hora", "horas", "heure", "heures"]),
+    d("day", .time, 86400, ["days", "d", "день", "дня", "дней", "дн", "сутки", "суток", "днів", "дні", "доба", "діб", "día", "días", "dia", "dias", "jour", "jours"]),
+    d("week", .time, 604800, ["weeks", "wk", "неделя", "недели", "недель", "нед", "неделю", "тиждень", "тижні", "тижнів", "semana", "semanas", "semaine", "semaines"]),
+    d("month", .time, 2629746, ["months", "мес", "месяц", "месяца", "месяцев", "місяць", "місяці", "місяців", "mes", "meses", "mois"]),
+    d("year", .time, 31556952, ["years", "yr", "yrs", "год", "года", "лет", "рік", "роки", "років", "año", "años", "an", "ans", "année", "années"]),
 
     // Temperature — base kelvin
-    d("°C", .temperature, 1, ["C", "℃", "°С", "celsius", "цельсий", "цельсия", "цельсію", "цельсіях", "градус цельсия", "градусов цельсия", "градус цельсія", "градусів цельсія", "degree celsius", "degrees celsius"], off: 273.15),
+    d("°C", .temperature, 1, ["C", "℃", "°С", "celsius", "цельсий", "цельсия", "цельсію", "цельсіях", "градус цельсия", "градусов цельсия", "градус цельсія", "градусів цельсія", "degree celsius", "degrees celsius", "centígrado", "centígrados"], off: 273.15),
     d("°F", .temperature, 5.0 / 9.0, ["F", "℉", "fahrenheit", "фаренгейт", "фаренгейта", "фаренгейтах", "градус фаренгейта", "градусов фаренгейта", "градусів фаренгейта", "degree fahrenheit", "degrees fahrenheit"], off: 459.67 * 5.0 / 9.0),
     d("K", .temperature, 1, ["kelvin", "kelvins", "кельвин", "кельвина", "кельвін", "кельвіна"]),
 
@@ -126,7 +126,7 @@ private let unitDefs: [Def] = [
 
     // Speed — base m/s
     d("m/s", .speed, 1, ["mps", "м/с", "m/sec", "meters per second", "metres per second", "м/сек", "метров в секунду", "метрів на секунду"]),
-    d("km/h", .speed, 1.0 / 3.6, ["kmh", "kph", "kmph", "км/ч", "кмч", "km/hr", "km/hour", "kilometers per hour", "км/год", "км/час", "километров в час", "кілометрів на годину"]),
+    d("km/h", .speed, 1.0 / 3.6, ["kmh", "kph", "kmph", "км/ч", "кмч", "km/hr", "km/hour", "kilometers per hour", "км/год", "км/час", "километров в час", "кілометрів на годину", "km/hora", "kilómetros por hora", "kilomètres par heure"]),
     d("km/s", .speed, 1000, ["km/sec", "км/с", "км/сек"]),
     d("km/min", .speed, 16.666666666666668, ["km/minute", "km/mn", "км/мин", "км/хв"]),
     d("m/min", .speed, 0.016666666666666666, ["m/minute", "м/мин", "м/хв"]),
@@ -189,10 +189,10 @@ private let unitDefs: [Def] = [
 ]
 
 private let currencyAliases: [(String, [String])] = [
-    ("USD", ["$", "usd", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах"]),
+    ("USD", ["$", "usd", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах", "dólar", "dólares", "dolar", "dolares"]),
     ("EUR", ["€", "eur", "euro", "euros", "евро", "євро"]),
-    ("UAH", ["₴", "uah", "hryvnia", "hryvnias", "hryvna", "грн", "гривна", "гривны", "гривен", "гривну", "гривнах", "гривень", "гривня", "гривні", "гривнях"]),
-    ("GBP", ["£", "gbp", "sterling", "фунтов стерлингов", "фунт стерлингов", "фунтів стерлінгів"]),
+    ("UAH", ["₴", "uah", "hryvnia", "hryvnias", "hryvna", "грн", "гривна", "гривны", "гривен", "гривну", "гривнах", "гривень", "гривня", "гривні", "гривнях", "grivna", "grivnas"]),
+    ("GBP", ["£", "gbp", "sterling", "фунтов стерлингов", "фунт стерлингов", "фунтів стерлінгів", "libra esterlina", "libras esterlinas", "livre sterling", "livres sterling"]),
     ("JPY", ["¥", "yen", "иена", "иен", "йена"]),
     ("CNY", ["yuan", "юань", "юаней", "юаня"]),
     ("PLN", ["zloty", "zł", "злотый", "злотых"]),
