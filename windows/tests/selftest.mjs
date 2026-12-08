@@ -7,6 +7,11 @@ rates.setTestRates({ USD: 1, EUR: 0.5, UAH: 40, BTC: 0.00001 });
 const e = new Engine(rates);
 let ok = true, count = 0;
 const cases = [
+ ["1/8\" in mm", "3.17 mm"],
+ ["5' 10\" in cm", "177.8 cm"],
+ ["3/4 inch in mm", "19.05 mm"],
+ ["5 ft 10 in in cm", "177.8 cm"],
+ ["1/2 $", "0.5 USD"],
  ["15% de 800", "120"],
  ["100 kilómetros en millas", "62.14 mi"],
  ["5 pieds en cm", "152.4 cm"],

@@ -100,6 +100,9 @@ struct Lexer {
             switch ch {
             case "$", "€", "£", "₴", "¥", "₿", "√", "℃", "℉":
                 push(.ident, String(ch), i, i + 1); i += 1
+            // Inches and feet right after a number: 1/8", 5' 10".
+            case "\"", "″", "'", "′" where toks.last?.kind == .num && toks.last?.end == base + i:
+                push(.ident, ch == "″" ? "\"" : (ch == "′" ? "'" : String(ch)), i, i + 1); i += 1
             case "(", "[":
                 push(.lparen, "(", i, i + 1); i += 1
             case ")", "]":

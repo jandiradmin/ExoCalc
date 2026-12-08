@@ -276,6 +276,12 @@ class Lexer {
       switch (ch) {
         case "$": case "€": case "£": case "₴": case "¥": case "₿": case "√": case "℃": case "℉":
           push("ident", ch, i, i + 1); i++; break;
+        // Inches and feet right after a number: 1/8", 5' 10".
+        case '"': case "″": case "'": case "′":
+          if (toks.length && toks[toks.length - 1].kind === "num" && toks[toks.length - 1].end === this.base + i) {
+            push("ident", ch === "″" ? '"' : ch === "′" ? "'" : ch, i, i + 1); i++; break;
+          }
+          throw new CalcError(tr("unknownChar", ch));
         case "(": case "[": push("lparen", "(", i, i + 1); i++; break;
         case ")": case "]": push("rparen", ")", i, i + 1); i++; break;
         case ";": case ",": push("sep", ",", i, i + 1); i++; break;
@@ -911,7 +917,10 @@ class Parser {
     while (this.cur.kind === "num" && ["time", "length", "mass"].includes(v.unit.dim)) {
       let m = this.matchUnit(this.i + 1);
       if (m && v.unit.dim === "time" && m[0].dim !== "time" && this.at(this.i + 1).text === "m") m = [this.reg.lookup("min"), 1];
-      if (!m || m[0].dim !== v.unit.dim || CONV_WORDS.has(this.at(this.i + 1).text.toLowerCase())) break;
+      // "5 ft 10 in in cm": "in" is the unit when a conversion word or the end follows.
+      const w1 = this.at(this.i + 1).text.toLowerCase(), after = this.at(this.i + 1 + (m ? m[1] : 1));
+      const convHere = CONV_WORDS.has(w1) && !(after.kind === "eof" || (after.kind === "ident" && CONV_WORDS.has(after.text.toLowerCase())));
+      if (!m || m[0].dim !== v.unit.dim || convHere) break;
       const n = this.cur.num;
       this.mark(this.i + 1, this.i + m[1], "unit");
       this.i += 1 + m[1];
@@ -1073,7 +1082,8 @@ class Parser {
       }
       throw new CalcError(tr("divUnits", ua.id, ub.id));
     }
-    if (!a.unit && b.unit) throw new CalcError(tr("divNumUnit", b.unit.id));
+    // "1/8 inch", "3/4 kg": a fraction of the unit.
+    if (!a.unit && b.unit) return V(a.num / b.num, b.unit);
     const r = copy(a); r.num = a.num / b.num; return r;
   }
   // Flow ↔ speed in a round pipe: "1500 m3/h in m/s at 500 mm".

@@ -732,8 +732,11 @@ final class Parser {
             var mm = matchUnit(at: i + 1)
             // "1 h 30 m": after hours "m" means minutes
             if let x = mm, u.dim == .time, x.0.dim != .time, at(i + 1).text == "m", let minute = reg.lookup("min") { mm = (minute, 1) }
-            guard let m = mm, m.0.dim == u.dim,
-                  !Parser.convWords.contains(at(i + 1).text.lowercased()) else { break }
+            // "5 ft 10 in in cm": "in" is the unit when a conversion word or the end follows.
+            let after = at(i + 1 + (mm?.1 ?? 1))
+            let convHere = Parser.convWords.contains(at(i + 1).text.lowercased())
+                && !(after.kind == .eof || (after.kind == .ident && Parser.convWords.contains(after.text.lowercased())))
+            guard let m = mm, m.0.dim == u.dim, !convHere else { break }
             let n = cur.num
             mark(i + 1, i + m.1, .unit)
             i += 1 + m.1
@@ -944,7 +947,8 @@ final class Parser {
             }
             throw CalcError(tr("divUnits", ua.id, ub.id))
         case (nil, .some(let ub)):
-            throw CalcError(tr("divNumUnit", ub.id))
+            // "1/8 inch", "3/4 kg": a fraction of the unit.
+            return Value(a.num / b.num, unit: ub)
         default:
             var r = a
             r.num = a.num / b.num
