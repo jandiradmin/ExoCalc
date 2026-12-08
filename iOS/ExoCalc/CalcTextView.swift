@@ -975,6 +975,12 @@ final class NumPad: UIInputView {
         b.titleLabel?.numberOfLines = 1
         b.titleLabel?.adjustsFontSizeToFitWidth = true
         b.titleLabel?.minimumScaleFactor = 0.5
+        if k == "␣" || k == "0" {
+            // Drag along the space bar (or "0" on the digits page): the caret follows the finger.
+            // Holding still first still opens the key's extras.
+            let pan = UIPanGestureRecognizer(target: self, action: #selector(spaceDrag(_:)))
+            b.addGestureRecognizer(pan)
+        }
         if k == "⌫" {
             b.addTarget(self, action: #selector(backDown), for: .touchDown)
             b.addTarget(self, action: #selector(backUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -1014,6 +1020,31 @@ final class NumPad: UIInputView {
             self?.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
                 self?.target?.deleteOne()
             }
+        }
+    }
+
+    private var dragOrigin: CGPoint?
+    private let dragTick = UISelectionFeedbackGenerator()
+
+    @objc private func spaceDrag(_ g: UIPanGestureRecognizer) {
+        guard let t = target else { return }
+        switch g.state {
+        case .began:
+            guard let r = t.selectedTextRange else { return }
+            let c = t.caretRect(for: r.end)
+            dragOrigin = CGPoint(x: c.midX, y: c.midY)
+            dragTick.prepare()
+        case .changed:
+            guard let o = dragOrigin else { return }
+            let d = g.translation(in: self)
+            let p = CGPoint(x: o.x + d.x, y: o.y + d.y * 0.6)
+            guard let pos = t.closestPosition(to: p) else { return }
+            if let cur = t.selectedTextRange, t.compare(cur.start, to: pos) == .orderedSame, cur.isEmpty { return }
+            t.selectedTextRange = t.textRange(from: pos, to: pos)
+            t.scrollRangeToVisible(t.selectedRange)
+            dragTick.selectionChanged()
+        default:
+            dragOrigin = nil
         }
     }
 
