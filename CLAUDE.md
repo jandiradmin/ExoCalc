@@ -25,7 +25,8 @@ xcrun devicectl device install app --device 00008150-000054D23CF0401C /tmp/exo-i
 ## Release (Mac + Windows)
 1. Bump version in `Resources/Info.plist` (CFBundleShortVersionString, CFBundleVersion), `windows/package.json`, `windows/package-lock.json` (top), `windows/src-tauri/tauri.conf.json`, `windows/src-tauri/Cargo.toml`, `windows/src-tauri/Cargo.lock` (package `exocalc`).
 2. Commit, `git tag vX.Y.Z && git push origin vX.Y.Z`, `gh release create vX.Y.Z --verify-tag --notes-file …` (notes in en/uk/ru).
-3. GitHub Actions attach `ExoCalc-macOS.zip` (macos.yml, universal, macOS 12+) and the Windows `.exe`/`.msi` + `latest.json` (windows.yml).
+3. Site page https://exokey.top/exocalc/ lives in ~/exokey/docs/exocalc: copy `windows/src/{engine,data,datetime}.js` to its `js/`, bump the version and the Windows .exe link, push ~/exokey main (deploys in ~1 min).
+4. GitHub Actions attach `ExoCalc-macOS.zip` (macos.yml, universal, macOS 12+) and the Windows `.exe`/`.msi` + `latest.json` (windows.yml).
 
 ## Two places: GitHub (main) + git.exokey.top (mirror)
 - GitHub works again (Dec 2026). Releases, tap and updater use GitHub; everything is also kept on https://git.exokey.top/yan/ExoCalc.
