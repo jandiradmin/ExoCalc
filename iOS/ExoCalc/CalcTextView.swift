@@ -575,9 +575,7 @@ final class ResultLayer: UIView {
 enum KeyKind {
     case plain, keyword, unit, comment
 
-    /// Units written as words: inserted with a space before them.
-    static let wordUnits: Set<String> = ["btc", "km", "kg", "h", "min", "day", "m", "l"]
-    static let units: Set<String> = wordUnits.union(["$", "€", "₴", "£", "¥"]).union(AltKeys.words)
+    static var units: Set<String> { AltKeys.units }
 
     static func of(_ k: String) -> KeyKind {
         let convWords: Set<String> = ["in", "в", "у", "at", "при", "of", "от", "від"]
@@ -639,17 +637,14 @@ final class KeyBar: UIInputView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         let conv = L10n.lang == .ru ? "в" : (L10n.lang == .uk ? "у" : "in")
         // Colored groups first (conversion word, then currencies and units), plain signs after.
-        let keys: [(String, String)] = [
-            (conv, " \(conv) "),
-            ("$", "$"), ("€", "€"), ("₴", "₴"), ("btc", " btc"),
-            ("km", " km"), ("kg", " kg"), ("h", " h"), ("min", " min"),
-            ("+", " + "), ("−", " - "), ("×", " * "), ("÷", " / "), ("^", "^"), ("(", "("), (")", ")"),
-            ("%", "%"), ("=", " = "), (":", ":"), ("#", "# "),
-        ]
+        // One key per group of units (hold for the rest), every sign once.
+        let keys: [String] = [conv] + AltKeys.groups.map(\.main)
+            + ["+", "−", "×", "÷", "^", "(", ")", "%", "=", ":", "#"]
         let sep = target.model?.decimalSeparator == "," ? "," : "."
-        for (title, insert) in keys {
-            let b = makeKey(title) { [weak self] in self?.target?.insert(insert) }
-            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(title, sep: sep), small: true) { [weak self] k in
+        for title in keys {
+            let b = makeKey(title) { [weak self] in self?.target?.insert(AltKeys.text(title)) }
+            let alts = AltKeys.of(title, sep: sep, bar: true)
+            AltKeyHandler.attach(to: b, host: self, options: alts, caption: AltKeys.caption(title, options: alts), small: true) { [weak self] k in
                 self?.target?.insert(AltKeys.text(k))
             }
             stack.addArrangedSubview(b)
@@ -766,7 +761,7 @@ final class KeyBar: UIInputView {
         cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 7, bottom: 6, trailing: 7)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
             var a = a
-            a.font = UIFont.monospacedSystemFont(ofSize: 17, weight: .medium)
+            a.font = UIFont.monospacedSystemFont(ofSize: title.count > 4 ? 14 : 17, weight: .medium)
             return a
         }
         let b = UIButton(configuration: cfg, primaryAction: UIAction { _ in
@@ -850,9 +845,9 @@ final class NumPad: UIInputView {
             ["1", "2", "3", "−", "%"],
             ["#+=", "0", sep, "+", "⏎"],
         ] : [
-            ["^", "%", "=", ":", "/", "⌫"],
-            ["$", "€", "₴", "btc", "km", "kg"],
-            ["h", "min", "day", "m", "l", "#"],
+            ["^", "%", "=", ":", "#", "⌫"],
+            ["$", "BTC", "km", "kg", "l", "h"],
+            ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
             ["123", conv, "␣", "⏎"],
         ]
         if compact && page == 0 {
@@ -892,8 +887,8 @@ final class NumPad: UIInputView {
     /// iPhone held sideways: the digits stay a normal-width block in the middle,
     /// the free sides get the most used extras (units on the left, words and signs on the right).
     private func buildWide(center: [[String]], conv: String) {
-        let left: [[String]] = [["$", "€"], ["₴", "btc"], ["km", "kg"], ["h", "min"]]
-        let right: [[String]] = [["^", "√"], [conv, "/"], ["=", ":"], ["␣", "#"]]
+        let left: [[String]] = [["$", "BTC"], ["km", "kg"], ["l", "h"], ["km/h", "°C"]]
+        let right: [[String]] = [["m²", "GB"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)
             let c = keyRow(center[i], spacing: 5)
@@ -923,11 +918,18 @@ final class NumPad: UIInputView {
             : (kind.tint ?? (isDigit ? UIColor(white: 0.36, alpha: 1) : UIColor(white: 0.24, alpha: 1)))
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
             var a = a
-            a.font = UIFont.systemFont(ofSize: small ? (isDigit ? 20 : (k.count > 2 ? 15 : 17))
-                                       : (isDigit ? 26 : (k.count > 2 ? 18 : 22)), weight: isDigit ? .regular : .medium)
+            a.font = UIFont.systemFont(ofSize: small ? (isDigit ? 20 : (k.count > 4 ? 12 : (k.count > 2 ? 15 : 17)))
+                                       : (isDigit ? 26 : (k.count > 4 ? 15 : (k.count > 2 ? 18 : 22))), weight: isDigit ? .regular : .medium)
             return a
         }
+        // "l/100km", "km/h": one line, shrunk to fit the key.
+        cfg.titleLineBreakMode = .byClipping
+        cfg.contentInsets.leading = 2
+        cfg.contentInsets.trailing = 2
         let b = UIButton(configuration: cfg)
+        b.titleLabel?.numberOfLines = 1
+        b.titleLabel?.adjustsFontSizeToFitWidth = true
+        b.titleLabel?.minimumScaleFactor = 0.5
         if k == "⌫" {
             b.addTarget(self, action: #selector(backDown), for: .touchDown)
             b.addTarget(self, action: #selector(backUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -937,7 +939,8 @@ final class NumPad: UIInputView {
                 self?.press(k)
             }, for: .touchUpInside)
             let sep = target?.model?.decimalSeparator == "," ? "," : "."
-            AltKeyHandler.attach(to: b, host: self, options: AltKeys.of(k, sep: sep), small: small) { [weak self] alt in
+            let alts = AltKeys.of(k, sep: sep)
+            AltKeyHandler.attach(to: b, host: self, options: alts, caption: AltKeys.caption(k, options: alts), small: small) { [weak self] alt in
                 self?.target?.insert(AltKeys.text(alt))
             }
         }

@@ -272,4 +272,16 @@ private let strings: [String: (String, String, String)] = [
     "tTotalsKey": ("пред, итого, среднее", "prev, total, avg", "попер, разом, середнє"),
     "tTotals": ("предыдущий результат, сумма и среднее блока", "previous result, block sum and average", "попередній результат, сума та середнє блоку"),
     "tArgs": ("разделитель аргументов функций", "function argument separator", "роздільник аргументів функцій"),
+    // iPhone keypad: unit group captions
+    "kgMoney": ("валюта", "money", "валюта"),
+    "kgCrypto": ("крипта", "crypto", "крипта"),
+    "kgLength": ("длина", "length", "довжина"),
+    "kgMass": ("масса", "mass", "маса"),
+    "kgVolume": ("объём", "volume", "об’єм"),
+    "kgTime": ("время", "time", "час"),
+    "kgSpeed": ("скорость", "speed", "швидкість"),
+    "kgTemp": ("темп.", "temp", "темп."),
+    "kgArea": ("площадь", "area", "площа"),
+    "kgData": ("данные", "data", "дані"),
+    "kgOther": ("разное", "other", "інше"),
 ]

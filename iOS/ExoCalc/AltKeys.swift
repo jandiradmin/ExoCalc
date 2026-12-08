@@ -1,43 +1,62 @@
 import UIKit
 import ExoCalcCore
 
+/// One key per kind of unit: the most used one on the key, the rest behind a long press.
+/// Every unit lives in exactly one group, so nothing repeats on the keypad.
+struct UnitGroup {
+    let name: String      // Strings key of the caption over the key
+    let main: String
+    let rest: [String]
+    var all: [String] { [main] + rest }
+}
+
 /// Extra keys behind a long press, grouped by meaning (like accents on the system keyboard).
 enum AltKeys {
-    static let length = ["mi", "yd", "ft", "inch", "cm", "mm"]
-    static let mass = ["g", "t", "lb", "oz"]
-    static let volume = ["ml", "gal", "qt", "pt", "cup"]
-    static let time = ["s", "week", "month", "year"]
-    static let money = ["£", "¥", "chf", "pln", "gbp"]
-    static let crypto = ["eth", "usdt", "bnb"]
+    static let money = UnitGroup(name: "kgMoney", main: "$", rest: ["€", "₴", "£", "¥", "chf", "pln"])
+    static let crypto = UnitGroup(name: "kgCrypto", main: "BTC", rest: ["ETH", "USDT", "SOL", "TON", "DOGE"])
+    static let length = UnitGroup(name: "kgLength", main: "km", rest: ["m", "cm", "mm", "mi", "yd", "ft", "inch"])
+    static let mass = UnitGroup(name: "kgMass", main: "kg", rest: ["g", "t", "lb", "oz"])
+    static let volume = UnitGroup(name: "kgVolume", main: "l", rest: ["ml", "m³", "gal", "qt", "pt", "cup"])
+    static let time = UnitGroup(name: "kgTime", main: "h", rest: ["min", "s", "day", "week", "month", "year"])
+    static let speed = UnitGroup(name: "kgSpeed", main: "km/h", rest: ["m/s", "mph", "kn"])
+    static let temp = UnitGroup(name: "kgTemp", main: "°C", rest: ["°F", "K"])
+    static let area = UnitGroup(name: "kgArea", main: "m²", rest: ["km²", "ha", "acre", "ft²"])
+    static let data = UnitGroup(name: "kgData", main: "GB", rest: ["MB", "KB", "TB", "Mb", "bit"])
+    static let other = UnitGroup(name: "kgOther", main: "l/100km", rest: ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi"])
 
-    /// Alternatives for a key; `sep` is the decimal separator key of the current settings.
-    static func of(_ k: String, sep: String) -> [String] {
+    static let groups = [money, crypto, length, mass, volume, time, speed, temp, area, data, other]
+
+    static func group(_ main: String) -> UnitGroup? { groups.first { $0.main == main } }
+
+    /// Signs written without a space before them.
+    static let symbols: Set<String> = ["$", "€", "₴", "£", "¥"]
+    /// Every unit or code on the keys.
+    static let units: Set<String> = Set(groups.flatMap { $0.all })
+
+    /// Alternatives for a key. `bar`: the key row over the text keyboard, where every sign has its own key.
+    static func of(_ k: String, sep: String, bar: Bool = false) -> [String] {
+        if let g = group(k) { return g.rest }
         switch k {
-        case sep: return [":", "/"]
         case "0": return ["00", "000"]
-        case "÷": return ["/", ":"]
-        case "×": return ["^", "√"]
-        case "+": return ["=", "%"]
+        case "÷": return bar ? [] : [":"]
+        case "×": return bar ? [] : ["^", "√"]
+        case "+": return bar ? [] : ["="]
         case "^": return ["√"]
-        case "$", "€", "₴": return money
-        case "btc": return crypto
-        case "km", "m": return length
-        case "kg": return mass
-        case "l": return volume
-        case "h", "min", "day": return time
-        case "in", "в", "у": return [atWord]
-        case "%": return [ofWord]
+        case "in", "в", "у": return [atWord, ofWord]
         default: return []
         }
     }
 
+    /// Small caption over a key: the group name, or what hides behind it.
+    static func caption(_ k: String, options: [String]) -> String {
+        if let g = group(k) { return tr(g.name) }
+        return options.joined(separator: " ")
+    }
+
     /// "20% of 1500": the percent word of the current language.
     static var ofWord: String { L10n.lang == .ru ? "от" : (L10n.lang == .uk ? "від" : "of") }
-    /// Pipe diameter for flow speed ("1500 m3/h in m/s at 500 mm"): rare, so behind "of".
+    /// Pipe diameter for flow speed ("1500 m3/h in m/s at 500 mm").
     static var atWord: String { L10n.lang == .en ? "at" : "при" }
-
-    /// Every word-like unit or code: inserted with a space before it.
-    static let words: Set<String> = Set(length + mass + volume + time + crypto + ["chf", "pln", "gbp"])
 
     /// Text a key puts into the sheet.
     static func text(_ k: String) -> String {
@@ -51,24 +70,33 @@ enum AltKeys {
         case "␣": return " "
         case "of", "от", "від", "at", "при", "in", "в", "у": return " \(k) "
         default:
-            if words.contains(k) || KeyKind.wordUnits.contains(k) { return " " + k }
+            if units.contains(k) && !symbols.contains(k) { return " " + k }
             return k
         }
     }
 }
 
-/// Row of alternatives shown over a held key; the finger picks one, release inserts it.
+/// Column of alternatives over a held key (several columns when long): the first one sits
+/// right above the finger, sliding up picks the next; release inserts it.
 final class AltPopup: UIView {
     let options: [String]
     private var labels: [UILabel] = []
     private(set) var selected = 0
-    private let cell: CGFloat
+    private let cellW: CGFloat
+    private let cellH: CGFloat
+    private let rows: Int
+    private let cols: Int
     private let selection = UISelectionFeedbackGenerator()
 
-    init(options: [String], cellWidth: CGFloat, height: CGFloat) {
+    static let maxRows = 6
+
+    init(options: [String], cellWidth: CGFloat, cellHeight: CGFloat) {
         self.options = options
-        cell = cellWidth
-        super.init(frame: CGRect(x: 0, y: 0, width: cellWidth * CGFloat(options.count) + 8, height: height))
+        cellW = cellWidth
+        cellH = cellHeight
+        cols = (options.count + AltPopup.maxRows - 1) / AltPopup.maxRows
+        rows = (options.count + cols - 1) / cols
+        super.init(frame: CGRect(x: 0, y: 0, width: cellWidth * CGFloat(cols) + 8, height: cellHeight * CGFloat(rows) + 8))
         backgroundColor = UIColor(white: 0.18, alpha: 1)
         layer.cornerRadius = 10
         layer.borderWidth = 1
@@ -78,10 +106,10 @@ final class AltPopup: UIView {
         layer.shadowRadius = 8
         layer.shadowOffset = CGSize(width: 0, height: 3)
         for (i, o) in options.enumerated() {
-            let l = UILabel(frame: CGRect(x: 4 + CGFloat(i) * cellWidth, y: 4, width: cellWidth, height: height - 8))
+            let l = UILabel(frame: cellFrame(i))
             l.text = o
             l.textAlignment = .center
-            l.font = UIFont.systemFont(ofSize: o.count > 3 ? 16 : 20, weight: .medium)
+            l.font = UIFont.systemFont(ofSize: o.count > 4 ? 15 : (o.count > 2 ? 17 : 20), weight: .medium)
             l.adjustsFontSizeToFitWidth = true
             l.minimumScaleFactor = 0.6
             l.textColor = KeyKind.of(o).foreground
@@ -96,9 +124,17 @@ final class AltPopup: UIView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    /// Picks the option under `x` (in the popup's own coordinates); outside the row keeps the nearest end.
-    func track(x: CGFloat) {
-        let i = max(0, min(options.count - 1, Int((x - 4) / cell)))
+    /// Option i: columns left to right, each filled from the bottom up.
+    private func cellFrame(_ i: Int) -> CGRect {
+        let col = i / rows, row = i % rows
+        return CGRect(x: 4 + CGFloat(col) * cellW, y: 4 + CGFloat(rows - 1 - row) * cellH, width: cellW, height: cellH)
+    }
+
+    /// Picks the option under `p` (in the popup's own coordinates); outside keeps the nearest one.
+    func track(_ p: CGPoint) {
+        let col = max(0, min(cols - 1, Int(floor((p.x - 4) / cellW))))
+        let row = max(0, min(rows - 1, rows - 1 - Int(floor((p.y - 4) / cellH))))
+        let i = min(options.count - 1, col * rows + row)
         if i != selected {
             selected = i
             selection.selectionChanged()
@@ -121,7 +157,7 @@ final class AltKeyHandler: NSObject {
     private var popup: AltPopup?
 
     @discardableResult
-    static func attach(to button: UIButton, host: UIView, options: [String], small: Bool = false, insert: @escaping (String) -> Void) -> AltKeyHandler? {
+    static func attach(to button: UIButton, host: UIView, options: [String], caption: String? = nil, small: Bool = false, insert: @escaping (String) -> Void) -> AltKeyHandler? {
         guard !options.isEmpty else { return nil }
         let h = AltKeyHandler(host: host, options: options, insert: insert)
         let g = UILongPressGestureRecognizer(target: h, action: #selector(held(_:)))
@@ -132,7 +168,7 @@ final class AltKeyHandler: NSObject {
 
         // What hides behind the key, written small along its top edge.
         let hint = UILabel()
-        hint.text = options.count > 3 ? options.prefix(3).joined(separator: " ") + "…" : options.joined(separator: " ")
+        hint.text = caption ?? (options.count > 3 ? options.prefix(3).joined(separator: " ") + "…" : options.joined(separator: " "))
         hint.font = UIFont.systemFont(ofSize: small ? 8 : 10, weight: .semibold)
         hint.textColor = UIColor(white: 1, alpha: 0.5)
         hint.textAlignment = .center
@@ -174,19 +210,20 @@ final class AltKeyHandler: NSObject {
         case .began:
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             let k = key.convert(key.bounds, to: host)
-            let cellW = max(40, min(56, k.width))
-            let h = min(50, max(38, k.height))
-            let p = AltPopup(options: options, cellWidth: cellW, height: h)
-            // Above the key, so the finger does not hide it.
+            let longest = options.map(\.count).max() ?? 1
+            let cellW = max(longest > 4 ? 76 : (longest > 2 ? 60 : 48), min(64, k.width))
+            let cellH: CGFloat = 42
+            let p = AltPopup(options: options, cellWidth: cellW, cellHeight: cellH)
+            // Above the key, so the finger does not hide it; the first column over the key.
             var x = k.midX - cellW / 2 - 4
             x = max(4, min(host.bounds.width - p.bounds.width - 4, x))
-            let y = max(0, k.minY - h - 8)
+            let y = max(host.safeAreaInsets.top, k.minY - p.bounds.height - 6)
             p.frame.origin = CGPoint(x: x, y: y)
             host.addSubview(p)
             popup = p
-            p.track(x: g.location(in: p).x)
+            p.track(g.location(in: p))
         case .changed:
-            popup?.track(x: g.location(in: popup).x)
+            if let p = popup { p.track(g.location(in: p)) }
         case .ended:
             if let p = popup {
                 UIDevice.current.playInputClick()
