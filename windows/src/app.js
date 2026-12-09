@@ -836,6 +836,8 @@ if (P.isMobile) {
     },
     completions: (w) => engine.completions(w),
     enter: sheetEnter,
+    decimal: () => settings.decimalSeparator,
+    changed: () => { updateStatus(); ensureCaretVisible(); if (mobile) mobile.suggest(); },
   });
 }
 

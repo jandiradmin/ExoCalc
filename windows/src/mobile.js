@@ -1,6 +1,8 @@
-// Phone layout (Android): a key bar over the system keyboard, like the iPhone app.
-// One key per unit group with the rest behind a long press (a column that opens upward),
-// operators, the conversion word and a 123/abc switch for the system keyboard.
+// Phone layout (Android), the same as the iPhone app:
+// "123" mode — our own keypad instead of the system keyboard, two pages of 4 rows
+//   (digits; units and signs), a top bar with abc / undo / hints / hide;
+// "abc" mode — the system keyboard with the top bar scrolling extra keys over it.
+// Long press opens a column of alternatives above the key; slide up to pick, release to insert.
 import { tr, L10n } from "./engine.js";
 
 const GROUPS = [
@@ -18,19 +20,27 @@ const GROUPS = [
 ];
 const SYMBOLS = new Set(["$", "€", "₴", "£", "¥"]);
 const UNITS = new Set(GROUPS.flatMap(([, m, r]) => [m, ...r]));
+const group = (k) => GROUPS.find((g) => g[1] === k);
 
 const conv = () => ({ ru: "в", uk: "у", en: "in" })[L10n.lang] || "en";
 const ofWord = () => ({ ru: "от", uk: "від", en: "of" })[L10n.lang] || "de";
 const atWord = () => (L10n.lang === "ru" || L10n.lang === "uk" ? "при" : "at");
 const WORDS = () => new Set([conv(), ofWord(), atWord()]);
 
-function alts(k) {
-  const g = GROUPS.find((x) => x[1] === k);
+/** Alternatives behind a long press. `bar`: the strip over the text keyboard, where every sign has its own key. */
+function alts(k, bar) {
+  const g = group(k);
   if (g) return g[2];
-  if (k === "^") return ["√"];
-  if (k === conv()) return [atWord(), ofWord()];
-  return [];
+  switch (k) {
+    case "0": return ["00", "000"];
+    case "÷": return bar ? [] : [":"];
+    case "×": return bar ? [] : ["^", "√"];
+    case "+": return bar ? [] : ["="];
+    case "^": return ["√"];
+    default: return k === conv() ? [atWord(), ofWord()] : [];
+  }
 }
+const caption = (k, opts) => (group(k) ? tr(group(k)[0]) : opts.join(" "));
 
 function keyText(k) {
   switch (k) {
@@ -39,7 +49,8 @@ function keyText(k) {
     case "−": return " - ";
     case "+": return " + ";
     case "=": return " = ";
-    case "√": return "√";
+    case "#": return "# ";
+    case "␣": return " ";
     default:
       if (WORDS().has(k)) return ` ${k} `;
       if (UNITS.has(k) && !SYMBOLS.has(k)) return " " + k;
@@ -47,41 +58,95 @@ function keyText(k) {
   }
 }
 
+const vib = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
+
 /**
  * @param {object} o
  * @param {HTMLTextAreaElement} o.ta
  * @param {(a:number,b:number,s:string)=>void} o.replace  replaces a range and recalculates
  * @param {(word:string)=>string[]} o.completions
  * @param {()=>void} o.enter  Enter key behaviour of the sheet
+ * @param {()=>string} o.decimal  decimal separator from the settings
+ * @param {()=>void} o.changed  after the caret moved or text changed without input events
  */
 export function initMobile(o) {
   const { ta } = o;
   document.body.classList.add("mobile");
-  ta.setAttribute("inputmode", "decimal");
   ta.setAttribute("enterkeyhint", "enter");
+
+  let numeric = localStorage.getItem("exocalc:numeric") !== "0";
+  let page = 0;
 
   const bar = document.createElement("div");
   bar.id = "keys";
-  bar.innerHTML = `<div id="hintRow"></div><div id="unitRow"></div><div id="opRow"></div>`;
+  bar.innerHTML = `<div id="topRow"><span id="topLeft"></span><div id="strip"></div><div id="hintRow"></div><span id="topRight"></span></div><div id="pad"></div>`;
   document.body.appendChild(bar);
-  // The sheet and the status line end where the key bar starts.
-  new ResizeObserver(() => document.body.style.setProperty("--keysh", bar.offsetHeight + "px")).observe(bar);
-  const hintRow = bar.querySelector("#hintRow"), unitRow = bar.querySelector("#unitRow"), opRow = bar.querySelector("#opRow");
+  const $ = (s) => bar.querySelector(s);
+  const strip = $("#strip"), hintRow = $("#hintRow"), pad = $("#pad"), topLeft = $("#topLeft"), topRight = $("#topRight");
 
-  // Keys never take the focus away from the sheet (the keyboard stays up).
+  // The sheet and the status line end where the keys start.
+  new ResizeObserver(() => document.body.style.setProperty("--keysh", (bar.hidden ? 0 : bar.offsetHeight) + "px")).observe(bar);
+
+  // Keys never take the focus away from the sheet.
   bar.addEventListener("pointerdown", (e) => e.preventDefault());
   bar.addEventListener("mousedown", (e) => e.preventDefault());
 
+  // ── Editing helpers
   function insert(k) {
     let s = keyText(k);
     const a = ta.selectionStart, b = ta.selectionEnd, before = ta.value.slice(0, a);
     if (s.startsWith(" ") && (/[\s(]$/.test(before) || before === "")) s = s.slice(1);
     if (s.endsWith(" ") && ta.value[b] === " ") s = s.slice(0, -1);
     o.replace(a, b, s);
-    if (navigator.vibrate) navigator.vibrate(8);
   }
 
-  // ── Long press: a column of alternatives above the key; slide up to pick, release to insert.
+  function backspace() {
+    const a = ta.selectionStart, b = ta.selectionEnd;
+    if (a !== b) { o.replace(a, b, ""); return; }
+    if (a === 0) return;
+    const v = ta.value;
+    if (v.slice(a - 1, a + 1) === "()") { o.replace(a - 1, a + 1, ""); return; }
+    // Whole surrogate pair (emoji, ₿…) at once.
+    const n = /[\uDC00-\uDFFF]/.test(v[a - 1]) && a > 1 ? 2 : 1;
+    o.replace(a - n, a, "");
+  }
+
+  /** One "( )" key that guesses which bracket is meant (same rules as the iPhone). */
+  function smartParen() {
+    const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+    if (a !== b) { o.replace(a, b, "(" + v.slice(a, b) + ")"); return; }
+    const start = v.lastIndexOf("\n", a - 1) + 1;
+    const line = v.slice(start, a);
+    const open = (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+    const prev = line[line.length - 1], next = v[a];
+    const closable = !!prev && (/[\p{L}\p{N})%.!]/u.test(prev));
+    if (closable && open > 0 && next === ")") { ta.setSelectionRange(a + 1, a + 1); o.changed(); return; }
+    if (next && /[\p{L}\p{N}($€₴]/u.test(next)) { o.replace(a, a, "("); return; }
+    if (closable && open > 0) { o.replace(a, a, ")"); return; }
+    if (closable) {
+      // Nothing open: close here and open at the start of the expression ("88 + 6" → "(88 + 6)").
+      const eq = line.lastIndexOf("=");
+      let at = eq < 0 ? 0 : eq + 1;
+      while (line[at] === " ") at++;
+      o.replace(start, a, line.slice(0, at) + "(" + line.slice(at) + ")");
+      return;
+    }
+    o.replace(a, a, "()");
+    ta.setSelectionRange(a + 1, a + 1);
+    o.changed();
+  }
+
+  function press(k) {
+    switch (k) {
+      case "#+=": case "123p": page = page ? 0 : 1; buildPad(); return;
+      case "⌫": backspace(); return;
+      case "⏎": o.enter(); return;
+      case "( )": smartParen(); return;
+      default: insert(k);
+    }
+  }
+
+  // ── Long-press column
   let pop = null;
   function openPop(btn, options) {
     closePop();
@@ -89,107 +154,219 @@ export function initMobile(o) {
     pop = document.createElement("div");
     pop.className = "pop";
     const list = [btn.dataset.k, ...options];
+    const rows = Math.min(6, list.length), cols = Math.ceil(list.length / rows);
+    const w = Math.max(r.width, list.some((t) => t.length > 4) ? 76 : 56);
+    pop.style.gridTemplateColumns = `repeat(${cols}, ${w}px)`;
+    pop.style.gridTemplateRows = `repeat(${rows}, 44px)`;
+    pop._cells = [];
     list.forEach((t, i) => {
       const c = document.createElement("div");
       c.textContent = t;
       c.dataset.k = t;
-      if (i === 0) c.classList.add("sel");
-      pop.prepend(c);   // first option right above the finger, the rest higher up
+      // Filled bottom-up: the key itself right above the finger, sliding up picks the next.
+      c.style.gridColumn = String(Math.floor(i / rows) + 1);
+      c.style.gridRow = String(rows - (i % rows));
+      pop.appendChild(c);
+      pop._cells.push(c);
     });
     document.body.appendChild(pop);
-    const w = Math.max(r.width, 64);
-    pop.style.width = w + "px";
-    pop.style.left = Math.min(window.innerWidth - w - 4, Math.max(4, r.left + r.width / 2 - w / 2)) + "px";
+    const pw = cols * w;
+    pop.style.left = Math.min(window.innerWidth - pw - 4, Math.max(4, r.left + r.width / 2 - w / 2)) + "px";
     pop.style.bottom = (window.innerHeight - r.top + 6) + "px";
-    pop._cells = [...pop.children].reverse();
+    select(0);
   }
-  function trackPop(y) {
+  function select(i) {
     if (!pop) return;
-    let sel = 0;
-    pop._cells.forEach((c, i) => { const r = c.getBoundingClientRect(); if (y < r.bottom) sel = i; });
-    pop._cells.forEach((c, i) => c.classList.toggle("sel", i === sel));
-    if (pop._sel !== sel && navigator.vibrate) navigator.vibrate(5);
-    pop._sel = sel;
+    pop._cells.forEach((c, j) => c.classList.toggle("sel", j === i));
+    if (pop._sel !== undefined && pop._sel !== i) vib(5);
+    pop._sel = i;
+  }
+  function trackPop(x, y) {
+    if (!pop) return;
+    let best = pop._sel, bd = Infinity;
+    pop._cells.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < bd) { bd = d; best = i; }
+    });
+    select(best);
   }
   function closePop() { if (pop) { pop.remove(); pop = null; } }
 
-  function makeKey(k, { caption = "", cls = "", action = null } = {}) {
+  // ── Caret drag on the space bar or "0" (like the iPhone)
+  function moveCaret(dx, dy, st) {
+    const v = ta.value;
+    let p = st.pos;
+    const lines = Math.trunc(dy / 28), chars = Math.trunc(dx / 11);
+    if (lines) {
+      const ls = v.lastIndexOf("\n", p - 1) + 1, col = p - ls;
+      let s = ls;
+      if (lines > 0) for (let i = 0; i < lines; i++) { const n = v.indexOf("\n", s); if (n < 0) break; s = n + 1; }
+      else for (let i = 0; i < -lines; i++) { if (s === 0) break; s = v.lastIndexOf("\n", s - 2) + 1; }
+      const e = v.indexOf("\n", s);
+      p = Math.min(s + col, e < 0 ? v.length : e);
+    }
+    p = Math.max(0, Math.min(v.length, p + chars));
+    if (p !== ta.selectionStart || p !== ta.selectionEnd) {
+      ta.setSelectionRange(p, p);
+      vib(4);
+      o.changed();
+    }
+  }
+
+  // ── Keys
+  function makeKey(k, { cls = "", bar = false, label = k } = {}) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "key " + cls;
+    b.className = "key " + cls + (label.length > 5 ? " xlong" : label.length > 3 ? " long" : "");
     b.dataset.k = k;
-    b.innerHTML = (caption ? `<small>${caption}</small>` : "") + `<span>${k}</span>`;
-    let timer = null, long = false, startY = 0;
+    const opts = alts(k, bar);
+    const cap = opts.length ? caption(k, opts) : "";
+    b.innerHTML = (cap ? `<small>${cap}</small>` : "") + `<span>${label}</span>`;
+
+    let timer = null, rep = null, long = false, sx = 0, sy = 0, drag = null, moved = false;
+    const caretKey = k === "␣" || k === "0";
     b.addEventListener("touchstart", (e) => {
-      long = false; startY = e.touches[0].clientY;
-      const opts = action ? [] : alts(k);
-      if (opts.length) timer = setTimeout(() => { long = true; openPop(b, opts); if (navigator.vibrate) navigator.vibrate(12); }, 320);
+      const t = e.touches[0];
+      long = false; moved = false; drag = null; sx = t.clientX; sy = t.clientY;
       b.classList.add("down");
+      vib(6);
+      if (k === "⌫") {
+        press(k);
+        timer = setTimeout(() => { rep = setInterval(() => press(k), 80); }, 450);
+        return;
+      }
+      if (opts.length) timer = setTimeout(() => { long = true; openPop(b, opts); vib(12); }, 350);
     }, { passive: true });
     b.addEventListener("touchmove", (e) => {
-      if (long) { e.preventDefault(); trackPop(e.touches[0].clientY); }
-      else if (Math.abs(e.touches[0].clientY - startY) > 12) { clearTimeout(timer); }
+      const t = e.touches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (long) { e.preventDefault(); trackPop(t.clientX, t.clientY); return; }
+      if (Math.hypot(dx, dy) > 10) {
+        moved = true;
+        clearTimeout(timer);
+        if (caretKey) {
+          e.preventDefault();
+          if (!drag) drag = { pos: ta.selectionEnd };
+          moveCaret(dx, dy, drag);
+        }
+      }
     }, { passive: false });
-    b.addEventListener("touchend", (e) => {
-      e.preventDefault();
-      clearTimeout(timer);
+    const end = (e, cancel) => {
+      if (e.cancelable) e.preventDefault();
+      clearTimeout(timer); clearInterval(rep);
       b.classList.remove("down");
+      if (k === "⌫") return;
       if (long) {
-        const c = pop && pop._cells[pop._sel || 0];
+        const c = !cancel && pop && pop._cells[pop._sel || 0];
         if (c) insert(c.dataset.k);
         closePop();
         return;
       }
-      if (unitRow._scrolled) return;
-      action ? action() : insert(k);
-    });
-    b.addEventListener("touchcancel", () => { clearTimeout(timer); closePop(); b.classList.remove("down"); });
-    // Mouse (emulator / Chromebook)
-    b.addEventListener("click", (e) => { if (e.pointerType !== "touch" && e.detail) { action ? action() : insert(k); } });
+      if (cancel || drag || (moved && b.closest("#strip"))) return;
+      press(k);
+    };
+    b.addEventListener("touchend", (e) => end(e, false));
+    b.addEventListener("touchcancel", (e) => end(e, true));
+    // Mouse (Chromebook, emulator)
+    b.addEventListener("click", (e) => { if (!("ontouchstart" in window)) press(k); });
     return b;
   }
 
-  // Horizontal scrolling of the unit row must not type a key.
-  unitRow.addEventListener("scroll", () => { unitRow._scrolled = true; clearTimeout(unitRow._t); unitRow._t = setTimeout(() => { unitRow._scrolled = false; }, 120); }, { passive: true });
+  function plainKey(label, action, cls = "") {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "key " + cls;
+    b.innerHTML = `<span>${label}</span>`;
+    b.addEventListener("click", action);
+    return b;
+  }
 
-  let alpha = false;
-  function setKeyboard(a) {
-    alpha = a;
-    ta.setAttribute("inputmode", a ? "text" : "decimal");
-    // The keyboard picks up the new mode only after a refocus.
+  // ── Keypad pages (the iPhone's 4 rows)
+  function buildPad() {
+    const sep = o.decimal() === "," ? "," : ".";
+    const c = conv();
+    const rows = page === 0 ? [
+      ["7", "8", "9", "÷", "⌫"],
+      ["4", "5", "6", "×", "( )"],
+      ["1", "2", "3", "−", "%"],
+      ["#+=", "0", sep, "+", "⏎"],
+    ] : [
+      ["^", "%", "=", ":", "#", "⌫"],
+      ["$", "BTC", "km", "kg", "l", "h"],
+      ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
+      ["123p", c, "␣", "⏎"],
+    ];
+    pad.innerHTML = "";
+    for (const row of rows) {
+      const r = document.createElement("div");
+      r.className = "prow";
+      for (const k of row) {
+        const digit = /^[0-9.,]$/.test(k);
+        const cls = digit ? "digit" : k === "⏎" ? "enter" : k === "⌫" || k === "#+=" || k === "123p" ? "fn"
+          : UNITS.has(k) ? "unit" : WORDS().has(k) ? "word" : "op";
+        const b = makeKey(k, { cls: cls + (k === "␣" ? " space" : ""), label: k === "123p" ? "123" : k === "␣" ? "" : k });
+        r.appendChild(b);
+      }
+      pad.appendChild(r);
+    }
+  }
+
+  // ── Top bar: abc/123, undo, extras strip (text keyboard only) or hints, hide
+  function buildTop() {
+    topLeft.innerHTML = "";
+    topLeft.appendChild(plainKey(numeric ? "abc" : "123", () => setNumeric(!numeric), "fn mode"));
+    topLeft.appendChild(plainKey("↶", () => { document.execCommand("undo"); o.changed(); }, "fn"));
+    topRight.innerHTML = "";
+    topRight.appendChild(plainKey("⌄", () => ta.blur(), "fn"));
+    strip.innerHTML = "";
+    const c = conv();
+    for (const k of [c, ...GROUPS.map((g) => g[1]), "+", "−", "×", "÷", "^", "(", ")", "%", "=", ":", "#"]) {
+      const cls = UNITS.has(k) ? "unit" : WORDS().has(k) ? "word" : "op";
+      strip.appendChild(makeKey(k, { cls, bar: true }));
+    }
+  }
+
+  function layout() {
+    const hinting = hintRow.childElementCount > 0;
+    pad.hidden = !numeric;
+    strip.hidden = numeric || hinting;
+    hintRow.hidden = !hinting;
+  }
+
+  function setNumeric(n) {
+    numeric = n;
+    localStorage.setItem("exocalc:numeric", n ? "1" : "0");
+    ta.setAttribute("inputmode", n ? "none" : "text");
+    // The system keyboard picks up the new mode only after a refocus.
     const s = ta.selectionStart, e = ta.selectionEnd;
     ta.blur();
-    setTimeout(() => { ta.focus(); ta.setSelectionRange(s, e); }, 30);
-    build();
+    setTimeout(() => { ta.focus(); ta.setSelectionRange(s, e); show(true); }, 40);
+    buildTop();
+    layout();
   }
 
-  function build() {
-    unitRow.innerHTML = "";
-    for (const [cap, main] of GROUPS) unitRow.appendChild(makeKey(main, { caption: tr(cap), cls: "unit" }));
-    opRow.innerHTML = "";
-    const c = conv();
-    opRow.appendChild(makeKey(alpha ? "123" : "abc", { cls: "mode", action: () => setKeyboard(!alpha) }));
-    for (const k of ["+", "−", "×", "÷", "^", "(", ")", "%"]) opRow.appendChild(makeKey(k, { cls: "op" }));
-    opRow.appendChild(makeKey(c, { caption: `${atWord()} ${ofWord()}`, cls: "word" }));
-    opRow.appendChild(makeKey("⏎", { cls: "enter", action: o.enter }));
-    suggest();
+  function show(on) {
+    bar.hidden = !on;
+    document.body.style.setProperty("--keysh", (on ? bar.offsetHeight : 0) + "px");
   }
 
-  // ── Hints while typing: completions of the word under the caret, units after the conversion word.
+  // ── Hints while typing
   function suggest() {
     const before = ta.value.slice(0, ta.selectionStart);
     const line = before.slice(before.lastIndexOf("\n") + 1);
     let items = [], replaceLen = 0;
     const m = line.match(/[\p{L}_°µ][\p{L}\p{N}_²³/]*$/u);
-    if (m && !WORDS().has(m[0])) {
+    const words = WORDS();
+    if (m && !words.has(m[0])) {
       items = o.completions(m[0]).filter((w) => w !== m[0]).slice(0, 12);
       replaceLen = m[0].length;
-    } else if (new RegExp(`\\s(${[...WORDS()].join("|")})\\s*$`, "u").test(line)) {
-      const used = GROUPS.find(([, mm, r]) => [mm, ...r].some((u) => new RegExp(`(^|[\\s\\d])${u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(\\s|$)`, "u").test(line)));
-      items = used ? [used[1], ...used[2]] : [];
+    } else if (new RegExp(`(^|\\s)(${[...words].join("|")})\\s*$`, "u").test(line)) {
+      const esc = (u) => u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+      const used = GROUPS.find(([, mm, r]) => [mm, ...r].some((u) => new RegExp(`(^|[\\s\\d])${esc(u)}(\\s|$)`, "u").test(line)));
+      if (used) items = [used[1], ...used[2]];
     }
     hintRow.innerHTML = "";
-    hintRow.hidden = !items.length;
     for (const w of items) {
       const c = document.createElement("button");
       c.type = "button";
@@ -203,11 +380,17 @@ export function initMobile(o) {
       });
       hintRow.appendChild(c);
     }
+    layout();
   }
 
   ta.addEventListener("input", suggest);
   document.addEventListener("selectionchange", () => { if (document.activeElement === ta) suggest(); });
+  ta.addEventListener("focus", () => show(true));
+  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta) show(false); }, 60));
 
+  ta.setAttribute("inputmode", numeric ? "none" : "text");
+  function build() { buildTop(); buildPad(); suggest(); }
   build();
+  show(document.activeElement === ta);
   return { rebuild: build, suggest };
 }
