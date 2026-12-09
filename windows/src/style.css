@@ -132,3 +132,37 @@ button.btn.rec { border-color: #5b8def; background: #2c3b5c; }
 button.btn.primary { background: #4f7a1f; border-color: #6a9a2e; }
 button.btn.primary:hover { background: #5c8c24; }
 button.demoBtn { margin: 4px 0 6px; }
+
+/* ───────── Phone (Android) ───────── */
+.mobile .desk { display: none; }
+body.mobile { --size: 17px; --rescol: 120px; --pad: 12px; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.mobile #wrap { bottom: calc(28px + var(--keysh, 0px)); }
+.mobile #bar { bottom: var(--keysh, 0px); }
+.mobile button.icon { width: 38px; height: 26px; font-size: 17px; }
+.mobile #panel { width: 100%; max-height: 100%; height: 100%; border-radius: 0; border: 0; }
+.mobile .tips { grid-template-columns: 1fr; }
+.mobile .hrow button { visibility: visible; }
+.mobile #demo { bottom: calc(36px + var(--keysh, 0px)); }
+
+#keys { position: fixed; left: 0; right: 0; bottom: 0; background: #2a2b2f; border-top: 1px solid #3a3b40;
+  padding: 4px 3px 5px; user-select: none; -webkit-user-select: none; touch-action: manipulation; z-index: 4; }
+#hintRow, #unitRow { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 1px 4px; }
+#hintRow::-webkit-scrollbar, #unitRow::-webkit-scrollbar { display: none; }
+#hintRow[hidden] { display: none; }
+#opRow { display: flex; gap: 4px; }
+#keys .key { flex: 1 0 auto; min-width: 34px; height: 42px; border: 0; border-radius: 7px; background: #3d3f45; color: #fff;
+  font: 500 17px system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 7px; line-height: 1.05; white-space: nowrap; }
+#keys .key small { font-size: 9px; color: #9a9ca3; font-weight: 400; margin-bottom: 1px; }
+#keys .key.unit { color: var(--unit); flex: 0 0 auto; min-width: 54px; }
+#keys .key.op { flex: 1 1 0; min-width: 0; padding: 0; }
+#keys .key.word { color: var(--kw); }
+#keys .key.mode, #keys .key.enter { background: #55575e; font-size: 15px; }
+#keys .key.enter { background: #4f7a1f; }
+#keys .key.down { background: #5a5d64; }
+#keys .chip { flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: rgba(143, 194, 242, 0.17);
+  color: var(--unit); font: 500 15px system-ui, sans-serif; }
+.pop { position: fixed; z-index: 20; display: flex; flex-direction: column; background: #4a4c53; border-radius: 9px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.55); overflow: hidden; }
+.pop div { height: 42px; display: flex; align-items: center; justify-content: center; color: #fff; font: 500 17px system-ui, sans-serif; }
+.pop div.sel { background: #5b8def; }

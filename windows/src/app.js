@@ -1,5 +1,6 @@
 import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber } from "./engine.js";
 import * as P from "./platform.js";
+import { initMobile } from "./mobile.js";
 
 // Windows-specific texts (keys differ from macOS: Ctrl instead of ⌘).
 addStrings({
@@ -32,6 +33,8 @@ addStrings({
   clearAllQ: ["Очистить всю историю?", "Clear the whole history?", "Очистити всю історію?", "¿Borrar todo el historial?", "Effacer tout l’historique ?"],
   trayShow: ["Показать / скрыть", "Show / Hide", "Показати / сховати", "Mostrar / ocultar", "Afficher / masquer"],
   trayQuit: ["Выйти", "Quit", "Вийти", "Salir", "Quitter"],
+  stDefaultM: ["? — справка · ⚙ — настройки · курсы: {1}", "? — help · ⚙ — settings · rates: {1}", "? — довідка · ⚙ — налаштування · курси: {1}", "? — ayuda · ⚙ — ajustes · tipos: {1}", "? — aide · ⚙ — réglages · taux : {1}"],
+  stResultM: ["Нажмите на результат — скопировать", "Tap a result to copy it", "Натисніть на результат — скопіювати", "Toca un resultado para copiarlo", "Touchez un résultat pour le copier"],
   copied: ["Скопировано: {0}", "Copied: {0}", "Скопійовано: {0}", "Copiado: {0}", "Copié : {0}"],
   demo7d: ["Кликните по зелёному результату — он скопируется. Shift+клик копирует «выражение = результат».",
            "Click a green result to copy it. Shift+click copies “expression = result”.",
@@ -237,7 +240,8 @@ function updateStatus() {
   if (r && r.warning && settings.showHints) { statusEl.className = "err"; statusEl.textContent = "⚠ " + r.warning; return; }
   if (update) { statusEl.className = "upd"; statusEl.textContent = tr("updAvailable", update.version); return; }
   statusEl.className = "";
-  statusEl.textContent = r && r.display ? tr("stResult") : tr("stDefault", settings.hotkey, ratesTimeText());
+  const m = P.isMobile ? "M" : "";
+  statusEl.textContent = r && r.display ? tr("stResult" + m) : tr("stDefault" + m, settings.hotkey, ratesTimeText());
 }
 
 // ───────────────────────── Copy, history, editing ─────────────────────────
@@ -618,10 +622,10 @@ function renderSettings(body) {
     <div class="group">${esc(tr("behavior"))}</div>
     <div class="row"><label>${esc(tr("language"))}</label><select id="sLang">
       ${opt("", tr("langSystem"), s.language)}${opt("ru", "Русский", s.language)}${opt("uk", "Українська", s.language)}${opt("en", "English", s.language)}${opt("es", "Español", s.language)}${opt("fr", "Français", s.language)}</select></div>
-    <div class="row"><label>${esc(tr("hotkey"))}</label><button class="btn" id="sHotkey">${esc(s.hotkey)}</button></div>
-    ${chk("sAuto", tr("launchAtLogin"), false)}
+    <div class="row desk"><label>${esc(tr("hotkey"))}</label><button class="btn" id="sHotkey">${esc(s.hotkey)}</button></div>
+    <div class="desk">${chk("sAuto", tr("launchAtLogin"), false)}
     ${chk("sTop", tr("alwaysOnTop"), s.alwaysOnTop)}
-    ${chk("sBlur", tr("hideOnDeactivate"), s.hideOnBlur)}
+    ${chk("sBlur", tr("hideOnDeactivate"), s.hideOnBlur)}</div>
     ${chk("sHints", tr("showHints"), s.showHints)}
     <div class="group">${esc(tr("numbers"))}</div>
     <div class="row"><label>${esc(tr("decimalSep"))}</label><select id="sDec">${opt(".", tr("dot"), s.decimalSeparator)}${opt(",", tr("comma"), s.decimalSeparator)}</select></div>
@@ -640,8 +644,8 @@ function renderSettings(body) {
     ${chk("sNBU", tr("useNBU"), s.useNBU)}
     <div class="row"><label id="sRates">${esc(ratesStatusText())}</label><button class="btn" id="sRefresh">${esc(tr("refreshNow"))}</button></div>
     <p class="muted">${esc(tr("ratesSources"))}</p>
-    <div class="group">${esc(tr("updates"))}</div>
-    <div class="row"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>`;
+    <div class="group desk">${esc(tr("updates"))}</div>
+    <div class="row desk"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>`;
   const preview = () => { $("sPreview").textContent = engine.number(1234567.5, s.decimals) + "   ·   " + engine.number(0.125, s.decimals); };
   preview();
   P.getAutostart().then((on) => { const el = $("sAuto"); if (el) el.checked = on; });
@@ -708,6 +712,7 @@ function applySettings() {
   $("btnHistory").title = tr("btnHistory");
   $("btnSettings").title = tr("btnSettings");
   P.setTrayLabels([tr("trayShow"), tr("settings…"), tr("trayQuit")]).catch(() => {});
+  if (mobile) mobile.rebuild();
   recalc();
 }
 
@@ -804,17 +809,35 @@ document.addEventListener("keydown", (e) => {
   if (k === "Tab" && !e.shiftKey) { if (complete()) e.preventDefault(); else { e.preventDefault(); replaceRange(ta.selectionStart, ta.selectionEnd, "    "); } return; }
   if (!e.isComposing && !e.ctrlKey && !e.metaKey && (k === "Enter" || (k.length === 1 && finishesNumber(k)))) fixLeadingZero();
   if (k === "Enter") {
-    addHistory(currentLine());
-    if (e.shiftKey || e.altKey || e.isComposing) return; // Shift/Alt+Enter: plain line break
-    // Enter never splits a line: go to the empty last line of the sheet (adding one if needed).
+    if (e.shiftKey || e.altKey || e.isComposing) { addHistory(currentLine()); return; } // Shift/Alt+Enter: plain line break
     e.preventDefault();
-    const v = ta.value;
-    const last = v.slice(v.lastIndexOf("\n") + 1);
-    if (last.trim()) replaceRange(v.length, v.length, "\n");
-    else { ta.setSelectionRange(v.length, v.length); updateStatus(); }
-    ensureCaretVisible();
+    sheetEnter();
   }
 });
+
+// Enter never splits a line: go to the empty last line of the sheet (adding one if needed).
+function sheetEnter() {
+  fixLeadingZero();
+  addHistory(currentLine());
+  const v = ta.value;
+  const last = v.slice(v.lastIndexOf("\n") + 1);
+  if (last.trim()) replaceRange(v.length, v.length, "\n");
+  else { ta.setSelectionRange(v.length, v.length); updateStatus(); }
+  ensureCaretVisible();
+}
+
+let mobile = null;
+if (P.isMobile) {
+  mobile = initMobile({
+    ta,
+    replace: (a, b, text) => {
+      if (a === b && a === ta.selectionStart && a === ta.selectionEnd) { fixLeadingZero(); a = b = ta.selectionStart; }
+      replaceRange(a, b, text);
+    },
+    completions: (w) => engine.completions(w),
+    enter: sheetEnter,
+  });
+}
 
 window.addEventListener("blur", () => {
   saveSheet();

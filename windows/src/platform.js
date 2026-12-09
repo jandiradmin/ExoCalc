@@ -3,6 +3,9 @@
 
 const T = window.__TAURI__;
 export const isTauri = !!(T && T.core);
+/** Phone or tablet (Android build): no tray, hotkey, autostart, always-on-top or GitHub updater. */
+export const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const desk = isTauri && !isMobile;
 
 export async function loadFile(name) {
   if (isTauri) return (await T.core.invoke("load_file", { name })) ?? null;
@@ -21,14 +24,14 @@ export async function fetchJSON(url) {
 }
 
 export async function appVersion() { return isTauri ? T.core.invoke("app_version") : "dev"; }
-export async function checkUpdate() { return isTauri ? T.core.invoke("check_update") : null; }
-export async function installUpdate() { if (isTauri) await T.core.invoke("install_update"); }
-export async function hideWindow() { if (isTauri) await T.core.invoke("hide_window"); }
-export async function setHotkey(accel) { if (isTauri) await T.core.invoke("set_hotkey", { accel }); }
-export async function setAlwaysOnTop(on) { if (isTauri) await T.core.invoke("set_always_on_top", { on }); }
-export async function setAutostart(on) { if (isTauri) await T.core.invoke("set_autostart", { on }); }
-export async function getAutostart() { return isTauri ? !!(await T.core.invoke("get_autostart")) : false; }
-export async function setTrayLabels(labels) { if (isTauri) await T.core.invoke("set_tray_labels", { labels }); }
+export async function checkUpdate() { return desk ? T.core.invoke("check_update") : null; }
+export async function installUpdate() { if (desk) await T.core.invoke("install_update"); }
+export async function hideWindow() { if (desk) await T.core.invoke("hide_window"); }
+export async function setHotkey(accel) { if (desk) await T.core.invoke("set_hotkey", { accel }); }
+export async function setAlwaysOnTop(on) { if (desk) await T.core.invoke("set_always_on_top", { on }); }
+export async function setAutostart(on) { if (desk) await T.core.invoke("set_autostart", { on }); }
+export async function getAutostart() { return desk ? !!(await T.core.invoke("get_autostart")) : false; }
+export async function setTrayLabels(labels) { if (desk) await T.core.invoke("set_tray_labels", { labels }); }
 
 export function onEvent(name, cb) {
   if (isTauri) T.event.listen(name, (e) => cb(e.payload));
