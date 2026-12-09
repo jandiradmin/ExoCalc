@@ -45,6 +45,16 @@ npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles ns
 ```
   Check it in Parallels ("Windows 11" VM; `~/Downloads` is shared as `Z:\Downloads`): `<exe> /S` installs silently to `%LOCALAPPDATA%\ExoCalc`.
 
+## Android
+- Same Tauri app as Windows (`windows/`): desktop-only plugins sit behind `cfg(desktop)` in `lib.rs`/Cargo.toml; `src/mobile.js` is the phone keypad (iPhone layout), `platform.js` `isMobile` turns off tray/hotkey/updater calls. Android project: `windows/src-tauri/gen/android` (committed; `MainActivity.kt` handles insets).
+- Build (arm64, ~8 MB):
+```
+cd windows
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018 JAVA_HOME=/opt/homebrew/opt/openjdk@17
+npx tauri android build --apk --target aarch64
+```
+  Test builds are signed with `~/.android/debug.keystore` (zipalign + apksigner from build-tools 36). No release key for ExoCalc yet.
+
 ## Windows signing and winget
 - Authenticode: SignPath Foundation (free OSS). windows.yml signs on tags only when repo variable `SIGNPATH_ORGANIZATION_ID` and secret `SIGNPATH_API_TOKEN` exist; project slug `ExoCalc`, policy `release-signing`, artifact config `installers` (= `windows/signpath/installers.xml`). After signing, updater `.sig` files are regenerated.
 - winget: manifests in `windows/winget/<version>/` (package `jandiradmin.ExoCalc`), submitted as a PR to microsoft/winget-pkgs. Update URL + SHA256 for each release.
