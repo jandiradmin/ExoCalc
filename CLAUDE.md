@@ -53,7 +53,8 @@ cd windows
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018 JAVA_HOME=/opt/homebrew/opt/openjdk@17
 npx tauri android build --apk --target aarch64
 ```
-  Test builds are signed with `~/.android/debug.keystore` (zipalign + apksigner from build-tools 36). No release key for ExoCalc yet.
+  Release builds are signed by gradle with `~/.android-keys/exocalc-upload.jks` (password in `~/.android-keys/exocalc.properties`, outside the repo). Losing it means users cannot update over the installed app.
+  Each release: attach `ExoCalc_X.Y.Z_android.apk` to the GitHub release and bump the Android link on the site.
 
 ## Windows signing and winget
 - Authenticode: SignPath Foundation (free OSS). windows.yml signs on tags only when repo variable `SIGNPATH_ORGANIZATION_ID` and secret `SIGNPATH_API_TOKEN` exist; project slug `ExoCalc`, policy `release-signing`, artifact config `installers` (= `windows/signpath/installers.xml`). After signing, updater `.sig` files are regenerated.

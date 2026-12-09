@@ -14,7 +14,23 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Release signing key lives outside the repo: ~/.android-keys/exocalc.properties
+val keyProperties = Properties().apply {
+    val f = file(System.getProperty("user.home") + "/.android-keys/exocalc.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
+    signingConfigs {
+        if (keyProperties.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("password")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("password")
+            }
+        }
+    }
     compileSdk = 37
     namespace = "com.jandiradmin.exocalc"
     defaultConfig {
@@ -39,6 +55,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                enable = true
             }
