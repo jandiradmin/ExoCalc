@@ -1,7 +1,7 @@
 // ExoCalc engine — JavaScript port of the macOS ExoCalcCore (Swift).
 // Pure ES module: runs in the app (WebView2) and in Node for tests.
 
-import { UNIT_DEFS, CURRENCY_ALIASES, CRYPTO_IDS, COMMON_CODES, STRINGS } from "./data.js";
+import { UNIT_DEFS, CURRENCY_ALIASES, CURRENCY_PHRASES, CRYPTO_IDS, COMMON_CODES, STRINGS } from "./data.js";
 import { daysFromCivil, civilFromDays, validDate, addMonths, weekday, MONTHS, DAY_WORDS, NOW_WORDS, UNTIL_WORDS, ZONES, localTz, tzOffset } from "./datetime.js";
 
 // ───────────────────────── Localization ─────────────────────────
@@ -161,6 +161,17 @@ export class UnitRegistry {
         if (!this.curLower.has(l)) this.curLower.set(l, code);
         if (hasCyrillic(a)) { const st = stem(a); if (!this.stemCur.has(st)) this.stemCur.set(st, code); }
         words.add(a);
+      }
+    }
+    for (const [code, groups] of CURRENCY_PHRASES) {
+      for (const [adjs, nouns] of groups) {
+        words.add(adjs[0] + " " + nouns[0]);
+        for (const a of adjs) for (const n of nouns) {
+          const p = a + " " + n;
+          if (!this.curLower.has(p)) this.curLower.set(p, code);
+          const st = stem(p);
+          if (!this.stemCur.has(st)) this.stemCur.set(st, code);
+        }
       }
     }
     for (const c of COMMON_CODES) words.add(c);

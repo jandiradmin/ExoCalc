@@ -193,10 +193,18 @@ private let currencyAliases: [(String, [String])] = [
     ("EUR", ["€", "eur", "euro", "euros", "евро", "євро"]),
     ("UAH", ["₴", "uah", "hryvnia", "hryvnias", "hryvna", "грн", "гривна", "гривны", "гривен", "гривну", "гривнах", "гривень", "гривня", "гривні", "гривнях", "grivna", "grivnas"]),
     ("GBP", ["£", "gbp", "sterling", "фунтов стерлингов", "фунт стерлингов", "фунтів стерлінгів", "libra esterlina", "libras esterlinas", "livre sterling", "livres sterling"]),
-    ("JPY", ["¥", "yen", "иена", "иен", "йена"]),
-    ("CNY", ["yuan", "юань", "юаней", "юаня"]),
-    ("PLN", ["zloty", "zł", "злотый", "злотых"]),
-    ("CHF", ["franc", "francs", "франк", "франков"]),
+    ("CAD", ["canadian dollar", "canadian dollars", "dólar canadiense", "dólares canadienses", "dollar canadien", "dollars canadiens"]),
+    ("CZK", ["czech koruna", "czech korunas", "czech crown", "czech crowns", "koruna", "koruny", "korun", "Kč", "corona checa", "coronas checas", "couronne tchèque", "couronnes tchèques"]),
+    ("SEK", ["swedish krona", "swedish kronor", "krona", "kronor", "corona sueca", "coronas suecas", "couronne suédoise", "couronnes suédoises"]),
+    ("DKK", ["danish krone", "danish kroner", "corona danesa", "coronas danesas", "couronne danoise", "couronnes danoises"]),
+    ("NOK", ["norwegian krone", "norwegian kroner", "corona noruega", "coronas noruegas", "couronne norvégienne", "couronnes norvégiennes"]),
+    ("RON", ["romanian leu", "romanian lei", "leu rumano", "lei rumanos", "leu roumain", "lei roumains"]),
+    ("MDL", ["moldovan leu", "moldovan lei", "leu moldavo", "lei moldavos", "leu moldave", "lei moldaves"]),
+    ("MXN", ["mexican peso", "mexican pesos", "peso mexicano", "pesos mexicanos", "peso mexicain", "pesos mexicains"]),
+    ("PLN", ["zloty", "zlotys", "zł", "złoty", "złotych", "polish zloty", "polish zlotys", "zloty polaco", "zlotys polacos", "zloty polonais", "злотый", "злотых", "злотого", "злотые", "злотий", "злотих", "злоті"]),
+    ("CHF", ["franc", "francs", "франк", "франков", "франка", "франки", "франках", "франків", "swiss franc", "swiss francs", "franco suizo", "francos suizos", "franc suisse", "francs suisses"]),
+    ("JPY", ["¥", "yen", "иена", "иен", "иены", "иенах", "йена", "йен", "йены", "йенах", "єна", "єн", "єни", "єнах", "ієна", "japanese yen", "yen japonés", "yenes", "yen japonais"]),
+    ("CNY", ["yuan", "юань", "юаней", "юаня", "юани", "юанях", "юанів", "renminbi", "rmb", "chinese yuan", "yuan chino", "yuan chinois"]),
     ("TRY", ["lira", "лира", "лир"]),
     ("BTC", ["₿", "bitcoin", "bitcoins", "биткоин", "биткоина", "биткоинов", "биток", "біткоїн", "біткоін"]),
     ("ETH", ["ether", "ethereum", "эфир", "эфира"]),
@@ -204,6 +212,23 @@ private let currencyAliases: [(String, [String])] = [
     ("SOL", ["solana"]),
     ("DOGE", ["dogecoin"]),
     ("TON", ["toncoin"]),
+]
+
+/// Adjective + noun currency names: every adjective form × every noun form ("канадских долларов", "чешской кроны").
+/// The first pair of each group is offered as a completion.
+private let currencyPhrases: [(String, [([String], [String])])] = [
+    ("CAD", [(["канадский", "канадского", "канадских", "канадские", "канадском", "канадским"], ["доллар", "доллара", "долларов", "доллары", "долларах", "долларам"]), (["канадський", "канадського", "канадських", "канадські", "канадському"], ["долар", "долара", "доларів", "долари", "доларах", "доларам"])]),
+    ("CZK", [(["чешская", "чешской", "чешских", "чешские", "чешскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["чеська", "чеської", "чеських", "чеські", "чеську"], ["крона", "крони", "крон", "кронах", "крону"])]),
+    ("SEK", [(["шведская", "шведской", "шведских", "шведские", "шведскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["шведська", "шведської", "шведських", "шведські", "шведську"], ["крона", "крони", "крон", "кронах", "крону"])]),
+    ("DKK", [(["датская", "датской", "датских", "датские", "датскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["данська", "данської", "данських", "данські", "данську", "датська", "датської", "датських", "датські"], ["крона", "крони", "крон", "кронах", "крону"])]),
+    ("NOK", [(["норвежская", "норвежской", "норвежских", "норвежские", "норвежскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["норвезька", "норвезької", "норвезьких", "норвезькі", "норвезьку"], ["крона", "крони", "крон", "кронах", "крону"])]),
+    ("RON", [(["румынский", "румынского", "румынских", "румынские", "румынских"], ["лей", "лея", "леев", "леи", "леях"]), (["румунський", "румунського", "румунських", "румунські"], ["лей", "лея", "леїв", "леї", "леях"])]),
+    ("MDL", [(["молдавский", "молдавского", "молдавских", "молдавские", "молдовский", "молдовского", "молдовских", "молдовские"], ["лей", "лея", "леев", "леи", "леях"]), (["молдовський", "молдовського", "молдовських", "молдовські", "молдавський", "молдавського", "молдавських", "молдавські"], ["лей", "лея", "леїв", "леї", "леях"])]),
+    ("MXN", [(["мексиканский", "мексиканского", "мексиканских", "мексиканские", "мексиканское"], ["песо"]), (["мексиканський", "мексиканського", "мексиканських", "мексиканські", "мексиканське"], ["песо"])]),
+    ("PLN", [(["польский", "польского", "польских", "польские"], ["злотый", "злотых", "злотого", "злотые"]), (["польський", "польського", "польських", "польські"], ["злотий", "злотих", "злотого", "злоті"])]),
+    ("CHF", [(["швейцарский", "швейцарского", "швейцарских", "швейцарские"], ["франк", "франка", "франков", "франки", "франках"]), (["швейцарський", "швейцарського", "швейцарських", "швейцарські"], ["франк", "франка", "франків", "франки", "франках"])]),
+    ("JPY", [(["японская", "японской", "японских", "японские", "японскую"], ["иена", "иены", "иен", "иенах", "иену", "йена", "йены", "йен", "йенах", "йену"]), (["японська", "японської", "японських", "японські", "японську"], ["єна", "єни", "єн", "єнах", "єну", "ієна"])]),
+    ("CNY", [(["китайский", "китайского", "китайских", "китайские"], ["юань", "юаня", "юаней", "юани", "юанях"]), (["китайський", "китайського", "китайських", "китайські"], ["юань", "юаня", "юанів", "юані", "юанях"])]),
 ]
 
 public final class UnitRegistry {
@@ -248,6 +273,19 @@ public final class UnitRegistry {
                     if stemCur[st] == nil { stemCur[st] = code }
                 }
                 words.insert(a)
+            }
+        }
+        for (code, groups) in currencyPhrases {
+            for (adjs, nouns) in groups {
+                words.insert(adjs[0] + " " + nouns[0])
+                for a in adjs {
+                    for n in nouns {
+                        let p = a + " " + n
+                        if curLower[p] == nil { curLower[p] = code }
+                        let st = UnitRegistry.stem(p)
+                        if stemCur[st] == nil { stemCur[st] = code }
+                    }
+                }
             }
         }
         for c in RateStore.commonCodes { words.insert(c) }
