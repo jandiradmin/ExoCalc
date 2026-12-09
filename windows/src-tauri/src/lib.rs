@@ -55,6 +55,13 @@ async fn fetch_json(url: String) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Opens the donation page in the browser. The address is fixed here: the UI cannot open other links.
+#[tauri::command]
+fn open_donate(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url("https://paypal.me/YanHordashevskyy", None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
@@ -209,6 +216,7 @@ mod desktop {
                 super::load_file,
                 super::save_file,
                 super::fetch_json,
+                super::open_donate,
                 super::app_version,
                 super::platform,
                 hide_window,
@@ -267,10 +275,10 @@ mod desktop {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default();
+    let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
     #[cfg(desktop)]
     let builder = desktop::setup(builder);
     #[cfg(mobile)]
-    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, app_version, platform]);
+    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, open_donate, app_version, platform]);
     builder.run(tauri::generate_context!()).expect("error while running ExoCalc");
 }

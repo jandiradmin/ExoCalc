@@ -6,7 +6,7 @@
 import { tr, L10n } from "./engine.js";
 
 const GROUPS = [
-  ["kgMoney", "$", ["€", "₴", "£", "¥", "chf", "pln"]],
+  ["kgMoney", "USD", ["EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY"]],
   ["kgCrypto", "BTC", ["ETH", "USDT", "SOL", "TON", "DOGE"]],
   ["kgLength", "km", ["m", "cm", "mm", "mi", "yd", "ft", "inch"]],
   ["kgMass", "kg", ["g", "t", "lb", "oz"]],
@@ -293,7 +293,7 @@ export function initMobile(o) {
       ["#+=", "0", sep, "+", "⏎"],
     ] : [
       ["^", "%", "=", ":", "#", "⌫"],
-      ["$", "BTC", "km", "kg", "l", "h"],
+      ["USD", "BTC", "km", "kg", "l", "h"],
       ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
       ["123p", c, "␣", "⏎"],
     ];

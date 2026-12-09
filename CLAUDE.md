@@ -64,5 +64,10 @@ npx tauri android build --apk --target aarch64
 - Windows: tauri-plugin-updater, endpoint `releases/latest/download/latest.json`, signed with the key in GitHub secret `TAURI_SIGNING_PRIVATE_KEY` (copy on the Mac: `~/.exocalc-keys/`). Losing the key breaks auto-update for installed copies.
 - Mac: `Updater.swift` reads the GitHub API, downloads `ExoCalc-macOS.zip`, swaps the bundle after quit and relaunches.
 
+## Donations
+- Mac / Windows / Android: PayPal link, fixed in `SettingsView.swift` (`Donate`), `windows/src-tauri/src/lib.rs` (`open_donate`) and `platform.js`.
+- iOS: In-App Purchase tips (`iOS/ExoCalc/Tips.swift`, App Review 3.1.1 — no PayPal link in the iOS app). Hidden until the consumables
+  `com.jandiradmin.exocalc.tip.small|medium|large` exist in App Store Connect.
+
 ## Plans
 See `TODO.md` (iCloud sync after Apple Developer membership, iOS history, widget).

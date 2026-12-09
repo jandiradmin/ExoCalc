@@ -891,7 +891,7 @@ final class NumPad: UIInputView {
             ["#+=", "0", sep, "+", "⏎"],
         ] : [
             ["^", "%", "=", ":", "#", "⌫"],
-            ["$", "BTC", "km", "kg", "l", "h"],
+            ["USD", "BTC", "km", "kg", "l", "h"],
             ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
             ["123", conv, "␣", "⏎"],
         ]
@@ -932,7 +932,7 @@ final class NumPad: UIInputView {
     /// iPhone held sideways: the digits stay a normal-width block in the middle,
     /// the free sides get the most used extras (units on the left, words and signs on the right).
     private func buildWide(center: [[String]], conv: String) {
-        let left: [[String]] = [["$", "BTC"], ["km", "kg"], ["l", "h"], ["km/h", "°C"]]
+        let left: [[String]] = [["USD", "BTC"], ["km", "kg"], ["l", "h"], ["km/h", "°C"]]
         let right: [[String]] = [["m²", "GB"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)

@@ -24,6 +24,10 @@ export async function fetchJSON(url) {
 }
 
 export async function appVersion() { return isTauri ? T.core.invoke("app_version") : "dev"; }
+export async function openDonate() {
+  if (isTauri) return T.core.invoke("open_donate");
+  window.open("https://paypal.me/YanHordashevskyy", "_blank", "noopener");
+}
 export async function checkUpdate() { return desk ? T.core.invoke("check_update") : null; }
 export async function installUpdate() { if (desk) await T.core.invoke("install_update"); }
 export async function hideWindow() { if (desk) await T.core.invoke("hide_window"); }

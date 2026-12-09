@@ -5,7 +5,7 @@ enum SelfTest {
     static func run() -> Bool {
         L10n.lang = .ru
         let rates = RateStore(cacheURL: nil)
-        rates.setTestRates(["USD": 1, "EUR": 0.5, "UAH": 40, "BTC": 0.00001, "CAD": 1.25, "CZK": 20, "SEK": 10, "DKK": 6, "RON": 4, "MDL": 16, "MXN": 17, "PLN": 4, "CHF": 0.8, "JPY": 150, "CNY": 7])
+        rates.setTestRates(["USD": 1, "EUR": 0.5, "UAH": 40, "BTC": 0.00001, "CAD": 1.25, "AUD": 1.6, "CZK": 20, "SEK": 10, "DKK": 6, "RON": 4, "MDL": 16, "MXN": 17, "PLN": 4, "CHF": 0.8, "JPY": 150, "CNY": 7])
         let e = Engine(rates: rates)
 
         let cases: [(String, String)] = [
@@ -36,7 +36,7 @@ enum SelfTest {
             ("600 доларів у гривнях", "24,000 UAH"), ("100 км в милях", "62.14 mi"), ("70 кг в фунтах", "154.32 lb"),
             ("1.5 часа в минутах", "90 min"), ("1.5 години у хвилинах", "90 min"), ("120 км / 1.5 години", "80 km/h"),
             ("15% від 800", "120"), ("685,00-,99", "684.01"), ("333-0123", "332.88"), ("007*100", "7"), ("01.5+1", "2.5"), ("08:30 + 30 min", "09:00"), ("88+1=89+1=90+55+8=153", "153"), ("88/8=11*2=22+4", "26"), ("10=+5=*2", "30"), ("5==", "5"), ("1 usd in uah = 99 UAH", "40 UAH"), ("2=^10", "1,024"), ("88+1=890+1=891", "90"), ("1/3=0.33*3", "1"), ("1/3=0.3*3", "1"), ("14*5 = 70", "70"), ("685.00 - .99", "684.01"), (",5 * 4", "2"), ("max(1; ,5)", "1"), ("100 євро у грн", "8,000 UAH"),
-            ("100 канадских долларов в usd", "80 USD"), ("100 usd в канадских долларах", "125 CAD"), ("1000 чешских крон в евро", "25 EUR"), ("200 Kč in usd", "10 USD"), ("100 шведских крон в usd", "10 USD"), ("60 датских крон в usd", "10 USD"), ("40 румынских леев в usd", "10 USD"), ("160 молдавских леев в usd", "10 USD"), ("170 мексиканских песо в usd", "10 USD"), ("170 mexican pesos in usd", "10 USD"), ("40 злотых в usd", "10 USD"), ("8 швейцарских франков в usd", "10 USD"), ("1500 японских иен в usd", "10 USD"), ("70 китайських юанів у доларах", "10 USD"), ("100 канадських доларів у гривнях", "3,200 UAH"),
+            ("100 канадских долларов в usd", "80 USD"), ("160 австралийских долларов в usd", "100 USD"), ("10 американских долларов в uah", "400 UAH"), ("100 usd в канадских долларах", "125 CAD"), ("1000 чешских крон в евро", "25 EUR"), ("200 Kč in usd", "10 USD"), ("100 шведских крон в usd", "10 USD"), ("60 датских крон в usd", "10 USD"), ("40 румынских леев в usd", "10 USD"), ("160 молдавских леев в usd", "10 USD"), ("170 мексиканских песо в usd", "10 USD"), ("170 mexican pesos in usd", "10 USD"), ("40 злотых в usd", "10 USD"), ("8 швейцарских франков в usd", "10 USD"), ("1500 японских иен в usd", "10 USD"), ("70 китайських юанів у доларах", "10 USD"), ("100 канадських доларів у гривнях", "3,200 UAH"),
         ]
 
         var ok = true
@@ -126,6 +126,13 @@ enum SelfTest {
             let got = re.evaluate(expr).display ?? "ERR"
             randomCount += 1
             if got != want { ok = false; print("✗ [random] \(expr)\n    ожидалось: \(want)\n    получено:  \(got)") }
+        }
+
+        // Currency hints are codes, not names.
+        for (typed, want) in [("дол", "USD CAD AUD NZD HKD SGD"), ("доллар", "USD CAD AUD NZD HKD SGD"), ("кро", "CZK SEK DKK NOK"), ("лей", "RON MDL"), ("песо", "MXN"), ("канад", "CAD"), ("dollar", "USD CAD AUD NZD HKD SGD")] {
+            let got = e.completions(for: typed).joined(separator: " ")
+            randomCount += 1
+            if got != want { ok = false; print("✗ [подсказки] \(typed)\n    ожидалось: \(want)\n    получено:  \(got)") }
         }
 
         // Pins: a line keeps its rates, time and random numbers until its text changes.

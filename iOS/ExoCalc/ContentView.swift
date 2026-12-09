@@ -238,6 +238,7 @@ struct SettingsSheet: View {
                     Button(tr("refreshNow")) { m.refreshRates() }
                     Text(tr("ratesSources")).font(.caption).foregroundColor(.secondary)
                 }
+                TipSection()
             }
             .navigationTitle(tr("settings"))
             .navigationBarTitleDisplayMode(.inline)

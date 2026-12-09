@@ -9,7 +9,7 @@ struct Suggestions {
     var items: [String] = []
     /// Characters before the caret that a picked item replaces (the typed part of a word).
     var replace = 0
-    /// Picked items go in as a unit after a number (with a space, "$" without).
+    /// Picked items go in as a unit after a number (with a space, "%" without).
     var asUnit = false
 
     static let none = Suggestions()
@@ -17,7 +17,7 @@ struct Suggestions {
 
 extension CalcTextView {
     private static let convWords: Set<String> = ["in", "to", "as", "into", "в", "во", "у", "en"]
-    private static let defaultUnits = ["$", "€", "₴", "km", "kg", "h", "min", "%"]
+    private static let defaultUnits = ["USD", "EUR", "UAH", "km", "kg", "h", "min", "%"]
 
     func computeSuggestions() -> Suggestions {
         guard let model = model, selectedRange.length == 0, markedTextRange == nil else { return .none }
@@ -62,7 +62,7 @@ extension CalcTextView {
                 guard let cu = reg.lookup(cand), cu.dim == u.dim, cu.id != u.id else { continue }
                 if !out.contains(where: { reg.lookup($0)?.id == cu.id }) { out.append(cand) }
             }
-            return out.isEmpty ? .none : Suggestions(items: Array(out.prefix(14)))
+            return out.isEmpty ? .none : Suggestions(items: Array(out.prefix(24)))
         }
 
         // Right after a number: "250" or "250 ".
@@ -90,7 +90,9 @@ extension CalcTextView {
         for (line, r) in zip(lines, results).reversed() {
             let u = Array(line.utf16)
             for h in r.highlights.reversed() where h.kind == .unit && h.start < h.end && h.end <= u.count {
-                let w = String(decoding: u[h.start..<h.end], as: UTF16.self)
+                var w = String(decoding: u[h.start..<h.end], as: UTF16.self)
+                // Currencies go by code: "долларов" → USD.
+                if let cu = model?.engine.registry.lookup(w), cu.dim == .currency { w = cu.id }
                 guard !w.contains(where: { $0.isNumber }), !out.contains(w) else { continue }
                 out.append(w)
                 if out.count >= 6 { return out }

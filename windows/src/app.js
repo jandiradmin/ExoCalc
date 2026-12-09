@@ -340,7 +340,7 @@ function welcomeLines() {
     `# F1 — справка · Esc — спрятать · ${hk} — вызвать из любого окна`,
     "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
     "# Проценты", "20% от 1500", "1500 - 20%", "",
-    "# Валюты (курсы обновляются сами)", "600 долларов в гривнах", "100 евро в грн", "0.01 btc в usd", "",
+    "# Валюты (курсы обновляются сами)", "600 usd в uah", "100 eur в uah", "0.01 btc в usd", "",
     "# Единицы измерения", "18 цельсия в фаренгейтах", "100 км в милях", "1 галлон в литрах", "70 кг в фунтах", "",
     "# Время и даты", "18:15 - 9:40", "23:30 + 2 h", "15:00 Киев в LA", "сегодня + 30 дней", "31.12.2026 - сегодня", "",
     "# Числа в любом формате", "300 000,00 * 2", "300,000.00 * 2", "685,00 - ,99", "",
@@ -352,7 +352,7 @@ function welcomeLines() {
     `# F1 — довідка · Esc — сховати · ${hk} — викликати з будь-якого вікна`,
     "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
     "# Відсотки", "20% від 1500", "1500 - 20%", "",
-    "# Валюти (курси оновлюються самі)", "600 доларів у гривнях", "100 євро у грн", "0.01 btc у usd", "",
+    "# Валюти (курси оновлюються самі)", "600 usd у uah", "100 eur у uah", "0.01 btc у usd", "",
     "# Одиниці виміру", "18 цельсія у фаренгейтах", "100 км у милях", "1 галон у літрах", "70 кг у фунтах", "",
     "# Час і дати", "18:15 - 9:40", "23:30 + 2 h", "15:00 Київ у LA", "сьогодні + 30 днів", "31.12.2026 - сьогодні", "",
     "# Числа в будь-якому форматі", "300 000,00 * 2", "300,000.00 * 2", "685,00 - ,99", "",
@@ -364,7 +364,7 @@ function welcomeLines() {
     `# F1 — ayuda · Esc — ocultar · ${hk} — abrir desde cualquier ventana`,
     "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
     "# Porcentajes", "20% de 1500", "1500 - 20%", "",
-    "# Divisas (los tipos se actualizan solos)", "600 dólares en euros", "100 euros en dólares", "0.01 btc en usd", "",
+    "# Divisas (los tipos se actualizan solos)", "600 usd en eur", "100 eur en usd", "0.01 btc en usd", "",
     "# Unidades", "18 centígrados en fahrenheit", "100 km en millas", "1 galón en litros", "70 kg en libras", "",
     "# Hora y fechas", "18:15 - 9:40", "23:30 + 2 h", "15:00 Madrid en LA", "hoy + 30 días", "31.12.2026 - hoy", "",
     "# Números en cualquier formato", "300 000,00 * 2", "300,000.00 * 2", "685,00 - ,99", "",
@@ -376,7 +376,7 @@ function welcomeLines() {
     `# F1 — aide · Échap — masquer · ${hk} — ouvrir depuis n’importe quelle fenêtre`,
     "14*5", "500*4", "(2+2)*4", "2^10", "1/3", "",
     "# Pourcentages", "20% de 1500", "1500 - 20%", "",
-    "# Devises (taux mis à jour automatiquement)", "600 dollars en euros", "100 euros en dollars", "0.01 btc en usd", "",
+    "# Devises (taux mis à jour automatiquement)", "600 usd en eur", "100 eur en usd", "0.01 btc en usd", "",
     "# Unités", "18 celsius en fahrenheit", "100 km en miles", "1 gallon en litres", "70 kg en livres", "",
     "# Heures et dates", "18:15 - 9:40", "23:30 + 2 h", "15:00 Paris en LA", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui", "",
     "# Nombres dans tous les formats", "300 000,00 * 2", "300,000.00 * 2", "685,00 - ,99", "",
@@ -468,7 +468,7 @@ function demoSteps() {
   return [
     [tr("demo1"), ["1250 * 3", "2^10"]],
     [tr("demo2"), [ru ? "20% от 1500" : uk ? "20% від 1500" : es || fr ? "20% de 1500" : "20% of 1500", "1500 - 20%"]],
-    [tr("demo3"), ru ? ["600 долларов в гривнах", "0.01 btc в usd"] : uk ? ["600 доларів у гривнях", "0.01 btc у usd"] : es ? ["600 dólares en euros", "0.01 btc en usd"] : fr ? ["600 dollars en euros", "0.01 btc en usd"] : ["600 usd in uah", "0.01 btc in usd"]],
+    [tr("demo3"), ru ? ["600 usd в uah", "0.01 btc в usd"] : uk ? ["600 usd у uah", "0.01 btc у usd"] : es ? ["600 usd en eur", "0.01 btc en usd"] : fr ? ["600 usd en eur", "0.01 btc en usd"] : ["600 usd in uah", "0.01 btc in usd"]],
     [tr("demo4"), ru ? ["70 кг в фунтах", "5 футов в см"] : uk ? ["70 кг у фунтах", "5 футів у см"] : es ? ["70 kg en libras", "5 pies en cm"] : fr ? ["70 kg en livres", "5 pieds en cm"] : ["70 kg in lb", "5 ft in cm"]],
     [tr("demo5"), ru ? ["18:15 - 9:40", "сегодня + 30 дней", "до 31.12"] : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : es ? ["18:15 - 9:40", "hoy + 30 días", "hasta 31.12"] : fr ? ["18:15 - 9:40", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]],
     [tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"] : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : es ? ["precio = 1250", "precio * 3 - 10%"] : fr ? ["prix = 1250", "prix * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]],
@@ -645,7 +645,10 @@ function renderSettings(body) {
     <div class="row"><label id="sRates">${esc(ratesStatusText())}</label><button class="btn" id="sRefresh">${esc(tr("refreshNow"))}</button></div>
     <p class="muted">${esc(tr("ratesSources"))}</p>
     <div class="group desk">${esc(tr("updates"))}</div>
-    <div class="row desk"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>`;
+    <div class="row desk"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>
+    <div class="group"></div>
+    <div class="row"><button class="btn" id="sDonate">${esc(tr("donate"))}</button></div>
+    <p class="muted">${esc(tr("donateNote"))}</p>`;
   const preview = () => { $("sPreview").textContent = engine.number(1234567.5, s.decimals) + "   ·   " + engine.number(0.125, s.decimals); };
   preview();
   P.getAutostart().then((on) => { const el = $("sAuto"); if (el) el.checked = on; });
@@ -666,6 +669,7 @@ function renderSettings(body) {
   $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); pins.clearRates(); changed(); $("sRates").textContent = ratesStatusText(); };
   $("sRefresh").onclick = () => refreshRates(true);
   $("sUpdBtn").onclick = () => (update ? installUpdate() : checkForUpdate(true));
+  $("sDonate").onclick = () => P.openDonate().catch(() => {});
   $("sHotkey").onclick = (e) => {
     recording = !recording;
     e.target.classList.toggle("rec", recording);

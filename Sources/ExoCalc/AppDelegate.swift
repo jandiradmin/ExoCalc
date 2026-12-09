@@ -315,6 +315,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func donate() { Donate.open() }
+
     private func makeStatusMenu() -> NSMenu {
         let m = NSMenu()
         func add(_ title: String, _ action: Selector) {
@@ -329,6 +331,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         add(tr("settings…"), #selector(showSettings))
         add(tr("refreshRates"), #selector(refreshRates))
         if Updater.enabled { add(tr("updCheck") + "…", #selector(checkUpdates)) }
+        add(tr("donate"), #selector(donate))
         m.addItem(.separator())
         let quit = NSMenuItem(title: tr("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         m.addItem(quit)
@@ -402,6 +405,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item(tr("helpAlt"), #selector(showHelp), "/", [.command], target: self),
             .separator(),
             item(tr("demoTitle"), #selector(CalcWindowController.startDemo(_:)), "", [], target: calc),
+            .separator(),
+            item(tr("donate"), #selector(donate), "", [], target: self),
         ])
 
         NSApp.mainMenu = main

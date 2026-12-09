@@ -189,11 +189,15 @@ private let unitDefs: [Def] = [
 ]
 
 private let currencyAliases: [(String, [String])] = [
-    ("USD", ["$", "usd", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах", "dólar", "dólares", "dolar", "dolares"]),
+    ("USD", ["$", "usd", "us dollar", "us dollars", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах", "dólar", "dólares", "dolar", "dolares"]),
     ("EUR", ["€", "eur", "euro", "euros", "евро", "євро"]),
     ("UAH", ["₴", "uah", "hryvnia", "hryvnias", "hryvna", "грн", "гривна", "гривны", "гривен", "гривну", "гривнах", "гривень", "гривня", "гривні", "гривнях", "grivna", "grivnas"]),
     ("GBP", ["£", "gbp", "sterling", "фунтов стерлингов", "фунт стерлингов", "фунтів стерлінгів", "libra esterlina", "libras esterlinas", "livre sterling", "livres sterling"]),
     ("CAD", ["canadian dollar", "canadian dollars", "dólar canadiense", "dólares canadienses", "dollar canadien", "dollars canadiens"]),
+    ("AUD", ["australian dollar", "australian dollars", "dólar australiano", "dólares australianos", "dollar australien", "dollars australiens"]),
+    ("NZD", ["new zealand dollar", "new zealand dollars", "dólar neozelandés", "dólares neozelandeses", "dollar néo-zélandais", "dollars néo-zélandais"]),
+    ("HKD", ["hong kong dollar", "hong kong dollars"]),
+    ("SGD", ["singapore dollar", "singapore dollars"]),
     ("CZK", ["czech koruna", "czech korunas", "czech crown", "czech crowns", "koruna", "koruny", "korun", "Kč", "corona checa", "coronas checas", "couronne tchèque", "couronnes tchèques"]),
     ("SEK", ["swedish krona", "swedish kronor", "krona", "kronor", "corona sueca", "coronas suecas", "couronne suédoise", "couronnes suédoises"]),
     ("DKK", ["danish krone", "danish kroner", "corona danesa", "coronas danesas", "couronne danoise", "couronnes danoises"]),
@@ -218,6 +222,11 @@ private let currencyAliases: [(String, [String])] = [
 /// The first pair of each group is offered as a completion.
 private let currencyPhrases: [(String, [([String], [String])])] = [
     ("CAD", [(["канадский", "канадского", "канадских", "канадские", "канадском", "канадским"], ["доллар", "доллара", "долларов", "доллары", "долларах", "долларам"]), (["канадський", "канадського", "канадських", "канадські", "канадському"], ["долар", "долара", "доларів", "долари", "доларах", "доларам"])]),
+    ("AUD", [(["австралийский", "австралийского", "австралийских", "австралийские"], ["доллар", "доллара", "долларов", "доллары", "долларах"]), (["австралійський", "австралійського", "австралійських", "австралійські"], ["долар", "долара", "доларів", "долари", "доларах"])]),
+    ("NZD", [(["новозеландский", "новозеландского", "новозеландских", "новозеландские"], ["доллар", "доллара", "долларов", "доллары", "долларах"]), (["новозеландський", "новозеландського", "новозеландських", "новозеландські"], ["долар", "долара", "доларів", "долари", "доларах"])]),
+    ("HKD", [(["гонконгский", "гонконгского", "гонконгских", "гонконгские"], ["доллар", "доллара", "долларов", "доллары", "долларах"]), (["гонконзький", "гонконзького", "гонконзьких", "гонконзькі"], ["долар", "долара", "доларів", "долари", "доларах"])]),
+    ("SGD", [(["сингапурский", "сингапурского", "сингапурских", "сингапурские"], ["доллар", "доллара", "долларов", "доллары", "долларах"]), (["сінгапурський", "сінгапурського", "сінгапурських", "сінгапурські"], ["долар", "долара", "доларів", "долари", "доларах"])]),
+    ("USD", [(["американский", "американского", "американских", "американские"], ["доллар", "доллара", "долларов", "доллары", "долларах"]), (["американський", "американського", "американських", "американські"], ["долар", "долара", "доларів", "долари", "доларах"])]),
     ("CZK", [(["чешская", "чешской", "чешских", "чешские", "чешскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["чеська", "чеської", "чеських", "чеські", "чеську"], ["крона", "крони", "крон", "кронах", "крону"])]),
     ("SEK", [(["шведская", "шведской", "шведских", "шведские", "шведскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["шведська", "шведської", "шведських", "шведські", "шведську"], ["крона", "крони", "крон", "кронах", "крону"])]),
     ("DKK", [(["датская", "датской", "датских", "датские", "датскую"], ["крона", "кроны", "крон", "кронах", "крону"]), (["данська", "данської", "данських", "данські", "данську", "датська", "датської", "датських", "датські"], ["крона", "крони", "крон", "кронах", "крону"])]),
@@ -230,6 +239,9 @@ private let currencyPhrases: [(String, [([String], [String])])] = [
     ("JPY", [(["японская", "японской", "японских", "японские", "японскую"], ["иена", "иены", "иен", "иенах", "иену", "йена", "йены", "йен", "йенах", "йену"]), (["японська", "японської", "японських", "японські", "японську"], ["єна", "єни", "єн", "єнах", "єну", "ієна"])]),
     ("CNY", [(["китайский", "китайского", "китайских", "китайские"], ["юань", "юаня", "юаней", "юани", "юанях"]), (["китайський", "китайського", "китайських", "китайські"], ["юань", "юаня", "юанів", "юані", "юанях"])]),
 ]
+
+/// Codes in hints: the most used first.
+private let currencyOrder = ["USD", "EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY", "NZD", "HKD", "SGD", "TRY"]
 
 public final class UnitRegistry {
     private var exact: [String: CalcUnit] = [:]
@@ -244,6 +256,8 @@ public final class UnitRegistry {
     /// Units per 1 USD for the line being calculated (pinned rates); falls back to `rates`.
     var rateLookup: ((String) -> Double?)?
     public private(set) var completionWords: [String] = []
+    /// Code → lower-case words of its names.
+    private var currencyHints: [String: Set<String>] = [:]
 
     public init(rates: RateStore) {
         self.rates = rates
@@ -262,6 +276,10 @@ public final class UnitRegistry {
                 words.insert(a)
             }
         }
+        // Names only lead to codes in hints: "дол" → USD, CAD, AUD…
+        func hint(_ name: String, _ code: String) {
+            for w in name.lowercased().split(separator: " ") where w.count >= 3 { currencyHints[code, default: []].insert(String(w)) }
+        }
         for (code, aliases) in currencyAliases {
             words.insert(code)
             for a in aliases {
@@ -272,12 +290,12 @@ public final class UnitRegistry {
                     let st = UnitRegistry.stem(a)
                     if stemCur[st] == nil { stemCur[st] = code }
                 }
-                words.insert(a)
+                hint(a, code)
             }
         }
         for (code, groups) in currencyPhrases {
             for (adjs, nouns) in groups {
-                words.insert(adjs[0] + " " + nouns[0])
+                (adjs + nouns).forEach { hint($0, code) }
                 for a in adjs {
                     for n in nouns {
                         let p = a + " " + n
@@ -293,6 +311,15 @@ public final class UnitRegistry {
             guard let f = w.unicodeScalars.first else { return false }
             return CharacterSet.letters.contains(f)
         }.sorted()
+    }
+
+    /// Codes of the currencies whose name has a word starting with `prefix` (3+ letters), the most used first.
+    func currencyCodes(for prefix: String) -> [String] {
+        let p = prefix.lowercased()
+        guard p.count >= 3 else { return [] }
+        func rank(_ c: String) -> Int { currencyOrder.firstIndex(of: c) ?? currencyOrder.count }
+        return currencyHints.filter { $0.key.lowercased() != p && $0.value.contains { $0.hasPrefix(p) } }.map { $0.key }
+            .sorted { (rank($0), $0) < (rank($1), $1) }
     }
 
     public func currency(_ code: String) -> CalcUnit {

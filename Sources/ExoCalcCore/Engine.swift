@@ -301,8 +301,10 @@ public final class Engine {
         words.formUnion(Parser.funcAliases.keys)
         words.formUnion(["in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого"])
         words.formUnion(lastVariables)
-        return words
-            .filter { $0.lowercased().hasPrefix(p) && $0.count > prefix.count }
+        // Currencies are offered by code: names repeat from country to country.
+        let codes = registry.currencyCodes(for: p)
+        return codes + words
+            .filter { $0.lowercased().hasPrefix(p) && $0.count > prefix.count && !codes.contains($0) }
             .sorted { ($0.count, $0) < ($1.count, $1) }
     }
 }

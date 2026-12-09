@@ -3,6 +3,11 @@ import SwiftUI
 import ServiceManagement
 import ExoCalcCore
 
+/// Donation page; the same link is in windows/src-tauri/src/lib.rs.
+enum Donate {
+    static func open() { NSWorkspace.shared.open(URL(string: "https://paypal.me/YanHordashevskyy")!) }
+}
+
 struct SettingsView: View {
     @ObservedObject private var s: AppSettings
     @ObservedObject private var ui: SettingsUIState
@@ -107,6 +112,11 @@ struct SettingsView: View {
                 Text(tr("ratesSources"))
                     .font(.caption)
                     .foregroundColor(.secondary)
+            }
+
+            Section {
+                Button(tr("donate")) { Donate.open() }
+                Text(tr("donateNote")).font(.caption).foregroundColor(.secondary)
             }
         }
         .groupedForm()

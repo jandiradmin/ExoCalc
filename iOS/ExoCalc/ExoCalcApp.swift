@@ -11,6 +11,7 @@ struct ExoCalcApp: App {
             ContentView()
                 .environmentObject(model)
                 .preferredColorScheme(.dark)
+                .task { await TipStore.finishPending() }
                 .onChange(of: phase) { p in
                     if p == .active { model.refreshRatesIfNeeded(); model.sync.start() }
                     if p == .background { model.save() }

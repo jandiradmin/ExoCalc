@@ -12,7 +12,7 @@ struct UnitGroup {
 
 /// Extra keys behind a long press, grouped by meaning (like accents on the system keyboard).
 enum AltKeys {
-    static let money = UnitGroup(name: "kgMoney", main: "$", rest: ["€", "₴", "£", "¥", "chf", "pln"])
+    static let money = UnitGroup(name: "kgMoney", main: "USD", rest: ["EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY"])
     static let crypto = UnitGroup(name: "kgCrypto", main: "BTC", rest: ["ETH", "USDT", "SOL", "TON", "DOGE"])
     static let length = UnitGroup(name: "kgLength", main: "km", rest: ["m", "cm", "mm", "mi", "yd", "ft", "inch"])
     static let mass = UnitGroup(name: "kgMass", main: "kg", rest: ["g", "t", "lb", "oz"])

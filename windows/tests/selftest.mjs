@@ -3,11 +3,11 @@ import { Engine, RateStore, PinStore, L10n, leadingZeroFix } from "../src/engine
 
 L10n.lang = "ru";
 const rates = new RateStore();
-rates.setTestRates({ USD: 1, EUR: 0.5, UAH: 40, BTC: 0.00001, CAD: 1.25, CZK: 20, SEK: 10, DKK: 6, RON: 4, MDL: 16, MXN: 17, PLN: 4, CHF: 0.8, JPY: 150, CNY: 7 });
+rates.setTestRates({ USD: 1, EUR: 0.5, UAH: 40, BTC: 0.00001, CAD: 1.25, AUD: 1.6, CZK: 20, SEK: 10, DKK: 6, RON: 4, MDL: 16, MXN: 17, PLN: 4, CHF: 0.8, JPY: 150, CNY: 7 });
 const e = new Engine(rates);
 let ok = true, count = 0;
 const cases = [
- ["100 канадских долларов в usd", "80 USD"], ["100 usd в канадских долларах", "125 CAD"], ["1000 чешских крон в евро", "25 EUR"], ["200 Kč in usd", "10 USD"], ["100 шведских крон в usd", "10 USD"], ["60 датских крон в usd", "10 USD"], ["40 румынских леев в usd", "10 USD"], ["160 молдавских леев в usd", "10 USD"], ["170 мексиканских песо в usd", "10 USD"], ["170 mexican pesos in usd", "10 USD"], ["40 злотых в usd", "10 USD"], ["8 швейцарских франков в usd", "10 USD"], ["1500 японских иен в usd", "10 USD"], ["70 китайських юанів у доларах", "10 USD"], ["100 канадських доларів у гривнях", "3,200 UAH"],
+ ["100 канадских долларов в usd", "80 USD"], ["160 австралийских долларов в usd", "100 USD"], ["10 американских долларов в uah", "400 UAH"], ["100 usd в канадских долларах", "125 CAD"], ["1000 чешских крон в евро", "25 EUR"], ["200 Kč in usd", "10 USD"], ["100 шведских крон в usd", "10 USD"], ["60 датских крон в usd", "10 USD"], ["40 румынских леев в usd", "10 USD"], ["160 молдавских леев в usd", "10 USD"], ["170 мексиканских песо в usd", "10 USD"], ["170 mexican pesos in usd", "10 USD"], ["40 злотых в usd", "10 USD"], ["8 швейцарских франков в usd", "10 USD"], ["1500 японских иен в usd", "10 USD"], ["70 китайських юанів у доларах", "10 USD"], ["100 канадських доларів у гривнях", "3,200 UAH"],
  ["1/8\" in mm", "3.17 mm"],
  ["5' 10\" in cm", "177.8 cm"],
  ["3/4 inch in mm", "19.05 mm"],
@@ -559,6 +559,12 @@ for (const [expr, want] of [["1 234,5 + 0,5", "1 235"], ["2,5 * 2", "5"], ["10/3
   const r = e.evaluateOne(expr);
   const got = r.display ?? "ERR: " + r.error;
   if (got !== want) { ok = false; console.log(`✗ [comma] ${expr}\n    want: ${want}\n    got:  ${got}`); }
+}
+// Currency hints are codes, not names.
+for (const [typed, want] of [["дол", "USD CAD AUD NZD HKD SGD"], ["доллар", "USD CAD AUD NZD HKD SGD"], ["кро", "CZK SEK DKK NOK"], ["лей", "RON MDL"], ["песо", "MXN"], ["канад", "CAD"], ["dollar", "USD CAD AUD NZD HKD SGD"]]) {
+  count++;
+  const got = e.completions(typed).join(" ");
+  if (got !== want) { ok = false; console.log(`✗ [hints] ${typed}\n    want: ${want}\n    got:  ${got}`); }
 }
 // "год": hours in Ukrainian, a year in Russian.
 e.settings = { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };

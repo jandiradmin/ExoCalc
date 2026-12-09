@@ -1,7 +1,7 @@
 // ExoCalc engine — JavaScript port of the macOS ExoCalcCore (Swift).
 // Pure ES module: runs in the app (WebView2) and in Node for tests.
 
-import { UNIT_DEFS, CURRENCY_ALIASES, CURRENCY_PHRASES, CRYPTO_IDS, COMMON_CODES, STRINGS } from "./data.js";
+import { UNIT_DEFS, CURRENCY_ALIASES, CURRENCY_PHRASES, CURRENCY_ORDER, CRYPTO_IDS, COMMON_CODES, STRINGS } from "./data.js";
 import { daysFromCivil, civilFromDays, validDate, addMonths, weekday, MONTHS, DAY_WORDS, NOW_WORDS, UNTIL_WORDS, ZONES, localTz, tzOffset } from "./datetime.js";
 
 // ───────────────────────── Localization ─────────────────────────
@@ -153,6 +153,12 @@ export class UnitRegistry {
         words.add(a);
       }
     }
+    // Names only lead to codes in hints: "дол" → USD, CAD, AUD…
+    this.currencyHints = new Map();
+    const hint = (name, code) => {
+      if (!this.currencyHints.has(code)) this.currencyHints.set(code, new Set());
+      for (const w of name.toLowerCase().split(" ")) if (w.length >= 3) this.currencyHints.get(code).add(w);
+    };
     for (const [code, aliases] of CURRENCY_ALIASES) {
       words.add(code);
       for (const a of aliases) {
@@ -160,12 +166,12 @@ export class UnitRegistry {
         const l = a.toLowerCase();
         if (!this.curLower.has(l)) this.curLower.set(l, code);
         if (hasCyrillic(a)) { const st = stem(a); if (!this.stemCur.has(st)) this.stemCur.set(st, code); }
-        words.add(a);
+        hint(a, code);
       }
     }
     for (const [code, groups] of CURRENCY_PHRASES) {
       for (const [adjs, nouns] of groups) {
-        words.add(adjs[0] + " " + nouns[0]);
+        for (const w of [...adjs, ...nouns]) hint(w, code);
         for (const a of adjs) for (const n of nouns) {
           const p = a + " " + n;
           if (!this.curLower.has(p)) this.curLower.set(p, code);
@@ -176,6 +182,14 @@ export class UnitRegistry {
     }
     for (const c of COMMON_CODES) words.add(c);
     this.completionWords = [...words].filter((w) => /^\p{L}/u.test(w)).sort();
+  }
+  // Codes of the currencies whose name has a word starting with `prefix` (3+ letters), the most used first.
+  currencyCodes(prefix) {
+    const p = prefix.toLowerCase();
+    if (p.length < 3) return [];
+    const rank = (c) => { const i = CURRENCY_ORDER.indexOf(c); return i < 0 ? CURRENCY_ORDER.length : i; };
+    return [...this.currencyHints].filter(([c, ws]) => c.toLowerCase() !== p && [...ws].some((w) => w.startsWith(p))).map(([c]) => c)
+      .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   }
   currency(code) { return makeUnit(code, "currency", 1, 0, CRYPTO_IDS[code] !== undefined); }
   // Units this spelling could mean when its case doesn't match exactly ("mw" → MW or mW).
@@ -1463,8 +1477,10 @@ export class Engine {
     if (!p) return [];
     const words = new Set([...this.registry.completionWords, ...Object.keys(FUNC_ALIASES),
       "in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого", "разом", ...this.lastVariables]);
-    return [...words].filter((w) => w.toLowerCase().startsWith(p) && w.length > prefix.length)
-      .sort((a, b) => a.length - b.length || a.localeCompare(b));
+    // Currencies are offered by code: names repeat from country to country.
+    const codes = this.registry.currencyCodes(p);
+    return [...codes, ...[...words].filter((w) => w.toLowerCase().startsWith(p) && w.length > prefix.length && !codes.includes(w))
+      .sort((a, b) => a.length - b.length || a.localeCompare(b))];
   }
 }
 
