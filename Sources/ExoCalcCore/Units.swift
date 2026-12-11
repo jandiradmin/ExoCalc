@@ -189,14 +189,14 @@ private let unitDefs: [Def] = [
 ]
 
 private let currencyAliases: [(String, [String])] = [
-    ("USD", ["$", "usd", "us dollar", "us dollars", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах", "dólar", "dólares", "dolar", "dolares"]),
-    ("EUR", ["€", "eur", "euro", "euros", "евро", "євро"]),
+    ("USD", ["$", "usd", "us dollar", "us dollars", "dollar", "dollars", "buck", "bucks", "доллар", "доллара", "долларов", "доллары", "долларах", "долл", "бакс", "бакса", "баксов", "долар", "долари", "доларів", "доларах", "dólar", "dólares", "dolar", "dolares", "美元"]),
+    ("EUR", ["€", "eur", "euro", "euros", "евро", "євро", "欧元", "歐元"]),
     ("UAH", ["₴", "uah", "hryvnia", "hryvnias", "hryvna", "грн", "гривна", "гривны", "гривен", "гривну", "гривнах", "гривень", "гривня", "гривні", "гривнях", "grivna", "grivnas"]),
     ("GBP", ["£", "gbp", "sterling", "фунтов стерлингов", "фунт стерлингов", "фунтів стерлінгів", "libra esterlina", "libras esterlinas", "livre sterling", "livres sterling"]),
     ("CAD", ["canadian dollar", "canadian dollars", "dólar canadiense", "dólares canadienses", "dollar canadien", "dollars canadiens"]),
     ("AUD", ["australian dollar", "australian dollars", "dólar australiano", "dólares australianos", "dollar australien", "dollars australiens"]),
     ("NZD", ["new zealand dollar", "new zealand dollars", "dólar neozelandés", "dólares neozelandeses", "dollar néo-zélandais", "dollars néo-zélandais"]),
-    ("HKD", ["hong kong dollar", "hong kong dollars"]),
+    ("HKD", ["hong kong dollar", "hong kong dollars", "港元", "港币", "港幣"]),
     ("SGD", ["singapore dollar", "singapore dollars"]),
     ("CZK", ["czech koruna", "czech korunas", "czech crown", "czech crowns", "koruna", "koruny", "korun", "Kč", "corona checa", "coronas checas", "couronne tchèque", "couronnes tchèques"]),
     ("SEK", ["swedish krona", "swedish kronor", "krona", "kronor", "corona sueca", "coronas suecas", "couronne suédoise", "couronnes suédoises"]),
@@ -207,8 +207,8 @@ private let currencyAliases: [(String, [String])] = [
     ("MXN", ["mexican peso", "mexican pesos", "peso mexicano", "pesos mexicanos", "peso mexicain", "pesos mexicains"]),
     ("PLN", ["zloty", "zlotys", "zł", "złoty", "złotych", "polish zloty", "polish zlotys", "zloty polaco", "zlotys polacos", "zloty polonais", "злотый", "злотых", "злотого", "злотые", "злотий", "злотих", "злоті"]),
     ("CHF", ["franc", "francs", "франк", "франков", "франка", "франки", "франках", "франків", "swiss franc", "swiss francs", "franco suizo", "francos suizos", "franc suisse", "francs suisses"]),
-    ("JPY", ["¥", "yen", "иена", "иен", "иены", "иенах", "йена", "йен", "йены", "йенах", "єна", "єн", "єни", "єнах", "ієна", "japanese yen", "yen japonés", "yenes", "yen japonais"]),
-    ("CNY", ["yuan", "юань", "юаней", "юаня", "юани", "юанях", "юанів", "renminbi", "rmb", "chinese yuan", "yuan chino", "yuan chinois"]),
+    ("JPY", ["¥", "yen", "иена", "иен", "иены", "иенах", "йена", "йен", "йены", "йенах", "єна", "єн", "єни", "єнах", "ієна", "japanese yen", "yen japonés", "yenes", "yen japonais", "日元", "日圆"]),
+    ("CNY", ["yuan", "юань", "юаней", "юаня", "юани", "юанях", "юанів", "renminbi", "rmb", "chinese yuan", "yuan chino", "yuan chinois", "yuans", "kuai", "cnh", "жэньминьби", "женьминьби", "元", "圆", "圓", "块", "塊", "人民币", "人民幣"]),
     ("TRY", ["lira", "лира", "лир"]),
     ("BTC", ["₿", "bitcoin", "bitcoins", "биткоин", "биткоина", "биткоинов", "биток", "біткоїн", "біткоін"]),
     ("ETH", ["ether", "ethereum", "эфир", "эфира"]),

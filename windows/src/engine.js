@@ -254,9 +254,17 @@ function isLetter(c) {
 }
 const isIdentCont = (c) => isLetter(c) || isDigit(c) || c === 0xb2 || c === 0xb3;
 
+// Country letters glued to a sign: "CN¥", "US$", "C$".
+const SIGNS = {"CN¥": "CNY", "RMB¥": "CNY", "CNY¥": "CNY", "JP¥": "JPY", "US$": "USD", "C$": "CAD", "CA$": "CAD", "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD", "SG$": "SGD"};
+// Codes that may be glued to the amount: "CNY133888", "人民币133888".
+const GLUED = new Set([...COMMON_CODES, "RMB", "CNH", "人民币", "人民幣"]);
+
 class Lexer {
-  constructor(text, base, settings) {
-    this.s = text; this.base = base;
+  /** `vars`: names already in use, never split into a code and a number. */
+  constructor(text, base, settings, vars = new Map()) {
+    // Full-width signs of Chinese and Japanese keyboards: "￥", "，", "（".
+    this.s = text.replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\uffe5/g, "¥").replace(/\u3000/g, " ");
+    this.base = base; this.vars = vars;
     this.decimal = settings.decimalSeparator === "," ? 44 : 46;
   }
   code(i) { return this.s.charCodeAt(i); }
@@ -293,11 +301,18 @@ class Lexer {
         // An apostrophe between letters stays in the word: "aujourd’hui".
         while (j < n && (isIdentCont(this.code(j))
           || ((this.code(j) === 0x27 || this.code(j) === 0x2019) && j + 1 < n && isLetter(this.code(j + 1))))) j++;
+        // "13.39万元" → 万, 元
+        if ("万萬亿億".includes(s[i]) && p && p.kind === "num") j = i + 1;
+        // "CNY133888" → CNY, 133888 (unless it is a variable: "usd1 = 5")
+        const word = s.slice(i, j), d = word.search(/\d/);
+        if (d > 0 && GLUED.has(word.slice(0, d)) && !this.vars.has(word) && !(!toks.length && /^ *=/.test(s.slice(j)))) j = i + d;
         push("ident", s.slice(i, j), i, j);
         i = j;
         continue;
       }
       const ch = s[i];
+      const sign = p && p.kind === "ident" && p.end === this.base + i && (ch === "$" || ch === "¥") && SIGNS[p.text.toUpperCase() + ch];
+      if (sign) { p.text = sign; p.end++; i++; continue; }
       switch (ch) {
         case "$": case "€": case "£": case "₴": case "¥": case "₿": case "√": case "℃": case "℉":
           push("ident", ch, i, i + 1); i++; break;
@@ -439,6 +454,7 @@ class Lexer {
 const CONV_WORDS = new Set(["in", "to", "as", "into", "в", "во", "у", "en"]);
 const FORMAT_WORDS = { hex: "hex", bin: "bin", binary: "bin", oct: "oct", octal: "oct", sci: "sci", scientific: "sci", dec: "dec", decimal: "dec" };
 const SCALES = {
+  "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8,
   k: 1e3, "тис": 1e3, "тисяч": 1e3, "тисячі": 1e3, "мільйон": 1e6, "мільйонів": 1e6, "мільярд": 1e9, "мільярдів": 1e9,
   thousand: 1e3, thousands: 1e3, "тыс": 1e3, "тысяча": 1e3, "тысячи": 1e3, "тысяч": 1e3,
   M: 1e6, mln: 1e6, million: 1e6, millions: 1e6, "млн": 1e6, "миллион": 1e6, "миллиона": 1e6, "миллионов": 1e6,
@@ -1370,7 +1386,7 @@ export class Engine {
     const body = line.slice(start, end);
     let parser = null;
     try {
-      const toks = new Lexer(body, start, this.settings).tokenize();
+      const toks = new Lexer(body, start, this.settings, ctx.vars).tokenize();
       for (const t of toks) if (t.kind === "num" || t.kind === "clock" || t.kind === "date") res.highlights.push({ start: t.start, end: t.end, kind: "number" });
       parser = new Parser(toks, this.registry, ctx);
       parser.decimals = this.settings.decimals;

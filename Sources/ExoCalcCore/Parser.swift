@@ -59,6 +59,7 @@ final class Parser {
     ]
 
     static let scales: [String: Double] = [
+        "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8,
         "k": 1e3, "тис": 1e3, "тисяч": 1e3, "тисячі": 1e3, "мільйон": 1e6, "мільйонів": 1e6, "мільярд": 1e9, "мільярдів": 1e9, "thousand": 1e3, "thousands": 1e3, "тыс": 1e3, "тысяча": 1e3, "тысячи": 1e3, "тысяч": 1e3,
         "M": 1e6, "mln": 1e6, "million": 1e6, "millions": 1e6, "млн": 1e6, "миллион": 1e6, "миллиона": 1e6, "миллионов": 1e6,
         "bn": 1e9, "billion": 1e9, "billions": 1e9, "mil": 1e3, "millón": 1e6, "millon": 1e6, "millones": 1e6, "milliard": 1e9, "milliards": 1e9, "млрд": 1e9, "миллиард": 1e9, "миллиарда": 1e9, "миллиардов": 1e9,

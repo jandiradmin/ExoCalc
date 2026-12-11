@@ -15,9 +15,25 @@ struct Lexer {
     private let base: Int
     private let decimal: UInt16
     private let groups: Set<UInt16>
+    private let vars: Set<String>
 
-    init(_ text: String, base: Int, settings: CalcSettings) {
-        s = Array(text.utf16)
+    /// Country letters glued to a sign: "CN¥", "US$", "C$".
+    static let signs: [String: String] = ["CN¥": "CNY", "RMB¥": "CNY", "CNY¥": "CNY", "JP¥": "JPY", "US$": "USD", "C$": "CAD", "CA$": "CAD", "A$": "AUD", "AU$": "AUD", "NZ$": "NZD", "HK$": "HKD", "S$": "SGD", "SG$": "SGD"]
+    /// Codes that may be glued to the amount: "CNY133888", "人民币133888".
+    static let glued: Set<String> = RateStore.commonCodes.union(["RMB", "CNH", "人民币", "人民幣"])
+    /// 万 = 10 thousand, 亿 = 100 million.
+    static let hanScales: Set<UInt16> = Set("万萬亿億".utf16)
+
+    static func isHan(_ c: UInt16) -> Bool { c >= 0x4E00 && c <= 0x9FFF }
+
+    /// `vars`: names already in use, never split into a code and a number.
+    init(_ text: String, base: Int, settings: CalcSettings, vars: Set<String> = []) {
+        // Full-width signs of Chinese and Japanese keyboards: "￥", "，", "（".
+        s = text.utf16.map { c in
+            if c >= 0xFF01 && c <= 0xFF5E { return c - 0xFEE0 }
+            return c == 0xFFE5 ? 0xA5 : (c == 0x3000 ? 32 : c)
+        }
+        self.vars = vars
         self.base = base
         let dec: UInt16 = settings.decimalSeparator == "," ? 44 : 46
         decimal = dec
@@ -92,12 +108,24 @@ struct Lexer {
                 // An apostrophe between letters stays in the word: "aujourd’hui".
                 while j < n && (Lexer.isIdentCont(s[j])
                                 || ((s[j] == 0x27 || s[j] == 0x2019) && j + 1 < n && Lexer.isLetter(s[j + 1]))) { j += 1 }
+                // "13.39万元" → 万, 元
+                if Lexer.hanScales.contains(c), j > i + 1, toks.last?.kind == .num { j = i + 1 }
+                // "CNY133888" → CNY, 133888 (unless it is a variable: "usd1 = 5")
+                if let d = (i..<j).first(where: { Lexer.isDigit(s[$0]) }), Lexer.glued.contains(str(i, d)), !vars.contains(str(i, j)) {
+                    var k = j
+                    while k < n && s[k] == 32 { k += 1 }
+                    if !(toks.isEmpty && k < n && s[k] == 61) { j = d }
+                }
                 push(.ident, str(i, j), i, j)
                 i = j
                 continue
             }
             let ch = Character(Unicode.Scalar(UInt32(c)) ?? "?")
             switch ch {
+            case _ where (ch == "$" || ch == "¥") && toks.last?.kind == .ident && toks.last?.end == base + i && Lexer.signs[toks.last!.text.uppercased() + String(ch)] != nil:
+                toks[toks.count - 1].text = Lexer.signs[toks.last!.text.uppercased() + String(ch)]!
+                toks[toks.count - 1].end += 1
+                i += 1
             case "$", "€", "£", "₴", "¥", "₿", "√", "℃", "℉":
                 push(.ident, String(ch), i, i + 1); i += 1
             // Inches and feet right after a number: 1/8", 5' 10".

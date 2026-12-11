@@ -131,7 +131,7 @@ public final class Engine {
         let body = String(decoding: u[startIdx..<end], as: UTF16.self)
         var parser: Parser? = nil
         do {
-            let toks = try Lexer(body, base: startIdx, settings: settings).tokenize()
+            let toks = try Lexer(body, base: startIdx, settings: settings, vars: Set(ctx.vars.keys)).tokenize()
             for tk in toks where tk.kind == .num || tk.kind == .clock || tk.kind == .date {
                 res.highlights.append(Highlight(start: tk.start, end: tk.end, kind: .number))
             }
