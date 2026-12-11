@@ -1,9 +1,20 @@
 # ExoCalc — planned
 
-## Next release 1.3.3 (after testing)
-- [ ] Mac: verify click on a green result copies it (window-level click monitor)
-- [ ] Publish Mac + Windows: click to copy, ⌘/Ctrl-click expression, fuel economy, flow rate and pipe speed,
-      sq/cubic units, mW/MW and b/B, case-ambiguity hints
+## Next release (after 1.4.0) — collecting; release only when Yan says so
+Done, in main:
+- [x] Currency names in 5 languages with word forms: CAD, AUD, NZD, HKD, SGD, CZK, SEK, DKK, NOK, RON, MDL, MXN, PLN, CHF, JPY, CNY
+- [x] Hints offer currency codes, not words ("дол" → USD CAD AUD…); phone keypad: USD key with 16 codes behind a long press; examples with codes
+- [x] Yuan as in Chinese invoices: RMB, CNH, 元, 人民币, 块/kuai, 万元 (×10 000), 亿, CN¥, RMB¥, full-width signs
+- [x] Codes glued to the amount: CNY133888, USD100; signs US$, C$, A$, HK$, NZ$, S$
+- [x] Bare ¥ is yuan (was yen) with a hint: RMB/CNY for yuan, JPY for yen — mention in the release notes, old sheets change
+- [x] Donate button: PayPal on Mac / Windows / Android, In-App Purchase tips on iOS
+
+Before the release:
+- [ ] Try on real devices: donate button opens PayPal (Mac, Windows, Android); USD long press on iPhone and Android; ¥ hint
+- [ ] Yan: App Store Connect — Paid Apps agreement and 3 consumables (ids in CLAUDE.md, Donations); without them iOS hides the tips
+- [ ] Release Mac + Windows + Android, iOS to TestFlight; site (engine.js, data.js, version, links), Homebrew tap, mirror on git.exokey.top, winget
+
+Ideas:
 
 ## Sync between devices
 - [x] iPhone ↔ iPad via iCloud key-value store (iOS/ExoCalc/CloudSync.swift; sheet, history, settings except font size; rates are not synced)
