@@ -567,6 +567,11 @@ class Parser {
           this.warnings.push(tr("ambUnit", cands[x][0], amb.map((a) => a.id).join(" / "), u.id));
         }
       }
+      // "¥" is both yuan and yen.
+      if (u && cands[x][0] === "¥" && !this.lateMarks.some((h) => h.start === t[j].start)) {
+        this.lateMarks.push({ start: t[j].start, end: t[j].end, kind: "error" });
+        this.warnings.push(tr("ambYen"));
+      }
       if (u) return [u, cands[x][1]];
     }
     return null;

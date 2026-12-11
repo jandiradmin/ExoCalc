@@ -184,6 +184,11 @@ final class Parser {
                         warnings.append(tr("ambUnit", s, amb.map { $0.id }.joined(separator: " / "), u.id))
                     }
                 }
+                // "¥" is both yuan and yen.
+                if s == "¥", !lateMarks.contains(where: { $0.start == t[j].start }) {
+                    lateMarks.append(Highlight(start: t[j].start, end: t[j].end, kind: .error))
+                    warnings.append(tr("ambYen"))
+                }
                 return (u, n)
             }
         }

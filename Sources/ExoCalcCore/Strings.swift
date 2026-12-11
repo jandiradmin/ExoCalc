@@ -84,6 +84,7 @@ private let strings: [String: (String, String, String, String, String)] = [
     "noRate": ("нет курса для {0}", "no rate for {0}", "немає курсу для {0}", "no hay tipo de cambio para {0}", "pas de taux pour {0}"),
     "noResult": ("нет результата", "no result", "немає результату", "sin resultado", "pas de résultat"),
     "tooBig": ("слишком большое число", "number too large", "занадто велике число", "número demasiado grande", "nombre trop grand"),
+    "ambYen": ("¥ считаю китайским юанем. Юань пишите RMB или CNY, японскую иену — JPY", "¥ is counted as Chinese yuan. Write RMB or CNY for yuan, JPY for Japanese yen", "¥ рахую як китайський юань. Юань пишіть RMB або CNY, японську єну — JPY", "¥ se cuenta como yuan chino. Escribe RMB o CNY para el yuan, JPY para el yen japonés", "¥ est compté comme yuan chinois. Écrivez RMB ou CNY pour le yuan, JPY pour le yen japonais"),
     "ambUnit": ("«{0}» — это {1}? Регистр важен, сейчас считаю как {2}", "“{0}” — {1}? Case matters, using {2}", "«{0}» — це {1}? Регістр важливий, зараз рахую як {2}", "¿«{0}» es {1}? Importan las mayúsculas, uso {2}", "« {0} » : {1} ? La casse compte, j’utilise {2}"),
     "updAvailable": ("⬆ Доступна версия {0} — нажмите, чтобы обновить", "⬆ Version {0} is available — click to update", "⬆ Доступна версія {0} — натисніть, щоб оновити", "⬆ La versión {0} está disponible — haz clic para actualizar", "⬆ La version {0} est disponible — cliquez pour mettre à jour"),
     "donate": ("☕ Поддержать ExoCalc", "☕ Support ExoCalc", "☕ Підтримати ExoCalc", "☕ Apoyar ExoCalc", "☕ Soutenir ExoCalc"),

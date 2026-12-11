@@ -7,7 +7,7 @@ rates.setTestRates({ USD: 1, EUR: 0.5, UAH: 40, BTC: 0.00001, CAD: 1.25, AUD: 1.
 const e = new Engine(rates);
 let ok = true, count = 0;
 const cases = [
- ["7000 RMB in $", "1,000 USD"], ["7000RMB in $", "1,000 USD"], ["RMB7000 in usd", "1,000 USD"], ["CNY 7,000.00 in usd", "1,000 USD"], ["CNY7,000.00 in usd", "1,000 USD"], ["7000元 in usd", "1,000 USD"], ["7，000元 in usd", "1,000 USD"], ["0.7万元 in usd", "1,000 USD"], ["0.7 万 人民币 in usd", "1,000 USD"], ["人民币7000 in usd", "1,000 USD"], ["CN¥7000 in usd", "1,000 USD"], ["7000 RMB¥ in usd", "1,000 USD"], ["7000 kuai in usd", "1,000 USD"], ["7000 жэньминьби в usd", "1,000 USD"], ["100 usd in 元", "700 CNY"], ["2亿", "200,000,000"], ["￥150 in usd", "1 USD"], ["C$125 in usd", "100 USD"], ["US$100 in uah", "4,000 UAH"], ["CAD1 = 5", "5"],
+ ["7000 RMB in $", "1,000 USD"], ["7000RMB in $", "1,000 USD"], ["RMB7000 in usd", "1,000 USD"], ["CNY 7,000.00 in usd", "1,000 USD"], ["CNY7,000.00 in usd", "1,000 USD"], ["7000元 in usd", "1,000 USD"], ["7，000元 in usd", "1,000 USD"], ["0.7万元 in usd", "1,000 USD"], ["0.7 万 人民币 in usd", "1,000 USD"], ["人民币7000 in usd", "1,000 USD"], ["CN¥7000 in usd", "1,000 USD"], ["7000 RMB¥ in usd", "1,000 USD"], ["7000 kuai in usd", "1,000 USD"], ["7000 жэньминьби в usd", "1,000 USD"], ["100 usd in 元", "700 CNY"], ["2亿", "200,000,000"], ["￥7000 in usd", "1,000 USD"], ["7000¥ in $", "1,000 USD"], ["100 $ в ¥", "700 CNY"], ["JP¥150 in usd", "1 USD"], ["150円 in usd", "1 USD"], ["C$125 in usd", "100 USD"], ["US$100 in uah", "4,000 UAH"], ["CAD1 = 5", "5"],
  ["100 канадских долларов в usd", "80 USD"], ["160 австралийских долларов в usd", "100 USD"], ["10 американских долларов в uah", "400 UAH"], ["100 usd в канадских долларах", "125 CAD"], ["1000 чешских крон в евро", "25 EUR"], ["200 Kč in usd", "10 USD"], ["100 шведских крон в usd", "10 USD"], ["60 датских крон в usd", "10 USD"], ["40 румынских леев в usd", "10 USD"], ["160 молдавских леев в usd", "10 USD"], ["170 мексиканских песо в usd", "10 USD"], ["170 mexican pesos in usd", "10 USD"], ["40 злотых в usd", "10 USD"], ["8 швейцарских франков в usd", "10 USD"], ["1500 японских иен в usd", "10 USD"], ["70 китайських юанів у доларах", "10 USD"], ["100 канадських доларів у гривнях", "3,200 UAH"],
  ["1/8\" in mm", "3.17 mm"],
  ["5' 10\" in cm", "177.8 cm"],
@@ -485,7 +485,7 @@ for (const [expr, want] of cases) {
   const got = r.display ?? "ERR: " + r.error;
   if (got !== want) { ok = false; console.log(`✗ ${expr}\n    want: ${want}\n    got:  ${got}`); }
 }
-for (const [expr, warn] of [["88+1=890+1", true], ["88+1=89+1", false], ["1/3=0.33*3", false], ["14*5 = 71", true], ["14/105=0.1333333333", false], ["685,00-0,99=684,01", false]]) {
+for (const [expr, warn] of [["88+1=890+1", true], ["88+1=89+1", false], ["1/3=0.33*3", false], ["14*5 = 71", true], ["14/105=0.1333333333", false], ["685,00-0,99=684,01", false], ["¥7000 in usd", true], ["7000 usd in ¥", true], ["¥7000", true], ["CN¥7000 in usd", false], ["JP¥150 in usd", false], ["7000 RMB in $", false]]) {
   count++;
   const r = e.evaluateOne(expr);
   if (!!r.warning !== warn) { ok = false; console.log(`✗ warning for «${expr}»: want ${warn}, got ${r.warning}`); }
