@@ -175,16 +175,18 @@ function EXOCALC_LINES(lines) {
 
 // ── Menu
 
-function onOpen() {
-  exoSetup_(new Engine(new RateStore()));
-  SpreadsheetApp.getUi().createMenu("ExoCalc")
+// As a Marketplace add-on onOpen may run in AuthMode.NONE, where the spreadsheet locale cannot
+// be read: then the menu stays in English. createAddonMenu puts it under Extensions → ExoCalc.
+function onOpen(e) {
+  try { exoSetup_(new Engine(new RateStore())); } catch (err) { /* AuthMode.NONE */ }
+  SpreadsheetApp.getUi().createAddonMenu()
     .addItem(exoUi_("menuHelp"), "exocalcHelp")
     .addItem(exoUi_("menuInsertExamples"), "exocalcExamples")
     .addItem(exoUi_("menuRefresh"), "exocalcRefresh")
     .addToUi();
 }
 
-function onInstall() { onOpen(); }
+function onInstall(e) { onOpen(e); }
 
 function exocalcHelp() {
   exoSetup_(new Engine(new RateStore()));

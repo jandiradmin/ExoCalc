@@ -143,8 +143,10 @@ public final class Engine {
             if let v = try p.parseLine() {
                 res.value = v
                 res.display = try format(v)
-                ctx.prev = v
-                ctx.block.append(v)
+                var stored = v
+                stored.sub = nil
+                ctx.prev = stored
+                ctx.block.append(stored)
             }
             res.highlights += p.marks + p.lateMarks
             res.warning = p.warnings.first
@@ -186,6 +188,7 @@ public final class Engine {
         case .sci:
             return sci(v.num, digits: max(settings.decimals, 3)) + unitSuffix(v)
         case .dec:
+            if let s = v.sub, let u = v.unit, !v.isPercent { return compound(v.num, u, s) }
             let dec = (v.unit?.isCrypto ?? false) ? max(settings.decimals, 8) : settings.decimals
             var s = number(v.num, decimals: dec)
             if v.isPercent { s += "%" }
@@ -194,6 +197,20 @@ public final class Engine {
             }
             return s + unitSuffix(v)
         }
+    }
+
+    /// 5.84 ft with sub-unit in → "5′ 10.08″"; 176.37 lb with oz → "176 lb 5.92 oz".
+    func compound(_ x: Double, _ u: CalcUnit, _ s: CalcUnit) -> String {
+        let ax = Swift.abs(x)
+        let per = u.factor / s.factor
+        var whole = (ax + 1e-9).rounded(.down)
+        let p = pow(10, Double(settings.decimals))
+        var rest = (max(0, ax - whole) * per * p).rounded() / p
+        if rest >= per - 1e-9 { whole += 1; rest = 0 }
+        let feet = u.id == "ft" && s.id == "in"
+        let a = number(whole, decimals: 0) + (feet ? "′" : " " + u.id)
+        let b = number(rest, decimals: settings.decimals) + (feet ? "″" : " " + s.id)
+        return (x < 0 ? "-" : "") + a + " " + b
     }
 
     private func two(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }

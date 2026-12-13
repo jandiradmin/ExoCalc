@@ -1,0 +1,16 @@
+{
+  "timeZone": "Etc/UTC",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets.currentonly",
+    "https://www.googleapis.com/auth/script.container.ui",
+    "https://www.googleapis.com/auth/script.external_request"
+  ],
+  "urlFetchWhitelist": [
+    "https://open.er-api.com/",
+    "https://bank.gov.ua/",
+    "https://api.coingecko.com/",
+    "https://api.coinbase.com/"
+  ]
+}

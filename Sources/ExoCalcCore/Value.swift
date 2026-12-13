@@ -23,6 +23,8 @@ public struct Value {
     public var tz: CalcZone?
     /// Show seconds for times/durations (the user typed them).
     public var showSec = false
+    /// Second unit for display only: "1780 mm in ft in" → 5′ 10.08″ (num stays in `unit`).
+    public var sub: CalcUnit?
 
     public init(_ num: Double, unit: CalcUnit? = nil, percent: Bool = false, format: NumFormat = .dec) {
         self.num = num

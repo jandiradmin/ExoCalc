@@ -1,20 +1,18 @@
 # ExoCalc — planned
 
-## Next release (after 1.4.0) — collecting; release only when Yan says so
+## Next release (after 1.5.0) — collecting; release only when Yan says so
 Done, in main:
-- [x] Currency names in 5 languages with word forms: CAD, AUD, NZD, HKD, SGD, CZK, SEK, DKK, NOK, RON, MDL, MXN, PLN, CHF, JPY, CNY
-- [x] Hints offer currency codes, not words ("дол" → USD CAD AUD…); phone keypad: USD key with 16 codes behind a long press; examples with codes
-- [x] Yuan as in Chinese invoices: RMB, CNH, 元, 人民币, 块/kuai, 万元 (×10 000), 亿, CN¥, RMB¥, full-width signs
-- [x] Codes glued to the amount: CNY133888, USD100; signs US$, C$, A$, HK$, NZ$, S$
-- [x] Bare ¥ is yuan (was yen) with a hint: RMB/CNY for yuan, JPY for yen — mention in the release notes, old sheets change
-- [x] Donate button: PayPal on Mac / Windows / Android, In-App Purchase tips on iOS
+- [x] Height in feet and inches: "1780 mm in ft in", "in ft+in", "в футах и дюймах" → 5′ 10.08″; also "in lb oz", "in h min"
+- [x] Fix: "1780 mm in ft+in" gave 5.92 ft (added 1 inch) instead of an error or the split
+- [x] Sheets script ready to be a Marketplace add-on: menu under Extensions, works in AuthMode.NONE, dist/appsscript.json (scopes, urlFetchWhitelist)
 
-Before the release:
-- [ ] Try on real devices: donate button opens PayPal (Mac, Windows, Android); USD long press on iPhone and Android; ¥ hint
-- [ ] Yan: App Store Connect — Paid Apps agreement and 3 consumables (ids in CLAUDE.md, Donations); without them iOS hides the tips
-- [ ] Release Mac + Windows + Android, iOS to TestFlight; site (engine.js, data.js, version, links), Homebrew tap, mirror on git.exokey.top, winget
+To do:
+- [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
+- [ ] Mirror release v1.5.0 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
+
+1.5.0 (released 2026-12-12): currency names and codes, Chinese yuan formats, ¥ = yuan with a hint, donate button, Google Sheets script.
 
 ## Sync between devices
 - [x] iPhone ↔ iPad via iCloud key-value store (iOS/ExoCalc/CloudSync.swift; sheet, history, settings except font size; rates are not synced)

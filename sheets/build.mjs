@@ -18,4 +18,21 @@ const out = [
 ].join("\n");
 mkdirSync(new URL("dist/", here), { recursive: true });
 writeFileSync(new URL("dist/ExoCalc.gs", here), out);
+// Manifest for the Marketplace add-on (Apps Script → Project Settings → show appsscript.json).
+writeFileSync(new URL("dist/appsscript.json", here), JSON.stringify({
+  timeZone: "Etc/UTC",
+  runtimeVersion: "V8",
+  exceptionLogging: "STACKDRIVER",
+  oauthScopes: [
+    "https://www.googleapis.com/auth/spreadsheets.currentonly",
+    "https://www.googleapis.com/auth/script.container.ui",
+    "https://www.googleapis.com/auth/script.external_request",
+  ],
+  urlFetchWhitelist: [
+    "https://open.er-api.com/",
+    "https://bank.gov.ua/",
+    "https://api.coingecko.com/",
+    "https://api.coinbase.com/",
+  ],
+}, null, 2) + "\n");
 console.log(`sheets/dist/ExoCalc.gs: ${(out.length / 1024).toFixed(0)} KB, version ${version}`);

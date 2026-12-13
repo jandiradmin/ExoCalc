@@ -9,7 +9,8 @@ enum SelfTest {
         let e = Engine(rates: rates)
 
         let cases: [(String, String)] = [
-            ("1/8\" in mm", "3.17 mm"), ("5' 10\" in cm", "177.8 cm"), ("3/4 inch in mm", "19.05 mm"), ("5 ft 10 in in cm", "177.8 cm"), ("1/2 $", "0.5 USD"),
+            ("1/8\" in mm", "3.17 mm"), ("5' 10\" in cm", "177.8 cm"), ("3/4 inch in mm", "19.05 mm"), ("5 ft 10 in in cm", "177.8 cm"),
+            ("1780 mm in ft in", "5′ 10.08″"), ("1780 mm in ft+in", "5′ 10.08″"), ("178 cm в футах и дюймах", "5′ 10.08″"), ("80 kg in lb oz", "176 lb 5.92 oz"), ("1829 mm in ft in", "6′ 0.01″"), ("100 min in h min", "1 h 40 min"), ("1780 mm in ft + 1 in", "5.92 ft"), ("1780 mm in ft", "5.84 ft"), ("5 kg in lb oz", "11 lb 0.37 oz"), ("1/2 $", "0.5 USD"),
             ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 days"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
             ("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("2^10", "1,024"), ("-2^2", "-4"),
             ("10 mod 3", "1"), ("5!", "120"), ("14/105", "0.13"), ("20/72=0.2777777778", "0.28"),

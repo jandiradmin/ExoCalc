@@ -13,6 +13,7 @@ const cases = [
  ["5' 10\" in cm", "177.8 cm"],
  ["3/4 inch in mm", "19.05 mm"],
  ["5 ft 10 in in cm", "177.8 cm"],
+ ["1780 mm in ft in", "5′ 10.08″"], ["1780 mm in ft+in", "5′ 10.08″"], ["178 cm в футах и дюймах", "5′ 10.08″"], ["80 kg in lb oz", "176 lb 5.92 oz"], ["1829 mm in ft in", "6′ 0.01″"], ["100 min in h min", "1 h 40 min"], ["1780 mm in ft + 1 in", "5.92 ft"], ["1780 mm in ft", "5.84 ft"], ["5 kg in lb oz", "11 lb 0.37 oz"],
  ["1/2 $", "0.5 USD"],
  ["15% de 800", "120"],
  ["100 kilómetros en millas", "62.14 mi"],

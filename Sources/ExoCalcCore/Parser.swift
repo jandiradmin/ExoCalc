@@ -205,7 +205,9 @@ final class Parser {
             i += 2
             let v = try parseConversion()
             try finish()
-            ctx.vars[name] = v
+            var stored = v
+            stored.sub = nil
+            ctx.vars[name] = stored
             return v
         }
         var v = try parseConversion()
@@ -330,6 +332,7 @@ final class Parser {
                     continue
                 }
                 v = try convert(v, to: m.0)
+                if let s = compoundSub(m.0) { v.sub = s }
                 continue
             }
             // Arithmetic after a conversion: "$20 in eur - 5%"
@@ -348,6 +351,23 @@ final class Parser {
             break
         }
         return v
+    }
+
+    static let andWords: Set<String> = ["and", "и", "і", "та", "y", "et", "und"]
+
+    /// "in ft in", "in ft+in", "в футах и дюймах", "in lb oz": a smaller unit of the same kind
+    /// right after a conversion, at the end of the line, shows the remainder in it.
+    private func compoundSub(_ main: CalcUnit) -> CalcUnit? {
+        var k = i
+        let tk = at(k)
+        if isOp(tk, "+") || (tk.kind == .ident && Parser.andWords.contains(tk.text.lowercased())) { k += 1 }
+        guard at(k).kind == .ident, ctx.vars[at(k).text] == nil, let m = matchUnit(at: k),
+              m.0.dim == main.dim, main.dim != .currency, m.0.id != main.id, m.0.factor < main.factor,
+              m.0.offset == 0, main.offset == 0, m.0.factor > 0, at(k + m.1).kind == .eof else { return nil }
+        if k > i { mark(i, i, .keyword) }
+        mark(k, k + m.1 - 1, .unit)
+        i = k + m.1
+        return m.0
     }
 
     private func parseExpr() throws -> Value {
