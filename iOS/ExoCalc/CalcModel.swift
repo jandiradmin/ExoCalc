@@ -330,7 +330,6 @@ final class CalcModel: ObservableObject {
             s = tr("ratesNotLoaded")
         }
         if useNBU, let nd = rates.nbuDate { s += " · " + tr("nbuOn", nd) }
-        if let r = rates.rate("USD", "UAH") { s += " · 1 USD = \(engine.number(r, decimals: 4)) UAH" }
         ratesStatus = s
     }
 }

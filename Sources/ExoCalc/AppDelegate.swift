@@ -209,7 +209,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func updateRatesStatus() {
         var s = rates.updated == nil ? tr("ratesNotLoaded") : tr("ratesUpdated", ratesTimeText())
         if AppSettings.shared.useNBU, let nd = rates.nbuDate { s += " · " + tr("nbuOn", nd) }
-        if let r = rates.rate("USD", "UAH") { s += " · 1 USD = \(engine.number(r, decimals: 4)) UAH" }
         AppSettings.shared.ratesStatus = s
         calc.updateStatus()
     }

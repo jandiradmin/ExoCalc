@@ -15,8 +15,8 @@ struct ContentView: View {
                     .ignoresSafeArea(.container, edges: .bottom)
                     .overlay(alignment: .bottom) {
                         if let step = model.demoStep { DemoCard(step: step) }
+                        else if !model.status.isEmpty { statusBar }
                     }
-                statusBar
             }
             .background(Color(Theme.bg))
             .navigationTitle("ExoCalc")
@@ -83,7 +83,7 @@ struct ContentView: View {
     }
 
     private var statusBar: some View {
-        let text = model.status.isEmpty ? model.ratesStatus : model.status
+        let text = model.status
         let color: Color = model.statusIsCopy ? Color(Theme.result)
             : (model.status.hasPrefix("⚠") ? Color(Theme.hint) : Color(Theme.status))
         return Text(text)

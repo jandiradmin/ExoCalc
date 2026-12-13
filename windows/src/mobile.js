@@ -16,7 +16,7 @@ const GROUPS = [
   ["kgTemp", "°C", ["°F", "K"]],
   ["kgArea", "m²", ["km²", "ha", "acre", "ft²"]],
   // Inch fractions: "2 3/4″", "10 mm in in 1/16" (answer like a tape measure).
-  ["kgFrac", "1/16", ["1/2", "1/4", "3/4", "1/8", "3/8", "5/8", "7/8", "1/32", "″", "′"]],
+  ["kgFrac", "1/16", ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8", "1/32", "″", "′"]],
   ["kgOther", "l/100km", ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi", "GB", "MB", "KB", "TB", "Mb", "bit"]],
 ];
 const FRAC = GROUPS.find((g) => g[0] === "kgFrac").slice(1).flat();

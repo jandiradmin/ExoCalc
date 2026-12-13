@@ -792,8 +792,6 @@ function applySettings() {
 function ratesStatusText() {
   let s = rates.updated ? tr("ratesUpdated", ratesTimeText()) : tr("ratesNotLoaded");
   if (settings.useNBU && rates.nbuDate) s += " · " + tr("nbuOn", rates.nbuDate);
-  const r = rates.rate("USD", "UAH");
-  if (r) s += ` · 1 USD = ${engine.number(r, 4)} UAH`;
   return s;
 }
 
