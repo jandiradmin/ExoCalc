@@ -17,6 +17,68 @@ final class CalcTextView: NSTextView {
 
     private let rightPad: CGFloat = 18
 
+    // MARK: - Air below the text
+
+    /// Empty rows kept under the caret; with "last 20 lines" also room to scroll an old line to the top.
+    static let airRows: CGFloat = 4
+    var lastLinesOnly = false { didSet { if oldValue != lastLinesOnly { sizeToFitAir() } } }
+    var rowHeight: CGFloat { ceil(layoutManager?.defaultLineHeight(for: font ?? NSFont.monospacedSystemFont(ofSize: 15, weight: .regular)) ?? 18) }
+
+    private var bottomAir: CGFloat {
+        var b = rowHeight * CalcTextView.airRows
+        if lastLinesOnly, let sv = enclosingScrollView { b = max(b, sv.contentSize.height - rowHeight * 2) }
+        return b
+    }
+
+    /// NSTextView sizes itself to the text; the extra height lets the last line scroll up.
+    override func setFrameSize(_ newSize: NSSize) {
+        var sz = newSize
+        if isVerticallyResizable, let lm = layoutManager, let tc = textContainer {
+            let used = lm.usedRect(for: tc).height + textContainerInset.height * 2
+            sz.height = max(sz.height, used + bottomAir)
+        }
+        super.setFrameSize(sz)
+        updateContainerWidth()
+        refreshResults()
+    }
+
+    func sizeToFitAir() { sizeToFit(); setFrameSize(frame.size) }
+
+    /// Scrolls so the caret has 4 empty rows below; keepLast with "last 20 lines" puts the 20th line from the end at the top.
+    func scrollCaretWithAir(keepLast: Bool = false) {
+        guard let lm = layoutManager, let tc = textContainer, let clip = enclosingScrollView?.contentView else { return }
+        lm.ensureLayout(for: tc)
+        sizeToFitAir()
+        let loc = selectedRange().location
+        var caret: NSRect
+        if lm.numberOfGlyphs == 0 || loc >= (string as NSString).length && (string.isEmpty || string.hasSuffix("\n")) {
+            caret = lm.extraLineFragmentRect
+            if caret.height == 0 { caret = NSRect(x: 0, y: lm.usedRect(for: tc).maxY, width: 1, height: rowHeight) }
+        } else {
+            let g = lm.glyphIndexForCharacter(at: min(loc, max(0, (string as NSString).length - 1)))
+            caret = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: nil)
+        }
+        caret.origin.y += textContainerOrigin.y
+        let visH = clip.bounds.height
+        var y = clip.bounds.origin.y
+        let need = caret.maxY + rowHeight * CalcTextView.airRows
+        if need > y + visH { y = need - visH }
+        if keepLast, lastLinesOnly {
+            let k = max(0, lineRanges.count - 20 - (string.hasSuffix("\n") ? 1 : 0))
+            if k > 0, k < lineRanges.count, lm.numberOfGlyphs > 0 {
+                let g = lm.glyphIndexForCharacter(at: min(lineRanges[k].location, (string as NSString).length - 1))
+                let top = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: nil).minY + textContainerOrigin.y - 4
+                y = max(y, top)
+            }
+        }
+        if caret.minY < y { y = caret.minY - 8 }
+        y = min(max(0, y), max(0, frame.height - visH))
+        if Swift.abs(y - clip.bounds.origin.y) > 0.5 {
+            clip.scroll(to: NSPoint(x: 0, y: y))
+            enclosingScrollView?.reflectScrolledClipView(clip)
+        }
+    }
+
     private struct Slot {
         let rect: NSRect
         let line: Int
@@ -68,11 +130,6 @@ final class CalcTextView: NSTextView {
         }
     }
 
-    override func setFrameSize(_ newSize: NSSize) {
-        super.setFrameSize(newSize)
-        updateContainerWidth()
-        refreshResults()
-    }
 
     private func computeSlots() {
         slots = []
@@ -278,7 +335,7 @@ final class CalcTextView: NSTextView {
         if !last.trimmingCharacters(in: .whitespaces).isEmpty {
             insertText("\n", replacementRange: end)
         }
-        scrollRangeToVisible(selectedRange())
+        scrollCaretWithAir(keepLast: true)
         enclosingScrollView?.contentView.needsDisplay = true
     }
 

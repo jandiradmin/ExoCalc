@@ -191,6 +191,8 @@ private let strings: [String: (String, String, String, String, String)] = [
     "gDot": ("Точка — 1.000.000", "Dot — 1.000.000", "Крапка — 1.000.000", "Punto — 1.000.000", "Point — 1.000.000"),
     "gApos": ("Апостроф — 1'000'000", "Apostrophe — 1'000'000", "Апостроф — 1'000'000", "Apóstrofo — 1'000'000", "Apostrophe — 1'000'000"),
     "decimals": ("Знаков после запятой: {0}", "Decimal places: {0}", "Знаків після коми: {0}", "Decimales: {0}", "Décimales : {0}"),
+    "lastLines": ("Показывать только последние 20 строк", "Show only the last 20 lines", "Показувати лише останні 20 рядків", "Mostrar solo las últimas 20 líneas", "Afficher seulement les 20 dernières lignes"),
+    "lastLinesHint": ("Старые строки остаются на листе: прокрутите вверх, чтобы их увидеть.", "Older lines stay on the sheet: scroll up to see them.", "Старі рядки лишаються на аркуші: прокрутіть угору, щоб їх побачити.", "Las líneas anteriores siguen en la hoja: desplázate hacia arriba para verlas.", "Les lignes plus anciennes restent sur la feuille : faites défiler vers le haut pour les voir."),
     "trimZeros": ("Убирать лишние нули (2.50 → 2.5)", "Trim trailing zeros (2.50 → 2.5)", "Прибирати зайві нулі (2.50 → 2.5)", "Quitar ceros finales (2.50 → 2.5)", "Supprimer les zéros finaux (2.50 → 2.5)"),
     "inputNote": ("Ввод понимает любой формат: 300,000.00 · 300 000,00 · 30000,00", "Input accepts any format: 300,000.00 · 300 000,00 · 30000,00", "Введення розуміє будь-який формат: 300,000.00 · 300 000,00 · 30000,00", "Se acepta cualquier formato: 300,000.00 · 300 000,00 · 30000,00", "Tous les formats sont acceptés : 300,000.00 · 300 000,00 · 30000,00"),
     "example": ("Пример", "Example", "Приклад", "Ejemplo", "Exemple"),

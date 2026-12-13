@@ -13,8 +13,8 @@ struct ExoCalcApp: App {
                 .preferredColorScheme(.dark)
                 .task { await TipStore.finishPending() }
                 .onChange(of: phase) { p in
-                    if p == .active { model.refreshRatesIfNeeded(); model.sync.start() }
-                    if p == .background { model.save() }
+                    if p == .active { model.refreshRatesIfNeeded(); model.sync.start(); model.editor?.appDidReturn(coldStart: false) }
+                    if p == .background { model.editor?.appWillLeave(); model.save() }
                 }
         }
     }

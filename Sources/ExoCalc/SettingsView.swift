@@ -87,6 +87,7 @@ struct SettingsView: View {
                 Toggle(tr("hideOnDeactivate"), isOn: $s.hideOnDeactivate)
                 Toggle(tr("alwaysOnTop"), isOn: $s.alwaysOnTop)
                 Toggle(tr("showHints"), isOn: $s.showHints)
+                Toggle(tr("lastLines"), isOn: $s.lastLinesOnly).help(tr("lastLinesHint"))
                 if LoginItem.supported {
                     Toggle(tr("launchAtLogin"), isOn: Binding(
                         get: { ui.launchAtLogin },

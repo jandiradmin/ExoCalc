@@ -392,5 +392,5 @@ export function initMobile(o) {
   function build() { buildTop(); buildPad(); suggest(); }
   build();
   show(document.activeElement === ta);
-  return { rebuild: build, suggest };
+  return { rebuild: build, suggest, setNumeric: (n) => { if (numeric !== n) setNumeric(n); } };
 }

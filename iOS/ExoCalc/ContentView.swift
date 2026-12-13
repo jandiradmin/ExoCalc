@@ -67,6 +67,9 @@ struct ContentView: View {
             .sheet(isPresented: $showHelp) { HelpSheet().environmentObject(model) }
             .sheet(isPresented: $showSettings) { SettingsSheet().environmentObject(model) }
             .onAppear {
+                if !model.pendingDemo {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.editor?.appDidReturn(coldStart: true) }
+                }
                 guard model.pendingDemo else { return }
                 model.pendingDemo = false
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { model.startDemo() }
@@ -216,6 +219,11 @@ struct SettingsSheet: View {
                 }
                 Section(tr("font")) {
                     Stepper(value: $m.fontSize, in: 12...30, step: 1) { Text(tr("fontSize", String(Int(m.fontSize)))) }
+                }
+                Section {
+                    Toggle(tr("lastLines"), isOn: $m.lastLinesOnly)
+                } footer: {
+                    Text(tr("lastLinesHint"))
                 }
                 Section(tr("behavior")) {
                     Picker(tr("language"), selection: $m.language) {

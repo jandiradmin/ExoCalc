@@ -44,7 +44,7 @@ addStrings({
 });
 
 const $ = (id) => document.getElementById(id);
-const ta = $("ta"), hl = $("hl"), resultsEl = $("results"), wrap = $("wrap"), statusEl = $("status");
+const ta = $("ta"), hl = $("hl"), resultsEl = $("results"), wrap = $("wrap"), statusEl = $("status"), layer = $("layer");
 
 const rates = new RateStore();
 const engine = new Engine(rates);
@@ -56,7 +56,7 @@ let statusUntil = 0;
 
 const settings = {
   language: "", decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true,
-  fontFamily: "", fontSize: 15, hotkey: "Ctrl+Alt+C", useNBU: true, showHints: true,
+  fontFamily: "", fontSize: 15, hotkey: "Ctrl+Alt+C", useNBU: true, showHints: true, lastLinesOnly: false,
   alwaysOnTop: false, hideOnBlur: false, dateFormat: "dmy",
 };
 
@@ -170,12 +170,50 @@ function expressionOf(i) {
   return expr.trim();
 }
 
-function ensureCaretVisible() {
+// Empty rows kept under the caret; with "last 20 lines" also room to scroll an old line to the top.
+const AIR_ROWS = 4;
+const rowHeight = () => settings.fontSize * 1.6;
+function updateAir() {
+  let b = rowHeight() * AIR_ROWS + 12;
+  if (settings.lastLinesOnly) b = Math.max(b, wrap.clientHeight - rowHeight() * 2);
+  layer.style.paddingBottom = Math.round(b) + "px";
+}
+
+/** Keeps 4 empty rows under the caret; keepLast with "last 20 lines" puts the 20th line from the end at the top. */
+function ensureCaretVisible(keepLast = false) {
   const d = hl.children[currentLine()];
   if (!d) return;
-  const top = d.offsetTop, bottom = top + d.offsetHeight;
-  if (top < wrap.scrollTop) wrap.scrollTop = top - 8;
-  else if (bottom > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = bottom - wrap.clientHeight + 8;
+  updateAir();
+  const top = d.offsetTop, bottom = top + d.offsetHeight + rowHeight() * AIR_ROWS;
+  let y = wrap.scrollTop;
+  if (bottom > y + wrap.clientHeight) y = bottom - wrap.clientHeight;
+  if (keepLast && settings.lastLinesOnly) {
+    const n = hl.children.length, k = n - 20 - (ta.value.endsWith("\n") || !ta.value ? 1 : 0);
+    if (k > 0) y = Math.max(y, hl.children[k].offsetTop - 4);
+  }
+  if (top < y) y = top - 8;
+  wrap.scrollTop = Math.max(0, y);
+}
+
+// ── Leaving and coming back: within a minute everything stays as it was; later the caret goes
+// to a new empty last line (digits keypad on phones) with room below.
+function didLeave() { localStorage.setItem("exocalc:leftAt", String(Date.now())); }
+function didReturn(coldStart = false) {
+  const t = Number(localStorage.getItem("exocalc:leftAt") || 0);
+  if (!t && !coldStart) return;
+  if (demoStep !== null) return;
+  localStorage.removeItem("exocalc:leftAt");
+  if (t && Date.now() - t < 60000) return;
+  startFresh();
+}
+function startFresh() {
+  const v = ta.value;
+  if (v.slice(v.lastIndexOf("\n") + 1).trim()) replaceRange(v.length, v.length, "\n");
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (mobile) mobile.setNumeric(true);
+  updateStatus();
+  setTimeout(() => ensureCaretVisible(true), 30);
 }
 
 // ───────────────────────── Status bar ─────────────────────────
@@ -627,6 +665,8 @@ function renderSettings(body) {
     ${chk("sTop", tr("alwaysOnTop"), s.alwaysOnTop)}
     ${chk("sBlur", tr("hideOnDeactivate"), s.hideOnBlur)}</div>
     ${chk("sHints", tr("showHints"), s.showHints)}
+    ${chk("sLast", tr("lastLines"), s.lastLinesOnly)}
+    <p class="muted">${esc(tr("lastLinesHint"))}</p>
     <div class="group">${esc(tr("numbers"))}</div>
     <div class="row"><label>${esc(tr("decimalSep"))}</label><select id="sDec">${opt(".", tr("dot"), s.decimalSeparator)}${opt(",", tr("comma"), s.decimalSeparator)}</select></div>
     <div class="row"><label>${esc(tr("groupSep"))}</label><select id="sGroup">
@@ -665,6 +705,7 @@ function renderSettings(body) {
   $("sTop").onchange = (e) => { s.alwaysOnTop = e.target.checked; P.setAlwaysOnTop(s.alwaysOnTop); saveSettings(); };
   $("sBlur").onchange = (e) => { s.hideOnBlur = e.target.checked; saveSettings(); };
   $("sHints").onchange = (e) => { s.showHints = e.target.checked; changed(); };
+  $("sLast").onchange = (e) => { s.lastLinesOnly = e.target.checked; changed(); updateAir(); };
   $("sAuto").onchange = (e) => { P.setAutostart(e.target.checked).catch(() => { e.target.checked = !e.target.checked; }); };
   $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); pins.clearRates(); changed(); $("sRates").textContent = ratesStatusText(); };
   $("sRefresh").onclick = () => refreshRates(true);
@@ -827,7 +868,7 @@ function sheetEnter() {
   const last = v.slice(v.lastIndexOf("\n") + 1);
   if (last.trim()) replaceRange(v.length, v.length, "\n");
   else { ta.setSelectionRange(v.length, v.length); updateStatus(); }
-  ensureCaretVisible();
+  ensureCaretVisible(true);
 }
 
 let mobile = null;
@@ -846,12 +887,16 @@ if (P.isMobile) {
 }
 
 window.addEventListener("blur", () => {
+  didLeave();
   saveSheet();
   if (settings.hideOnBlur && P.isTauri) setTimeout(() => { if (!document.hasFocus()) P.hideWindow(); }, 150);
 });
 document.addEventListener("contextmenu", (e) => { if (e.target !== ta) e.preventDefault(); });
 
-P.onEvent("shown", () => { ta.focus(); recalc(); });
+P.onEvent("shown", () => { ta.focus(); recalc(); didReturn(); });
+window.addEventListener("focus", () => didReturn());
+document.addEventListener("visibilitychange", () => { if (document.hidden) { didLeave(); saveSheet(); } else didReturn(); });
+window.addEventListener("resize", () => updateAir());
 P.onEvent("open-settings", () => openPanel("settings"));
 P.onEvent("open-help", () => openPanel("help"));
 
@@ -873,6 +918,7 @@ P.onEvent("open-help", () => openPanel("help"));
     const p = Math.min(sheet.selection || 0, ta.value.length);
     ta.setSelectionRange(p, p);
     requestAnimationFrame(() => { wrap.scrollTop = sheet.scrollY || 0; });
+    setTimeout(() => didReturn(true), 60);
   } else {
     // First launch: a clean sheet and the demo lesson instead of a wall of examples.
     if (rates.isStale) await Promise.race([refreshRates(), new Promise((r) => setTimeout(r, 4000))]);

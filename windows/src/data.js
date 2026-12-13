@@ -903,6 +903,20 @@ export const STRINGS = {
   "Decimales: {0}",
   "Décimales : {0}"
  ],
+ "lastLines": [
+  "Показывать только последние 20 строк",
+  "Show only the last 20 lines",
+  "Показувати лише останні 20 рядків",
+  "Mostrar solo las últimas 20 líneas",
+  "Afficher seulement les 20 dernières lignes"
+ ],
+ "lastLinesHint": [
+  "Старые строки остаются на листе: прокрутите вверх, чтобы их увидеть.",
+  "Older lines stay on the sheet: scroll up to see them.",
+  "Старі рядки лишаються на аркуші: прокрутіть угору, щоб їх побачити.",
+  "Las líneas anteriores siguen en la hoja: desplázate hacia arriba para verlas.",
+  "Les lignes plus anciennes restent sur la feuille : faites défiler vers le haut pour les voir."
+ ],
  "trimZeros": [
   "Убирать лишние нули (2.50 → 2.5)",
   "Trim trailing zeros (2.50 → 2.5)",

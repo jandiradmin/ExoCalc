@@ -34,6 +34,8 @@ final class CalcModel: ObservableObject {
     @Published var trimZeros: Bool { didSet { d.set(trimZeros, forKey: "trimZeros"); settingsChanged() } }
     @Published var dateFormat: String { didSet { d.set(dateFormat, forKey: "dateFormat"); settingsChanged() } }
     @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU"); if rates.useNBU != useNBU { rates.useNBU = useNBU; pins.clearRates() }; settingsChanged() } }
+    /// Show only the last 20 lines when coming back; older ones are above, scroll up to see them.
+    @Published var lastLinesOnly: Bool { didSet { d.set(lastLinesOnly, forKey: "lastLinesOnly"); editor?.updateAir() } }
     @Published var fontSize: Double { didSet { d.set(fontSize, forKey: "fontSize"); editor?.applyFont() } }
     @Published var language: String {
         didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged(); editor?.rebuildKeys() }
@@ -66,6 +68,7 @@ final class CalcModel: ObservableObject {
         dateFormat = d.string(forKey: "dateFormat") ?? "dmy"
         useNBU = d.bool(forKey: "useNBU")
         fontSize = d.double(forKey: "fontSize")
+        lastLinesOnly = d.bool(forKey: "lastLinesOnly")
         let lang = d.string(forKey: "language") ?? ""
         language = lang
         L10n.lang = L10n.resolve(lang)

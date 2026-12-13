@@ -17,6 +17,7 @@ final class AppSettings: ObservableObject {
     @Published var hotKeyMods: Int { didSet { d.set(hotKeyMods, forKey: "hotKeyMods") } }
     @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU") } }
     @Published var showHints: Bool { didSet { d.set(showHints, forKey: "showHints") } }
+    @Published var lastLinesOnly: Bool { didSet { d.set(lastLinesOnly, forKey: "lastLinesOnly") } }
     @Published var hideOnDeactivate: Bool { didSet { d.set(hideOnDeactivate, forKey: "hideOnDeactivate") } }
     @Published var alwaysOnTop: Bool { didSet { d.set(alwaysOnTop, forKey: "alwaysOnTop") } }
     @Published var dateFormat: String { didSet { d.set(dateFormat, forKey: "dateFormat") } }
@@ -45,6 +46,7 @@ final class AppSettings: ObservableObject {
         hotKeyMods = d.integer(forKey: "hotKeyMods")
         useNBU = d.bool(forKey: "useNBU")
         showHints = d.bool(forKey: "showHints")
+        lastLinesOnly = d.bool(forKey: "lastLinesOnly")
         hideOnDeactivate = d.bool(forKey: "hideOnDeactivate")
         alwaysOnTop = d.bool(forKey: "alwaysOnTop")
         dateFormat = d.string(forKey: "dateFormat") ?? "dmy"

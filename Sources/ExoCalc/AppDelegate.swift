@@ -72,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             self?.calc.sync?.start()
+            if self?.calc.window.isVisible == true { self?.calc.didReturn() }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(appResigned),
                                                name: NSApplication.didResignActiveNotification, object: nil)
@@ -156,9 +157,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         calc.window.makeKeyAndOrderFront(nil)
         calc.window.makeFirstResponder(calc.textView)
+        calc.didReturn()
     }
 
     @objc func hideWindow() {
+        calc.didLeave()
         calc.recordCurrentLine()
         calc.saveState()
         calc.window.orderOut(nil)
@@ -167,6 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func appResigned() {
+        calc.didLeave()
         guard AppSettings.shared.hideOnDeactivate, calc.window.isVisible else { return }
         calc.recordCurrentLine()
         calc.saveState()

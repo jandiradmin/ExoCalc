@@ -2,6 +2,12 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
+Done, in main:
+- [x] Room below: 4 empty rows under the caret (all apps)
+- [x] Setting "Show only the last 20 lines" (off by default): older lines scroll off the top, still on the sheet
+- [x] Back within a minute: caret and keyboard as left. Later: caret on a new empty last line, digits keypad on phones
+- [ ] Try on devices: iPhone (keypad after >1 min), Mac (hide/show window), Android, Windows
+
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
 - [ ] Mirror releases v1.5.0 and v1.5.1 on git.exokey.top (needs Yan: token or web UI)

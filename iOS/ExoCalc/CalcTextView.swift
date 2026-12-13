@@ -81,7 +81,94 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     func applyFont() {
         let size = CGFloat(model?.fontSize ?? 15)
         font = UIFont.monospacedSystemFont(ofSize: size, weight: .regular)
+        updateAir()
         recalc()
+    }
+
+    // MARK: - Air below the caret, last 20 lines, coming back
+
+    /// Empty rows kept under the caret so new lines are not typed at the very edge.
+    static let airRows: CGFloat = 4
+    private var rowHeight: CGFloat { ceil(font?.lineHeight ?? 18) }
+
+    /// Room under the text: 4 rows, or (with "last 20 lines") enough to scroll an old line to the top.
+    func updateAir() {
+        var b = rowHeight * CalcTextView.airRows + 12
+        if model?.lastLinesOnly == true { b = max(b, bounds.height - rowHeight * 2) }
+        if abs(textContainerInset.bottom - b) > 0.5 { textContainerInset.bottom = b }
+    }
+
+    private var visibleHeight: CGFloat { bounds.height - adjustedContentInset.top - adjustedContentInset.bottom }
+
+    /// Scrolls so the caret has 4 empty rows under it; with "last 20 lines" the 20th line from the end is at the top.
+    func scrollCaretWithAir(animated: Bool = true, keepLast: Bool = false) {
+        guard let pos = selectedTextRange?.end else { return }
+        layoutManager.ensureLayout(for: textContainer)
+        let caret = caretRect(for: pos)
+        let top = -adjustedContentInset.top
+        var y = contentOffset.y
+        let need = caret.maxY + rowHeight * CalcTextView.airRows
+        if need > y + adjustedContentInset.top + visibleHeight { y = need - visibleHeight - adjustedContentInset.top }
+        if keepLast, model?.lastLinesOnly == true {
+            let k = max(0, lineRanges.count - 20 - (text.hasSuffix("\n") ? 1 : 0))
+            if k > 0, k < lineRanges.count {
+                let g = layoutManager.glyphRange(forCharacterRange: NSRange(location: lineRanges[k].location, length: 0), actualCharacterRange: nil)
+                let lineTop = layoutManager.lineFragmentRect(forGlyphAt: min(g.location, max(0, layoutManager.numberOfGlyphs - 1)), effectiveRange: nil).minY
+                y = max(y, lineTop + textContainerInset.top - adjustedContentInset.top - 4)
+            }
+        }
+        if caret.minY < y + adjustedContentInset.top { y = caret.minY - adjustedContentInset.top - 8 }
+        let maxY = max(top, contentSize.height + adjustedContentInset.bottom - bounds.height)
+        y = min(max(y, top), maxY)
+        if abs(y - contentOffset.y) > 0.5 { setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: animated) }
+    }
+
+    /// App goes to the background: remember when, where the caret was and whether the keyboard was up.
+    func appWillLeave() {
+        let d = UserDefaults.standard
+        d.set(Date().timeIntervalSince1970, forKey: "leftAt")
+        d.set(selectedRange.location, forKey: "leftCaret")
+        d.set(isFirstResponder, forKey: "leftFocused")
+    }
+
+    /// Back within a minute: everything as it was. Later (or first launch): caret on a new empty line
+    /// at the end, digits keypad, room below.
+    func appDidReturn(coldStart: Bool) {
+        guard model?.demoRunning != true else { return }
+        let d = UserDefaults.standard
+        let t = d.double(forKey: "leftAt")
+        guard t > 0 || coldStart else { return }   // only inactive (Control Center, a call banner)
+        d.removeObject(forKey: "leftAt")
+        if t > 0, Date().timeIntervalSince1970 - t < 60 {
+            guard coldStart else { return }   // the view kept its caret and keyboard
+            let len = (text as NSString).length
+            selectedRange = NSRange(location: min(max(0, d.integer(forKey: "leftCaret")), len), length: 0)
+            if d.bool(forKey: "leftFocused") { _ = becomeFirstResponder() }
+            DispatchQueue.main.async { self.scrollCaretWithAir(animated: false) }
+            return
+        }
+        startFresh()
+    }
+
+    /// Caret at the start of a new empty last line, digits keypad, the sheet scrolled to show room below.
+    func startFresh() {
+        if !numericKeyboard {
+            numericKeyboard = true
+            inputView = NumPad(target: self)
+            (inputAccessoryView as? KeyBar)?.updateModeKey()
+            if isFirstResponder { reloadInputViews() }
+        }
+        let ns = text as NSString
+        let lastStart = ns.range(of: "\n", options: .backwards).location
+        let last = lastStart == NSNotFound ? text ?? "" : ns.substring(from: lastStart + 1)
+        if !last.trimmingCharacters(in: .whitespaces).isEmpty {
+            text += "\n"
+            model?.textChanged(text)
+            recalc()
+        }
+        selectedRange = NSRange(location: (text as NSString).length, length: 0)
+        _ = becomeFirstResponder()
+        DispatchQueue.main.async { self.scrollCaretWithAir(animated: false, keepLast: true) }
     }
 
     private var resultFont: UIFont {
@@ -215,7 +302,9 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
             overlay.setNeedsDisplay()
         }
         bringSubviewToFront(overlay)
+        if bounds.height != airHeight { airHeight = bounds.height; updateAir() }
     }
+    private var airHeight: CGFloat = -1
 
     /// The caret keeps the text height (the row under a stacked line is paragraph spacing, not text).
     override func caretRect(for position: UITextPosition) -> CGRect {
@@ -406,9 +495,8 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
             insertText("\n")
             insertingReturn = false
             afterExternalChange()
-        } else {
-            scrollRangeToVisible(selectedRange)
         }
+        scrollCaretWithAir(keepLast: true)
     }
 
     /// The line with the caret goes to history (on Enter).
@@ -551,7 +639,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     func afterExternalChange() {
         model?.textChanged(text)
         recalc()
-        scrollRangeToVisible(selectedRange)
+        scrollCaretWithAir()
         // Undo/redo and key presses do not always report a selection change: refresh the warning line.
         textViewDidChangeSelection(self)
     }
@@ -562,7 +650,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         model?.textChanged(text)
         recalc()
         selectedRange = NSRange(location: (text as NSString).length, length: 0)
-        scrollRangeToVisible(selectedRange)
+        scrollCaretWithAir()
     }
 
     /// No keypad while the demo lesson types.
@@ -1041,7 +1129,7 @@ final class NumPad: UIInputView {
             guard let pos = t.closestPosition(to: p) else { return }
             if let cur = t.selectedTextRange, t.compare(cur.start, to: pos) == .orderedSame, cur.isEmpty { return }
             t.selectedTextRange = t.textRange(from: pos, to: pos)
-            t.scrollRangeToVisible(t.selectedRange)
+            t.scrollCaretWithAir()
             dragTick.selectionChanged()
         default:
             dragOrigin = nil

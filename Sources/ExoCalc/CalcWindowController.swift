@@ -222,6 +222,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         }
         textView.resultFont = s.resultFont()
         textView.showHints = s.showHints
+        textView.lastLinesOnly = s.lastLinesOnly
         window.level = s.alwaysOnTop ? .floating : .normal
         engine.settings = s.calcSettings
         recalc()
@@ -440,6 +441,37 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
 
     func recordCurrentLine() {
         recordHistory(line: textView.currentLine)
+    }
+
+    // MARK: - Leaving and coming back
+
+    /// The window is hidden or the app lost focus: remember when.
+    func didLeave() {
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "leftAt")
+    }
+
+    /// Back within a minute: caret where it was. Later: caret on a new empty last line, room below.
+    func didReturn() {
+        let d = UserDefaults.standard
+        let t = d.double(forKey: "leftAt")
+        guard t > 0, !demo.running else { return }
+        d.removeObject(forKey: "leftAt")
+        if Date().timeIntervalSince1970 - t >= 60 { startFresh() }
+    }
+
+    func startFresh() {
+        let ns = textView.string as NSString
+        let lastStart = ns.range(of: "\n", options: .backwards).location
+        let last = lastStart == NSNotFound ? textView.string : ns.substring(from: lastStart + 1)
+        if !last.trimmingCharacters(in: .whitespaces).isEmpty {
+            let r = NSRange(location: ns.length, length: 0)
+            if textView.shouldChangeText(in: r, replacementString: "\n") {
+                textView.replaceCharacters(in: r, with: "\n")
+                textView.didChangeText()
+            }
+        }
+        textView.setSelectedRange(NSRange(location: (textView.string as NSString).length, length: 0))
+        DispatchQueue.main.async { [weak self] in self?.textView.scrollCaretWithAir(keepLast: true) }
     }
 
     @objc func clearSheet(_ sender: Any?) {
