@@ -2,18 +2,13 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
-Done, in main:
-- [x] Room below: 4 empty rows under the caret (all apps)
-- [x] Setting "Show only the last 20 lines" (off by default): older lines scroll off the top, still on the sheet
-- [x] Back within a minute: caret and keyboard as left. Later: caret on a new empty last line, digits keypad on phones
-- [ ] Try on devices: iPhone (keypad after >1 min), Mac (hide/show window), Android, Windows
-
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
-- [ ] Mirror releases v1.5.0 and v1.5.1 on git.exokey.top (needs Yan: token or web UI)
+- [ ] Mirror releases v1.5.0, v1.5.1 and v1.5.2 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
 
+1.5.2 (released 2026-12-13): 4 empty rows under the caret, setting "last 20 lines", back after a minute → new line + digits keypad; iOS "clear and don't ask again" + setting. Not yet tried on devices.
 1.5.1 (released 2026-12-13): feet and inches ("in ft in", "lb oz"), fix "in ft+in", donate → Buy Me a Coffee, Sheets menu under Extensions; pages /exocalc/sheets, /privacy, /terms.
 1.5.0 (released 2026-12-12): currency names and codes, Chinese yuan formats, ¥ = yuan with a hint, donate button, Google Sheets script.
 
