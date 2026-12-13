@@ -25,6 +25,8 @@ public struct Value {
     public var showSec = false
     /// Second unit for display only: "1780 mm in ft in" → 5′ 10.08″ (num stays in `unit`).
     public var sub: CalcUnit?
+    /// Show as a fraction with this denominator, like a tape measure: "in in 1/16" → 3/8″.
+    public var frac: Int?
 
     public init(_ num: Double, unit: CalcUnit? = nil, percent: Bool = false, format: NumFormat = .dec) {
         self.num = num

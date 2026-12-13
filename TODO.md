@@ -3,6 +3,7 @@
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
 Done, in main:
+- [x] Inch fractions: mixed numbers in input ("2 3/4\"", "5′ 10 1/2″"); output like a tape measure: "in in 1/16", "in ft in 1/8", "в дюймах дробью" (1/16)
 - [x] Mac and Windows: Clear Sheet asks first, with "Don't ask again"; switch "Ask before clearing the sheet" in Settings
 
 To do:

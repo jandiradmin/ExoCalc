@@ -145,6 +145,7 @@ public final class Engine {
                 res.display = try format(v)
                 var stored = v
                 stored.sub = nil
+                stored.frac = nil
                 ctx.prev = stored
                 ctx.block.append(stored)
             }
@@ -188,7 +189,10 @@ public final class Engine {
         case .sci:
             return sci(v.num, digits: max(settings.decimals, 3)) + unitSuffix(v)
         case .dec:
-            if let s = v.sub, let u = v.unit, !v.isPercent { return compound(v.num, u, s) }
+            if let s = v.sub, let u = v.unit, !v.isPercent { return compound(v.num, u, s, frac: v.frac) }
+            if let d = v.frac, let u = v.unit, !v.isPercent {
+                return fraction(v.num, d) + (u.id == "in" ? "″" : u.id == "ft" ? "′" : " " + u.id)
+            }
             let dec = (v.unit?.isCrypto ?? false) ? max(settings.decimals, 8) : settings.decimals
             var s = number(v.num, decimals: dec)
             if v.isPercent { s += "%" }
@@ -200,17 +204,33 @@ public final class Engine {
     }
 
     /// 5.84 ft with sub-unit in → "5′ 10.08″"; 176.37 lb with oz → "176 lb 5.92 oz".
-    func compound(_ x: Double, _ u: CalcUnit, _ s: CalcUnit) -> String {
+    func compound(_ x: Double, _ u: CalcUnit, _ s: CalcUnit, frac: Int? = nil) -> String {
         let ax = Swift.abs(x)
         let per = u.factor / s.factor
         var whole = (ax + 1e-9).rounded(.down)
-        let p = pow(10, Double(settings.decimals))
+        let p = Double(frac ?? 0) > 0 ? Double(frac!) : pow(10, Double(settings.decimals))
         var rest = (max(0, ax - whole) * per * p).rounded() / p
         if rest >= per - 1e-9 { whole += 1; rest = 0 }
         let feet = u.id == "ft" && s.id == "in"
         let a = number(whole, decimals: 0) + (feet ? "′" : " " + u.id)
-        let b = number(rest, decimals: settings.decimals) + (feet ? "″" : " " + s.id)
+        let r = frac.map { fraction(rest, $0) } ?? number(rest, decimals: settings.decimals)
+        let b = r + (feet ? "″" : " " + s.id)
         return (x < 0 ? "-" : "") + a + " " + b
+    }
+
+    /// 2.75 with 16 → "2 3/4"; 0.375 → "3/8"; rounded to the nearest 1/d.
+    func fraction(_ x: Double, _ d: Int) -> String {
+        let n = Int((Swift.abs(x) * Double(d)).rounded())
+        let w = n / d, r = n % d
+        var s: String
+        if r == 0 {
+            s = number(Double(w), decimals: 0)
+        } else {
+            var a = r, b = d
+            while b != 0 { (a, b) = (b, a % b) }
+            s = (w > 0 ? number(Double(w), decimals: 0) + " " : "") + "\(r / a)/\(d / a)"
+        }
+        return (x < 0 && n > 0 ? "-" : "") + s
     }
 
     private func two(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }

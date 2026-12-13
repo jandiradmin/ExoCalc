@@ -207,6 +207,7 @@ final class Parser {
             try finish()
             var stored = v
             stored.sub = nil
+            stored.frac = nil
             ctx.vars[name] = stored
             return v
         }
@@ -333,6 +334,11 @@ final class Parser {
                 }
                 v = try convert(v, to: m.0)
                 if let s = compoundSub(m.0) { v.sub = s }
+                if v.unit?.dim != .currency, let f = fracSpec(at: i) {
+                    mark(i, i + f.1 - 1, .keyword)
+                    i += f.1
+                    v.frac = f.0
+                }
                 continue
             }
             // Arithmetic after a conversion: "$20 in eur - 5%"
@@ -363,11 +369,24 @@ final class Parser {
         if isOp(tk, "+") || (tk.kind == .ident && Parser.andWords.contains(tk.text.lowercased())) { k += 1 }
         guard at(k).kind == .ident, ctx.vars[at(k).text] == nil, let m = matchUnit(at: k),
               m.0.dim == main.dim, main.dim != .currency, m.0.id != main.id, m.0.factor < main.factor,
-              m.0.offset == 0, main.offset == 0, m.0.factor > 0, at(k + m.1).kind == .eof else { return nil }
+              m.0.offset == 0, main.offset == 0, m.0.factor > 0,
+              at(k + m.1).kind == .eof || fracSpec(at: k + m.1) != nil else { return nil }
         if k > i { mark(i, i, .keyword) }
         mark(k, k + m.1 - 1, .unit)
         i = k + m.1
         return m.0
+    }
+
+    static let fracWords: Set<String> = ["frac", "fraction", "fractions", "дроби", "дробью", "дробях", "дробями", "дробі", "дробом", "fracción", "fracciones"]
+
+    /// "1/16" (also 1/2 … 1/64) or a word like "fractions" (= 1/16) at the end of the line.
+    private func fracSpec(at k: Int) -> (Int, Int)? {
+        let tk = at(k)
+        if tk.kind == .ident, Parser.fracWords.contains(tk.text.lowercased()), at(k + 1).kind == .eof { return (16, 1) }
+        guard tk.kind == .num, tk.num == 1, isOp(at(k + 1), "/"), at(k + 2).kind == .num, at(k + 3).kind == .eof else { return nil }
+        let d = Int(at(k + 2).num)
+        guard Double(d) == at(k + 2).num, [2, 4, 8, 16, 32, 64].contains(d) else { return nil }
+        return (d, 3)
     }
 
     private func parseExpr() throws -> Value {
@@ -514,8 +533,9 @@ final class Parser {
                 i += 1
                 return Value(o.value)
             }
-            i += 1
-            return Value(tok.num)
+            let mx = mixedNumber(at: i)
+            i += mx.1
+            return Value(mx.0)
         case .lparen:
             i += 1
             let v = try parseConversion()
@@ -751,21 +771,35 @@ final class Parser {
         return v
     }
 
+    /// Mixed number: "2 3/4", "5′ 10 1/2″" (whole, space, fraction without spaces) → (2.75, 4 tokens).
+    private func mixedNumber(at j: Int) -> (Double, Int) {
+        let w = at(j)
+        let a = at(j + 1), sl = at(j + 2), b = at(j + 3)
+        if w.kind == .num, w.num >= 0, w.num == w.num.rounded(), a.kind == .num, a.spaceBefore,
+           isOp(sl, "/"), !sl.spaceBefore, b.kind == .num, !b.spaceBefore,
+           a.num > 0, b.num > a.num, a.num == a.num.rounded(), b.num == b.num.rounded() {
+            return (w.num + a.num / b.num, 4)
+        }
+        return (w.num, 1)
+    }
+
     /// "8 h 35 min", "1 day 2 h": add following number+unit of the same kind.
     private func compoundUnits(_ input: Value) throws -> Value {
         var v = input
         while cur.kind == .num, let u = v.unit, [UnitDim.time, .length, .mass].contains(u.dim) {
-            var mm = matchUnit(at: i + 1)
+            let mx = mixedNumber(at: i)
+            let ui = i + mx.1
+            var mm = matchUnit(at: ui)
             // "1 h 30 m": after hours "m" means minutes
-            if let x = mm, u.dim == .time, x.0.dim != .time, at(i + 1).text == "m", let minute = reg.lookup("min") { mm = (minute, 1) }
+            if let x = mm, u.dim == .time, x.0.dim != .time, at(ui).text == "m", let minute = reg.lookup("min") { mm = (minute, 1) }
             // "5 ft 10 in in cm": "in" is the unit when a conversion word or the end follows.
-            let after = at(i + 1 + (mm?.1 ?? 1))
-            let convHere = Parser.convWords.contains(at(i + 1).text.lowercased())
+            let after = at(ui + (mm?.1 ?? 1))
+            let convHere = Parser.convWords.contains(at(ui).text.lowercased())
                 && !(after.kind == .eof || (after.kind == .ident && Parser.convWords.contains(after.text.lowercased())))
             guard let m = mm, m.0.dim == u.dim, !convHere else { break }
-            let n = cur.num
-            mark(i + 1, i + m.1, .unit)
-            i += 1 + m.1
+            let n = mx.0
+            mark(ui, ui + m.1 - 1, .unit)
+            i = ui + m.1
             v = try addSub(v, Value(n, unit: m.0), false)
         }
         return v
