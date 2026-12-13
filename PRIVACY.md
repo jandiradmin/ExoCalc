@@ -2,6 +2,8 @@
 
 _Last updated: December 6, 2026 · ExoCalc for iPhone, iPad, Mac and Windows_
 
+Web version, also covering the Google Sheets add-on: https://exokey.top/exocalc/privacy/ · Terms: https://exokey.top/exocalc/terms/
+
 ## English
 
 **ExoCalc does not collect, store or share any personal data.** There are no accounts, no analytics, no ads and no tracking.
