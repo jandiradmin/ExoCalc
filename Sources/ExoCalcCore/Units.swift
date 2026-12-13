@@ -89,7 +89,7 @@ private let unitDefs: [Def] = [
     d("kg", .mass, 1, ["kilogram", "kilograms", "kilo", "kilos", "кг", "килограмм", "килограммов", "килограмма", "кило", "кілограм", "кілограмів", "kilogramo", "kilogramos", "kilogramme", "kilogrammes"]),
     d("t", .mass, 1000, ["ton", "tons", "tonne", "tonnes", "т", "тонна", "тонн", "тонны", "тонну", "tonelada", "toneladas"]),
     d("lb", .mass, 0.45359237, ["lbs", "pound", "pounds", "фунт", "фунтов", "фунта", "libra", "libras", "livre", "livres"]),
-    d("oz", .mass, 0.028349523125, ["ounce", "ounces", "унция", "унций", "унции", "onza", "onzas"]),
+    d("oz", .mass, 0.028349523125, ["ounce", "ounces", "унция", "унций", "унции", "унція", "унцій", "унції", "унціях", "onza", "onzas"]),
     d("st", .mass, 6.35029318, ["stone", "stones"]),
     d("ct", .mass, 0.0002, ["carat", "carats", "карат", "карата"]),
 
