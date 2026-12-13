@@ -307,4 +307,5 @@ private let strings: [String: (String, String, String, String, String)] = [
     "kgArea": ("площадь", "area", "площа", "área", "surface"),
     "kgData": ("данные", "data", "дані", "datos", "données"),
     "kgOther": ("разное", "other", "інше", "otros", "autres"),
+    "kgFrac": ("дроби", "fractions", "дроби", "fracciones", "fractions"),
 ]

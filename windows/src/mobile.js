@@ -8,17 +8,19 @@ import { tr, L10n } from "./engine.js";
 const GROUPS = [
   ["kgMoney", "USD", ["EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY"]],
   ["kgCrypto", "BTC", ["ETH", "USDT", "SOL", "TON", "DOGE"]],
-  ["kgLength", "km", ["m", "cm", "mm", "mi", "yd", "ft", "inch"]],
+  ["kgLength", "mm", ["cm", "m", "km", "inch", "ft", "yd", "mi"]],
   ["kgMass", "kg", ["g", "t", "lb", "oz"]],
   ["kgVolume", "l", ["ml", "m³", "gal", "qt", "pt", "cup"]],
   ["kgTime", "h", ["min", "s", "day", "week", "month", "year"]],
   ["kgSpeed", "km/h", ["m/s", "mph", "kn"]],
   ["kgTemp", "°C", ["°F", "K"]],
   ["kgArea", "m²", ["km²", "ha", "acre", "ft²"]],
-  ["kgData", "GB", ["MB", "KB", "TB", "Mb", "bit"]],
-  ["kgOther", "l/100km", ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi"]],
+  // Inch fractions: "2 3/4″", "10 mm in in 1/16" (answer like a tape measure).
+  ["kgFrac", "1/16", ["1/2", "1/4", "3/4", "1/8", "3/8", "5/8", "7/8", "1/32", "″", "′"]],
+  ["kgOther", "l/100km", ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi", "GB", "MB", "KB", "TB", "Mb", "bit"]],
 ];
-const SYMBOLS = new Set(["$", "€", "₴", "£", "¥"]);
+const FRAC = GROUPS.find((g) => g[0] === "kgFrac").slice(1).flat();
+const SYMBOLS = new Set(["$", "€", "₴", "£", "¥", "″", "′"]);
 const UNITS = new Set(GROUPS.flatMap(([, m, r]) => [m, ...r]));
 const group = (k) => GROUPS.find((g) => g[1] === k);
 
@@ -95,6 +97,12 @@ export function initMobile(o) {
   function insert(k) {
     let s = keyText(k);
     const a = ta.selectionStart, b = ta.selectionEnd, before = ta.value.slice(0, a);
+    // Inch fraction key: after a number or at the start it is an amount ("2 3/4″"),
+    // after a word it is the precision of the answer ("10 mm in in 1/16").
+    if (k.includes("/") && FRAC.includes(k)) {
+      const left = before.slice(before.lastIndexOf("\n") + 1).trimEnd();
+      if (!/[\p{L}″′)]$/u.test(left)) s += "″";
+    }
     if (s.startsWith(" ") && (/[\s(]$/.test(before) || before === "")) s = s.slice(1);
     if (s.endsWith(" ") && ta.value[b] === " ") s = s.slice(0, -1);
     o.replace(a, b, s);
@@ -287,14 +295,14 @@ export function initMobile(o) {
     const sep = o.decimal() === "," ? "," : ".";
     const c = conv();
     const rows = page === 0 ? [
-      ["7", "8", "9", "÷", "⌫"],
+      ["7", "8", "9", "÷", "%"],
       ["4", "5", "6", "×", "( )"],
-      ["1", "2", "3", "−", "%"],
+      ["1", "2", "3", "−", "⌫"],
       ["#+=", "0", sep, "+", "⏎"],
     ] : [
-      ["^", "%", "=", ":", "#", "⌫"],
-      ["USD", "BTC", "km", "kg", "l", "h"],
-      ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
+      ["^", "%", "=", ":", "#", "( )"],
+      ["USD", "BTC", "mm", "kg", "l", "h"],
+      ["km/h", "°C", "m²", "1/16", "l/100km", "⌫"],
       ["123p", c, "␣", "⏎"],
     ];
     pad.innerHTML = "";

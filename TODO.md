@@ -2,6 +2,9 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
+Done, in main (after 1.5.3):
+- [x] Phone keypad (iOS, Android): ⌫ above ⏎, % top right; length key shows mm; new key "1/16" (inch fractions, adds ″ after a number); data units (GB…) moved into "other"
+
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
 - [ ] Mirror releases v1.5.0 … v1.5.3 on git.exokey.top (needs Yan: token or web UI)

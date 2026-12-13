@@ -14,22 +14,23 @@ struct UnitGroup {
 enum AltKeys {
     static let money = UnitGroup(name: "kgMoney", main: "USD", rest: ["EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY"])
     static let crypto = UnitGroup(name: "kgCrypto", main: "BTC", rest: ["ETH", "USDT", "SOL", "TON", "DOGE"])
-    static let length = UnitGroup(name: "kgLength", main: "km", rest: ["m", "cm", "mm", "mi", "yd", "ft", "inch"])
+    static let length = UnitGroup(name: "kgLength", main: "mm", rest: ["cm", "m", "km", "inch", "ft", "yd", "mi"])
     static let mass = UnitGroup(name: "kgMass", main: "kg", rest: ["g", "t", "lb", "oz"])
     static let volume = UnitGroup(name: "kgVolume", main: "l", rest: ["ml", "m³", "gal", "qt", "pt", "cup"])
     static let time = UnitGroup(name: "kgTime", main: "h", rest: ["min", "s", "day", "week", "month", "year"])
     static let speed = UnitGroup(name: "kgSpeed", main: "km/h", rest: ["m/s", "mph", "kn"])
     static let temp = UnitGroup(name: "kgTemp", main: "°C", rest: ["°F", "K"])
     static let area = UnitGroup(name: "kgArea", main: "m²", rest: ["km²", "ha", "acre", "ft²"])
-    static let data = UnitGroup(name: "kgData", main: "GB", rest: ["MB", "KB", "TB", "Mb", "bit"])
-    static let other = UnitGroup(name: "kgOther", main: "l/100km", rest: ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi"])
+    /// Inch fractions: "2 3/4″", "10 mm in in 1/16" (answer like a tape measure).
+    static let frac = UnitGroup(name: "kgFrac", main: "1/16", rest: ["1/2", "1/4", "3/4", "1/8", "3/8", "5/8", "7/8", "1/32", "″", "′"])
+    static let other = UnitGroup(name: "kgOther", main: "l/100km", rest: ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi", "GB", "MB", "KB", "TB", "Mb", "bit"])
 
-    static let groups = [money, crypto, length, mass, volume, time, speed, temp, area, data, other]
+    static let groups = [money, crypto, length, mass, volume, time, speed, temp, area, frac, other]
 
     static func group(_ main: String) -> UnitGroup? { groups.first { $0.main == main } }
 
     /// Signs written without a space before them.
-    static let symbols: Set<String> = ["$", "€", "₴", "£", "¥"]
+    static let symbols: Set<String> = ["$", "€", "₴", "£", "¥", "″", "′"]
     /// Every unit or code on the keys.
     static let units: Set<String> = Set(groups.flatMap { $0.all })
 

@@ -529,6 +529,14 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         var piece = s
         let ns = text as NSString
         let sel = selectedRange
+        // Inch fraction key: after a number or at the start it is an amount ("2 3/4″"),
+        // after a word it is the precision of the answer ("10 mm in in 1/16").
+        if s.contains("/"), AltKeys.frac.all.contains(s.trimmingCharacters(in: .whitespaces)) {
+            let lineStart = ns.lineRange(for: NSRange(location: sel.location, length: 0)).location
+            let left = ns.substring(with: NSRange(location: lineStart, length: sel.location - lineStart))
+                .trimmingCharacters(in: .whitespaces)
+            if let last = left.last, last.isLetter || last == "″" || last == "′" || last == ")" {} else { piece += "″" }
+        }
         let before: Character? = sel.location > 0 ? Character(ns.substring(with: NSRange(location: sel.location - 1, length: 1))) : nil
         let afterLoc = sel.location + sel.length
         let after: Character? = afterLoc < ns.length ? Character(ns.substring(with: NSRange(location: afterLoc, length: 1))) : nil
@@ -973,14 +981,14 @@ final class NumPad: UIInputView {
         let sep = target?.model?.decimalSeparator == "," ? "," : "."
         let conv = AltKeys.convWord
         let rows: [[String]] = page == 0 ? [
-            ["7", "8", "9", "÷", "⌫"],
+            ["7", "8", "9", "÷", "%"],
             ["4", "5", "6", "×", "( )"],
-            ["1", "2", "3", "−", "%"],
+            ["1", "2", "3", "−", "⌫"],
             ["#+=", "0", sep, "+", "⏎"],
         ] : [
-            ["^", "%", "=", ":", "#", "⌫"],
-            ["USD", "BTC", "km", "kg", "l", "h"],
-            ["km/h", "°C", "m²", "GB", "l/100km", "( )"],
+            ["^", "%", "=", ":", "#", "( )"],
+            ["USD", "BTC", "mm", "kg", "l", "h"],
+            ["km/h", "°C", "m²", "1/16", "l/100km", "⌫"],
             ["123", conv, "␣", "⏎"],
         ]
         if compact && page == 0 {
@@ -1020,8 +1028,8 @@ final class NumPad: UIInputView {
     /// iPhone held sideways: the digits stay a normal-width block in the middle,
     /// the free sides get the most used extras (units on the left, words and signs on the right).
     private func buildWide(center: [[String]], conv: String) {
-        let left: [[String]] = [["USD", "BTC"], ["km", "kg"], ["l", "h"], ["km/h", "°C"]]
-        let right: [[String]] = [["m²", "GB"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
+        let left: [[String]] = [["USD", "BTC"], ["mm", "kg"], ["l", "h"], ["km/h", "°C"]]
+        let right: [[String]] = [["m²", "1/16"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)
             let c = keyRow(center[i], spacing: 5)
@@ -1040,7 +1048,7 @@ final class NumPad: UIInputView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func key(_ k: String) -> UIButton {
-        let isDigit = (k.first?.isNumber == true && k != "123") || k == "." || k == ","
+        let isDigit = (k.first?.isNumber == true && k != "123" && !AltKeys.units.contains(k)) || k == "." || k == ","
         let small = compact
         let kind = KeyKind.of(k)
         var cfg = UIButton.Configuration.filled()
