@@ -88,6 +88,7 @@ struct SettingsView: View {
                 Toggle(tr("alwaysOnTop"), isOn: $s.alwaysOnTop)
                 Toggle(tr("showHints"), isOn: $s.showHints)
                 Toggle(tr("lastLines"), isOn: $s.lastLinesOnly).help(tr("lastLinesHint"))
+                Toggle(tr("askBeforeClear"), isOn: $s.askBeforeClear)
                 if LoginItem.supported {
                     Toggle(tr("launchAtLogin"), isOn: Binding(
                         get: { ui.launchAtLogin },

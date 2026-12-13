@@ -178,3 +178,10 @@ body.mobile { --size: 17px; --rescol: 120px; --pad: 12px; font-size: 15px; -webk
 .pop div.sel { background: #5b8def; border-radius: 8px; }
 #pad .key.long { font-size: 16px; }
 #pad .key.xlong { font-size: 13px; }
+
+/* Clear Sheet confirmation */
+#ask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#ask .box { width: min(360px, calc(100% - 32px)); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+#ask .box p { margin: 6px 0 12px; }
+#ask label { display: flex; align-items: center; gap: 6px; }
+#ask .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

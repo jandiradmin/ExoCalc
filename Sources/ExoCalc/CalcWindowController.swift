@@ -474,7 +474,24 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         DispatchQueue.main.async { [weak self] in self?.textView.scrollCaretWithAir(keepLast: true) }
     }
 
+    /// Asks first (with "Don't ask again"), unless turned off in Settings.
     @objc func clearSheet(_ sender: Any?) {
+        guard AppSettings.shared.askBeforeClear, !textView.string.isEmpty else { clearNow(); return }
+        let a = NSAlert()
+        a.messageText = tr("clearSheet")
+        a.informativeText = tr("clearConfirm")
+        a.addButton(withTitle: tr("clearSheet"))
+        a.addButton(withTitle: tr("cancel"))
+        a.showsSuppressionButton = true
+        a.suppressionButton?.title = tr("dontAskAgain")
+        a.beginSheetModal(for: window) { [weak self] r in
+            guard r == .alertFirstButtonReturn else { return }
+            if a.suppressionButton?.state == .on { AppSettings.shared.askBeforeClear = false }
+            self?.clearNow()
+        }
+    }
+
+    func clearNow() {
         for idx in 0..<textView.results.count { recordHistory(line: idx) }
         let len = (textView.string as NSString).length
         let all = NSRange(location: 0, length: len)

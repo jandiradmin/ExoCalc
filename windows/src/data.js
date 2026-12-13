@@ -931,6 +931,20 @@ export const STRINGS = {
   "Preguntar antes de borrar la hoja",
   "Demander avant d’effacer la feuille"
  ],
+ "dontAskAgain": [
+  "Больше не спрашивать",
+  "Don't ask again",
+  "Більше не питати",
+  "No volver a preguntar",
+  "Ne plus demander"
+ ],
+ "cancel": [
+  "Отмена",
+  "Cancel",
+  "Скасувати",
+  "Cancelar",
+  "Annuler"
+ ],
  "trimZeros": [
   "Убирать лишние нули (2.50 → 2.5)",
   "Trim trailing zeros (2.50 → 2.5)",

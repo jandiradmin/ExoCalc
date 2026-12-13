@@ -2,6 +2,9 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
+Done, in main:
+- [x] Mac and Windows: Clear Sheet asks first, with "Don't ask again"; switch "Ask before clearing the sheet" in Settings
+
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
 - [ ] Mirror releases v1.5.0, v1.5.1 and v1.5.2 on git.exokey.top (needs Yan: token or web UI)

@@ -56,7 +56,7 @@ let statusUntil = 0;
 
 const settings = {
   language: "", decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true,
-  fontFamily: "", fontSize: 15, hotkey: "Ctrl+Alt+C", useNBU: true, showHints: true, lastLinesOnly: false,
+  fontFamily: "", fontSize: 15, hotkey: "Ctrl+Alt+C", useNBU: true, showHints: true, lastLinesOnly: false, askBeforeClear: true,
   alwaysOnTop: false, hideOnBlur: false, dateFormat: "dmy",
 };
 
@@ -336,6 +336,32 @@ function insertLine(s) {
   if (ta.value.length && !ta.value.endsWith("\n")) text = "\n" + s;
   replaceRange(ta.value.length, ta.value.length, text);
   ensureCaretVisible();
+}
+
+/** Asks first (with "Don't ask again"), unless turned off in Settings. */
+function askClear() {
+  if (!settings.askBeforeClear || !ta.value) { clearSheet(); return; }
+  const d = document.createElement("div");
+  d.id = "ask";
+  d.innerHTML = `<div class="box"><b>${esc(tr("clearSheet"))}</b><p class="muted">${esc(tr("clearConfirm"))}</p>
+    <label><input type="checkbox" id="askNo"> ${esc(tr("dontAskAgain"))}</label>
+    <div class="btns"><button class="btn" id="askCancel">${esc(tr("cancel"))}</button><button class="btn primary" id="askOk">${esc(tr("clearSheet"))}</button></div></div>`;
+  document.body.appendChild(d);
+  const close = () => { d.remove(); ta.focus(); };
+  const ok = () => {
+    if (d.querySelector("#askNo").checked) { settings.askBeforeClear = false; saveSettings(); }
+    close();
+    clearSheet();
+  };
+  d.querySelector("#askCancel").onclick = close;
+  d.querySelector("#askOk").onclick = ok;
+  d.addEventListener("click", (e) => { if (e.target === d) close(); });
+  d.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    if (e.key === "Enter" && e.target.id !== "askCancel") { e.preventDefault(); ok(); }
+  });
+  d.querySelector("#askOk").focus();
 }
 
 function clearSheet() {
@@ -665,6 +691,7 @@ function renderSettings(body) {
     ${chk("sTop", tr("alwaysOnTop"), s.alwaysOnTop)}
     ${chk("sBlur", tr("hideOnDeactivate"), s.hideOnBlur)}</div>
     ${chk("sHints", tr("showHints"), s.showHints)}
+    ${chk("sAsk", tr("askBeforeClear"), s.askBeforeClear)}
     ${chk("sLast", tr("lastLines"), s.lastLinesOnly)}
     <p class="muted">${esc(tr("lastLinesHint"))}</p>
     <div class="group">${esc(tr("numbers"))}</div>
@@ -705,6 +732,7 @@ function renderSettings(body) {
   $("sTop").onchange = (e) => { s.alwaysOnTop = e.target.checked; P.setAlwaysOnTop(s.alwaysOnTop); saveSettings(); };
   $("sBlur").onchange = (e) => { s.hideOnBlur = e.target.checked; saveSettings(); };
   $("sHints").onchange = (e) => { s.showHints = e.target.checked; changed(); };
+  $("sAsk").onchange = (e) => { s.askBeforeClear = e.target.checked; changed(); };
   $("sLast").onchange = (e) => { s.lastLinesOnly = e.target.checked; changed(); updateAir(); };
   $("sAuto").onchange = (e) => { P.setAutostart(e.target.checked).catch(() => { e.target.checked = !e.target.checked; }); };
   $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); pins.clearRates(); changed(); $("sRates").textContent = ratesStatusText(); };
@@ -835,7 +863,7 @@ document.addEventListener("keydown", (e) => {
   if (ctrl && e.shiftKey && e.code === "KeyC") { e.preventDefault(); copyLine(currentLine(), true); return; }
   if (ctrl && e.shiftKey && e.code === "KeyA") { e.preventDefault(); copyAll(); return; }
   if (ctrl && e.shiftKey && e.code === "KeyE") { e.preventDefault(); closePanel(); insertLine("\n" + welcomeText()); return; }
-  if (ctrl && (k === "k" || k === "K") && !e.shiftKey) { e.preventDefault(); clearSheet(); return; }
+  if (ctrl && (k === "k" || k === "K") && !e.shiftKey) { e.preventDefault(); askClear(); return; }
   if (ctrl && (k === "=" || k === "+")) { e.preventDefault(); settings.fontSize = Math.min(40, settings.fontSize + 1); applySettings(); saveSettings(); return; }
   if (ctrl && k === "-") { e.preventDefault(); settings.fontSize = Math.max(10, settings.fontSize - 1); applySettings(); saveSettings(); return; }
   if (ctrl && k === "0") { e.preventDefault(); settings.fontSize = 15; applySettings(); saveSettings(); return; }
