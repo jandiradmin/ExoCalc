@@ -98,16 +98,24 @@ export class RateStore {
     this.updated = obj.updated || null; this.nbuDate = obj.nbuDate || null;
     this.rebuild();
   }
+  /** Rate sources, in the order `ingest` takes them: world rates, NBU, CoinGecko, Coinbase (backup crypto). */
+  static sources() {
+    const ids = [...new Set(Object.values(CRYPTO_IDS))].sort().join(",");
+    return [
+      "https://open.er-api.com/v6/latest/USD",
+      "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",
+      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`,
+      "https://api.coinbase.com/v2/exchange-rates?currency=USD",
+    ];
+  }
   /** fetchJSON(url) → parsed JSON or null. Returns true if anything was updated. */
   async refresh(fetchJSON) {
     this.lastAttempt = Date.now();
-    const ids = [...new Set(Object.values(CRYPTO_IDS))].sort().join(",");
-    const [m, n, c, cb] = await Promise.all([
-      fetchJSON("https://open.er-api.com/v6/latest/USD").catch(() => null),
-      fetchJSON("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json").catch(() => null),
-      fetchJSON(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`).catch(() => null),
-      fetchJSON("https://api.coinbase.com/v2/exchange-rates?currency=USD").catch(() => null),
-    ]);
+    const [m, n, c, cb] = await Promise.all(RateStore.sources().map((u) => fetchJSON(u).catch(() => null)));
+    return this.ingest(m, n, c, cb);
+  }
+  /** Takes the answers of the four rate sources (null where one failed). Returns true if anything was updated. */
+  ingest(m, n, c, cb) {
     let ok = false;
     if (m && m.rates && Object.keys(m.rates).length) { this.market = m.rates; ok = true; }
     if (Array.isArray(n) && n.length) {

@@ -44,7 +44,7 @@ async fn fetch_json(url: String) -> Result<String, String> {
     }
     tauri::async_runtime::spawn_blocking(move || {
         ureq::get(&url)
-            .set("User-Agent", "ExoCalc/1.4")
+            .set("User-Agent", "ExoCalc/1.5")
             .timeout(Duration::from_secs(15))
             .call()
             .map_err(|e| e.to_string())?
