@@ -36,6 +36,8 @@ final class CalcModel: ObservableObject {
     @Published var useNBU: Bool { didSet { d.set(useNBU, forKey: "useNBU"); if rates.useNBU != useNBU { rates.useNBU = useNBU; pins.clearRates() }; settingsChanged() } }
     /// Show only the last 20 lines when coming back; older ones are above, scroll up to see them.
     @Published var lastLinesOnly: Bool { didSet { d.set(lastLinesOnly, forKey: "lastLinesOnly"); editor?.updateAir() } }
+    /// Confirmation before "Clear Sheet"; "don't ask again" in the dialog turns it off.
+    @Published var askBeforeClear: Bool { didSet { d.set(askBeforeClear, forKey: "askBeforeClear") } }
     @Published var fontSize: Double { didSet { d.set(fontSize, forKey: "fontSize"); editor?.applyFont() } }
     @Published var language: String {
         didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged(); editor?.rebuildKeys() }
@@ -69,6 +71,7 @@ final class CalcModel: ObservableObject {
         useNBU = d.bool(forKey: "useNBU")
         fontSize = d.double(forKey: "fontSize")
         lastLinesOnly = d.bool(forKey: "lastLinesOnly")
+        askBeforeClear = d.object(forKey: "askBeforeClear") as? Bool ?? true
         let lang = d.string(forKey: "language") ?? ""
         language = lang
         L10n.lang = L10n.resolve(lang)

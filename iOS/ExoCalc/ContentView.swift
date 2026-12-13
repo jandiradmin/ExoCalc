@@ -34,7 +34,7 @@ struct ContentView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     // Quick clear; always asks first (same dialog as the menu item).
-                    Button { confirmClear = true } label: {
+                    Button { askClear() } label: {
                         // Same circle as "?" and "…", only red.
                         // Filled, so it reads as a calculator key and not as "©".
                         Image(systemName: "c.circle.fill")
@@ -52,7 +52,7 @@ struct ContentView: View {
                         Button { model.startDemo() } label: { Label(tr("demoTitle"), systemImage: "play.circle") }
                         Button { model.refreshRates() } label: { Label(tr("refreshNow"), systemImage: "arrow.clockwise") }
                         Divider()
-                        Button(role: .destructive) { confirmClear = true } label: { Label(tr("clearSheet"), systemImage: "trash") }
+                        Button(role: .destructive) { askClear() } label: { Label(tr("clearSheet"), systemImage: "trash") }
                     } label: { Image(systemName: "ellipsis.circle") }
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .keyboardShortcut(",", modifiers: .command)
@@ -60,6 +60,7 @@ struct ContentView: View {
             }
             .confirmationDialog(tr("clearSheet"), isPresented: $confirmClear, titleVisibility: .visible) {
                 Button(tr("clearSheet"), role: .destructive) { model.clearSheet() }
+                Button(tr("clearDontAsk"), role: .destructive) { model.askBeforeClear = false; model.clearSheet() }
             } message: {
                 Text(tr("clearConfirm"))
             }
@@ -75,6 +76,10 @@ struct ContentView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { model.startDemo() }
             }
         }
+    }
+
+    private func askClear() {
+        if model.askBeforeClear { confirmClear = true } else { model.clearSheet() }
     }
 
     private var statusBar: some View {
@@ -234,6 +239,7 @@ struct SettingsSheet: View {
                         Text("Español").tag("es")
                         Text("Français").tag("fr")
                     }
+                    Toggle(tr("askBeforeClear"), isOn: $m.askBeforeClear)
                 }
                 Section {
                     Toggle(tr("icloudSync"), isOn: Binding(get: { m.icloudSync }, set: { m.icloudSync = $0 }))
