@@ -68,8 +68,8 @@ npx tauri android build --apk --target aarch64
 - `sheets/`: `=EXOCALC(…)` custom functions (Apps Script). `node sheets/build.mjs` makes `sheets/dist/ExoCalc.gs` = windows/src engine + `sheets/src/main.js` + help sidebar; `node sheets/test.mjs` tests it. Rebuild after engine changes; attach to releases as `ExoCalc-Sheets.gs`.
 
 ## Donations
-- Mac / Windows / Android: PayPal link, fixed in `SettingsView.swift` (`Donate`), `windows/src-tauri/src/lib.rs` (`open_donate`) and `platform.js`.
-- iOS: In-App Purchase tips (`iOS/ExoCalc/Tips.swift`, App Review 3.1.1 — no PayPal link in the iOS app). Hidden until the consumables
+- Mac / Windows / Android: Buy Me a Coffee link (buymeacoffee.com/exokey; was PayPal until 1.5.0), fixed in `SettingsView.swift` (`Donate`), `windows/src-tauri/src/lib.rs` (`open_donate`) and `platform.js`.
+- iOS: In-App Purchase tips (`iOS/ExoCalc/Tips.swift`, App Review 3.1.1 — no external donate link in the iOS app). Hidden until the consumables
   `com.jandiradmin.exocalc.tip.small|medium|large` exist in App Store Connect.
 
 ## Plans

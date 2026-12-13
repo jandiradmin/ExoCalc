@@ -59,7 +59,7 @@ async fn fetch_json(url: String) -> Result<String, String> {
 #[tauri::command]
 fn open_donate(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
-    app.opener().open_url("https://paypal.me/YanHordashevskyy", None::<&str>).map_err(|e| e.to_string())
+    app.opener().open_url("https://buymeacoffee.com/exokey", None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

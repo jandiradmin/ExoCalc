@@ -1,6 +1,6 @@
 [package]
 name = "exocalc"
-version = "1.5.0"
+version = "1.5.1"
 description = "ExoCalc — notepad calculator"
 authors = ["Yan Hordashevskyy"]
 license = "MIT"

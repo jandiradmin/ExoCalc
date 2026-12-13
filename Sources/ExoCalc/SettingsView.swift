@@ -5,7 +5,7 @@ import ExoCalcCore
 
 /// Donation page; the same link is in windows/src-tauri/src/lib.rs.
 enum Donate {
-    static func open() { NSWorkspace.shared.open(URL(string: "https://paypal.me/YanHordashevskyy")!) }
+    static func open() { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/exokey")!) }
 }
 
 struct SettingsView: View {
