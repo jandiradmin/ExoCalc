@@ -23,7 +23,7 @@ Copy these into Google Cloud Console → Google Workspace Marketplace SDK.
 - Terms of Service URL: https://exokey.top/exocalc/terms/
 - Privacy Policy URL: https://exokey.top/exocalc/privacy/
 - Support URL: https://exokey.top/feedback/?product=exocalc
-- Help URL: https://github.com/jandiradmin/ExoCalc/blob/main/sheets/README.md
+- Help URL: https://exokey.top/exocalc/sheets/
 
 OAuth consent screen (Google Auth Platform → Branding): app name ExoCalc, logo icon-128.png,
 home page https://exokey.top/exocalc/, same privacy and terms URLs, authorized domain `exokey.top`.

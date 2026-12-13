@@ -10,6 +10,8 @@ Formulas that calculate text the way ExoCalc does:
 =EXOCALC_CONVERT(B2, "CNY", "USD")   → a number from one currency to another
 ```
 
+How to use the formulas (en/uk/ru): https://exokey.top/exocalc/sheets/
+
 The file to install is [`dist/ExoCalc.gs`](dist/ExoCalc.gs) (also attached to every ExoCalc release as `ExoCalc-Sheets.gs`).
 
 ---
@@ -19,7 +21,7 @@ The file to install is [`dist/ExoCalc.gs`](dist/ExoCalc.gs) (also attached to ev
 ### Встановлення (5 хвилин, один раз на таблицю)
 1. Відкрийте таблицю → **Розширення → Apps Script**.
 2. Видаліть усе у файлі `Code.gs` і вставте весь вміст `ExoCalc.gs`. Натисніть 💾 **Зберегти**.
-3. Поверніться в таблицю й оновіть сторінку. З’явиться меню **ExoCalc**.
+3. Поверніться в таблицю й оновіть сторінку. З’явиться меню **Розширення → ExoCalc**.
 4. Перший раз, коли виберете пункт меню, Google попросить дозвіл: **Продовжити → ваш акаунт → Додатково → Перейти до проєкту (небезпечно) → Дозволити**. Попередження «неперевірений застосунок» — бо скрипт ваш власний, а не з Marketplace. Дозвіл потрібен, щоб завантажувати курси валют і показувати меню.
 
 Формули `=EXOCALC(…)` працюють одразу після кроку 2, без дозволу.
@@ -36,7 +38,7 @@ The file to install is [`dist/ExoCalc.gs`](dist/ExoCalc.gs) (also attached to ev
 
 Дати повертаються як дати, час (`18:15 - 9:40`) — як текст `8:35`, відсотки (`50%`) — як `0,5`.
 
-### Меню ExoCalc
+### Меню Розширення → ExoCalc
 - **Довідка** — бічна панель з усіма формулами та прикладами.
 - **Вставити приклади на новий аркуш** — аркуш «ExoCalc — приклади»: текст, формула й результат поруч.
 - **Оновити курси й перерахувати** — свіжі курси та перерахунок усіх формул EXOCALC у файлі.
@@ -57,7 +59,7 @@ open.er-api.com, гривня — за НБУ, крипта — CoinGecko. Зб�
 ### Install (5 minutes, once per spreadsheet)
 1. Open the spreadsheet → **Extensions → Apps Script**.
 2. Delete everything in `Code.gs` and paste the whole `ExoCalc.gs`. Click 💾 **Save**.
-3. Go back to the spreadsheet and reload the page. An **ExoCalc** menu appears.
+3. Go back to the spreadsheet and reload the page. **Extensions → ExoCalc** appears.
 4. The first time you pick a menu item, Google asks for permission: **Continue → your account → Advanced → Go to project (unsafe) → Allow**. The “unverified app” warning is there because the script is your own, not from the Marketplace. The permission is for fetching exchange rates and showing the menu.
 
 `=EXOCALC(…)` formulas work right after step 2, without any permission.
@@ -74,7 +76,7 @@ open.er-api.com, гривня — за НБУ, крипта — CoinGecko. Зб�
 
 Dates come back as dates, times (`18:15 - 9:40`) as text `8:35`, percentages (`50%`) as `0.5`.
 
-### ExoCalc menu
+### Extensions → ExoCalc menu
 - **Help** — a sidebar with all formulas and examples.
 - **Insert examples on a new sheet** — an “ExoCalc — examples” sheet: text, formula and result side by side.
 - **Refresh rates and recalculate** — fresh rates and every EXOCALC formula in the file recalculated.
@@ -95,7 +97,7 @@ Write codes: `USD`, `EUR`, `UAH`, `CNY` or `RMB`, `JPY`. Chinese notations work 
 ### Установка (5 минут, один раз на таблицу)
 1. Откройте таблицу → **Расширения → Apps Script**.
 2. Удалите всё в файле `Code.gs` и вставьте весь `ExoCalc.gs`. Нажмите 💾 **Сохранить**.
-3. Вернитесь в таблицу и обновите страницу. Появится меню **ExoCalc**.
+3. Вернитесь в таблицу и обновите страницу. Появится меню **Расширения → ExoCalc**.
 4. Первый раз, когда выберете пункт меню, Google попросит разрешение: **Продолжить → ваш аккаунт → Дополнительно → Перейти к проекту (небезопасно) → Разрешить**. Предупреждение «непроверенное приложение» — потому что скрипт ваш собственный, а не из Marketplace. Разрешение нужно, чтобы загружать курсы и показывать меню.
 
 Формулы `=EXOCALC(…)` работают сразу после шага 2, без разрешения.
@@ -112,7 +114,7 @@ Write codes: `USD`, `EUR`, `UAH`, `CNY` or `RMB`, `JPY`. Chinese notations work 
 
 Даты возвращаются датами, время (`18:15 - 9:40`) — текстом `8:35`, проценты (`50%`) — как `0,5`.
 
-### Меню ExoCalc
+### Меню Розширення → ExoCalc
 - **Справка** — боковая панель со всеми формулами и примерами.
 - **Вставить примеры на новый лист** — лист «ExoCalc — примеры»: текст, формула и результат рядом.
 - **Обновить курсы и пересчитать** — свежие курсы и пересчёт всех формул EXOCALC в файле.
