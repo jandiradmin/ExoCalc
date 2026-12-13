@@ -2,15 +2,13 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
-Done, in main (after 1.5.3):
-- [x] Phone keypad (iOS, Android): ⌫ above ⏎, % top right; length key shows mm; new key "1/16" (inch fractions, adds ″ after a number); data units (GB…) moved into "other"
-
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
-- [ ] Mirror releases v1.5.0 … v1.5.3 on git.exokey.top (needs Yan: token or web UI)
+- [ ] Mirror releases v1.5.0 … v1.5.4 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
 
+1.5.4 (released 2026-12-13): phone keypad — ⌫ above Enter, mm key, inch fraction key 1/16, data units in "other"; iOS 1.2 (21).
 1.5.3 (released 2026-12-13): inch fractions (2 3/4", in in 1/16, дробью), Mac/Windows clear confirmation with "don't ask again", help examples.
 1.5.2 (released 2026-12-13): 4 empty rows under the caret, setting "last 20 lines", back after a minute → new line + digits keypad; iOS "clear and don't ask again" + setting. Not yet tried on devices.
 1.5.1 (released 2026-12-13): feet and inches ("in ft in", "lb oz"), fix "in ft+in", donate → Buy Me a Coffee, Sheets menu under Extensions; pages /exocalc/sheets, /privacy, /terms.
