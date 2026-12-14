@@ -1057,6 +1057,12 @@ final class Parser {
     }
 
     private func power(_ b: Value, _ e: Value) throws -> Value {
+        // "2^10 kg": the unit belongs to the whole power, (2^10) kg.
+        if let eu = e.unit, b.unit == nil, !b.isPercent, !e.isPercent, b.kind == .plain, e.kind == .plain {
+            let r = pow(b.num, e.num)
+            if r.isNaN { throw CalcError(tr("noReal")) }
+            return Value(r, unit: eu)
+        }
         if e.unit != nil || e.isPercent { throw CalcError(tr("powNum")) }
         if let u = b.unit {
             if u.dim == .length && (e.num == 2 || e.num == 3) {
