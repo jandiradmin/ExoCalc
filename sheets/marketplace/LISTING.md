@@ -46,6 +46,7 @@ Formulas:
 • =EXOCALC_UNIT("70 kg in lb") — the unit of the result: lb
 • =EXOCALC_CONVERT(B2; "CNY"; "USD") — convert a cell from one currency or unit to another
 • =EXOCALC_LINES(A2:A20) — a column works like an ExoCalc sheet, with variables, prev and sum
+• =EXOCALC_WORDS(B2) — a number in words; =EXOCALC_MONEYWORDS(B2; "UAH") — an amount in words, as in invoices (English, Ukrainian, Russian)
 
 What it understands:
 • 160+ currencies and crypto (BTC, ETH, USDT…), codes, signs and names: $, €, ₴, ¥, RMB, 元, 万元

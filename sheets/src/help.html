@@ -18,6 +18,8 @@ table { border-collapse: collapse; width: 100%; } td { padding: 3px 0; vertical-
 <tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результата: «USD»</td></tr>
 <tr><td><code>=EXOCALC_CONVERT(B2; "CNY"; "USD")</code></td><td>число из ячейки из одной валюты в другую</td></tr>
 <tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>столбец как лист ExoCalc: переменные, <code>итого</code></td></tr>
+<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число прописью: «Одна тысяча двести тридцать четыре»</td></tr>
+<tr><td><code>=EXOCALC_MONEYWORDS(B2; "UAH")</code></td><td>сумма прописью: «… гривны 56 копеек». Валюты: UAH, USD, EUR, GBP, PLN; язык — третьим параметром: "ru", "uk", "en"</td></tr>
 </table>
 <h3>Что понимает</h3>
 <table>
@@ -46,6 +48,8 @@ table { border-collapse: collapse; width: 100%; } td { padding: 3px 0; vertical-
 <tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результату: «USD»</td></tr>
 <tr><td><code>=EXOCALC_CONVERT(B2; "CNY"; "USD")</code></td><td>число з клітинки з однієї валюти в іншу</td></tr>
 <tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>стовпець як аркуш ExoCalc: змінні, <code>разом</code></td></tr>
+<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число словами: «Одна тисяча двісті тридцять чотири»</td></tr>
+<tr><td><code>=EXOCALC_MONEYWORDS(B2; "UAH")</code></td><td>сума словами: «… гривні 56 копійок». Валюти: UAH, USD, EUR, GBP, PLN; мова — третім параметром: "uk", "ru", "en"</td></tr>
 </table>
 <h3>Що розуміє</h3>
 <table>
@@ -74,6 +78,8 @@ table { border-collapse: collapse; width: 100%; } td { padding: 3px 0; vertical-
 <tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>code of the result: “USD”</td></tr>
 <tr><td><code>=EXOCALC_CONVERT(B2, "CNY", "USD")</code></td><td>a number from one currency to another</td></tr>
 <tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>a column like an ExoCalc sheet: variables, <code>sum</code></td></tr>
+<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>number in words: “One thousand two hundred thirty-four”</td></tr>
+<tr><td><code>=EXOCALC_MONEYWORDS(B2; "USD")</code></td><td>amount in words: “… dollars and 56 cents”. Currencies: UAH, USD, EUR, GBP, PLN; language as the 3rd argument: "en", "uk", "ru"</td></tr>
 </table>
 <h3>What it understands</h3>
 <table>

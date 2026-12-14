@@ -36,7 +36,7 @@ enum AltKeys {
 
     /// Alternatives for a key. `bar`: the key row over the text keyboard, where every sign has its own key.
     static func of(_ k: String, sep: String, bar: Bool = false) -> [String] {
-        if let g = group(k) { return g.rest }
+        if let g = group(k) { return g.all }   // the key itself first, selected
         switch k {
         case "0": return ["00", "000"]
         case "÷": return bar ? [] : [":"]

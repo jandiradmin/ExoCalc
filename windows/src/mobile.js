@@ -32,7 +32,7 @@ const WORDS = () => new Set([conv(), ofWord(), atWord()]);
 /** Alternatives behind a long press. `bar`: the strip over the text keyboard, where every sign has its own key. */
 function alts(k, bar) {
   const g = group(k);
-  if (g) return g[2];
+  if (g) return [g[1], ...g[2]];   // the key itself first, selected
   switch (k) {
     case "0": return ["00", "000"];
     case "÷": return bar ? [] : [":"];
@@ -300,9 +300,9 @@ export function initMobile(o) {
       ["1", "2", "3", "−", "⌫"],
       ["#+=", "0", sep, "+", "⏎"],
     ] : [
-      ["^", "%", "=", ":", "#", "( )"],
-      ["USD", "BTC", "mm", "kg", "l", "h"],
-      ["km/h", "°C", "m²", "1/16", "l/100km", "⌫"],
+      ["^", "%", "USD", "BTC", "mm", "kg"],
+      ["=", ":", "l", "h", "km/h", "°C"],
+      ["#", "( )", "m²", "1/16", "l/100km", "⌫"],
       ["123p", c, "␣", "⏎"],
     ];
     pad.innerHTML = "";

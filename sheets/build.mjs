@@ -15,6 +15,7 @@ const out = [
   "const EXO_HELP_HTML = " + JSON.stringify(read("src/help.html")) + ";",
   "",
   read("src/main.js"),
+  read("src/words.js"),
 ].join("\n");
 mkdirSync(new URL("dist/", here), { recursive: true });
 writeFileSync(new URL("dist/ExoCalc.gs", here), out);

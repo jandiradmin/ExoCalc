@@ -2,6 +2,13 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
+Next release 1.5.6 (all together, when Yan says):
+- [x] 2^10 kg = (2^10) kg
+- [x] Phone keypad page 2: gray keys left (^ % = : # ( )), colored right, ⌫ and the bottom row unchanged
+- [x] Long press on a unit key: the key's own unit first and selected (kg, mm…)
+- [x] Sheets only: =EXOCALC_WORDS (number in words) and =EXOCALC_MONEYWORDS (UAH, USD, EUR, GBP, PLN) in en/uk/ru
+- [ ] At release: site guide exokey.top/exocalc/sheets/ — add the two formulas; new Apps Script version for the Marketplace
+
 To do:
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
 - [ ] Mirror releases v1.5.0 … v1.5.5 on git.exokey.top (needs Yan: token or web UI)

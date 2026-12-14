@@ -74,5 +74,31 @@ try { ru.EXOCALC("abc def"); } catch (e) { msg = e.message; }
 check("ru error message", /[а-я]/.test(msg), true);
 check("cache shared", fetches, 2);
 
+const uk = make("uk_UA");
+check("words uk", uk.EXOCALC_WORDS(1234), "Одна тисяча двісті тридцять чотири");
+check("words uk 2", uk.EXOCALC_WORDS(2002002), "Два мільйони дві тисячі два");
+check("words uk frac", uk.EXOCALC_WORDS(2.5), "Дві цілих п'ять десятих");
+check("words uk 21.05", uk.EXOCALC_WORDS(21.05), "Двадцять одна ціла п'ять сотих");
+check("money uk", uk.EXOCALC_MONEYWORDS(1234.56), "Одна тисяча двісті тридцять чотири гривні 56 копійок");
+check("money uk 1", uk.EXOCALC_MONEYWORDS(1.01), "Одна гривня 01 копійка");
+check("money uk 11", uk.EXOCALC_MONEYWORDS(11), "Одинадцять гривень 00 копійок");
+check("money uk usd", uk.EXOCALC_MONEYWORDS(22, "USD"), "Двадцять два долари 00 центів");
+check("money uk expr", uk.EXOCALC_MONEYWORDS("100 eur in uah"), "Вісім тисяч гривень 00 копійок");
+check("money range", uk.EXOCALC_MONEYWORDS([[5], [""]], "", "ru"), [["Пять гривен 00 копеек"], [""]]);
+check("words ru", ru.EXOCALC_WORDS(1000000), "Один миллион");
+check("words ru 3002", ru.EXOCALC_WORDS(3002, "ru"), "Три тысячи два");
+check("words ru frac", ru.EXOCALC_WORDS(1.25), "Одна целая двадцать пять сотых");
+check("money ru", ru.EXOCALC_MONEYWORDS(1234.56), "Одна тысяча двести тридцать четыре гривны 56 копеек");
+check("money ru usd", ru.EXOCALC_MONEYWORDS(21, "USD"), "Двадцать один доллар 00 центов");
+check("money ru pln", ru.EXOCALC_MONEYWORDS(2, "PLN"), "Два злотых 00 грошей");
+check("words en", en.EXOCALC_WORDS(1234.5), "One thousand two hundred thirty-four point five");
+check("words en zero", en.EXOCALC_WORDS(0), "Zero");
+check("words en neg", en.EXOCALC_WORDS(-15), "Minus fifteen");
+check("money en", en.EXOCALC_MONEYWORDS(1234.56), "One thousand two hundred thirty-four dollars and 56 cents");
+check("money en 1", en.EXOCALC_MONEYWORDS(1, "GBP"), "One pound and 00 pence");
+check("money en lang", en.EXOCALC_MONEYWORDS(2, "UAH", "uk"), "Дві гривні 00 копійок");
+throws("bad currency", () => en.EXOCALC_MONEYWORDS(1, "XYZ"));
+throws("bad lang", () => en.EXOCALC_WORDS(1, "de"));
+
 console.log(ok ? `✓ Sheets: all ${n} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);
