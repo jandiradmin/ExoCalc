@@ -3,8 +3,7 @@
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
 To do:
-- [ ] Marketplace: paste ExoCalc-Sheets.gs 1.5.6 into Apps Script, new Add-on deployment version
-- [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
+- [ ] Google Workspace Marketplace: submitted for review 2026-12-14 (script version 3 = 1.5.6). Wait for Google email; then add uk/ru listing languages. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
 - [ ] Mirror releases v1.5.0 … v1.5.6 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
