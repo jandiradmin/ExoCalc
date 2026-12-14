@@ -2,19 +2,14 @@
 
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
-Next release 1.5.6 (all together, when Yan says):
-- [x] 2^10 kg = (2^10) kg
-- [x] Phone keypad page 2: colored keys left, gray right (^ % = : ( ); # next to the units), ⌫ and the bottom row unchanged
-- [x] Long press on a unit key: the key's own unit first and selected (kg, mm…)
-- [x] Sheets only: =EXOCALC_WORDS (number in words) and =EXOCALC_MONEYWORDS (UAH, USD, EUR, GBP, PLN) in en/uk/ru
-- [ ] At release: site guide exokey.top/exocalc/sheets/ — add the two formulas; new Apps Script version for the Marketplace
-
 To do:
+- [ ] Marketplace: paste ExoCalc-Sheets.gs 1.5.6 into Apps Script, new Add-on deployment version
 - [ ] Google Workspace Marketplace: Cloud project, OAuth consent screen, privacy/terms pages on exokey.top, store listing (en/uk/ru), icons, screenshots, review
-- [ ] Mirror releases v1.5.0 … v1.5.5 on git.exokey.top (needs Yan: token or web UI)
+- [ ] Mirror releases v1.5.0 … v1.5.6 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
 
+1.5.6 (released 2026-12-14): 2^10 kg, keypad page 2 (units left, gray right), long press shows the key's own unit, Sheets EXOCALC_WORDS / EXOCALC_MONEYWORDS; iOS 1.2 (23).
 1.5.5 (released 2026-12-13): fractions in tape-measure order, no rates line on iOS, no USD/UAH in Settings; iOS 1.2 (22).
 1.5.4 (released 2026-12-13): phone keypad — ⌫ above Enter, mm key, inch fraction key 1/16, data units in "other"; iOS 1.2 (21).
 1.5.3 (released 2026-12-13): inch fractions (2 3/4", in in 1/16, дробью), Mac/Windows clear confirmation with "don't ask again", help examples.
