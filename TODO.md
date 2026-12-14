@@ -4,7 +4,7 @@
 
 Next release 1.5.6 (all together, when Yan says):
 - [x] 2^10 kg = (2^10) kg
-- [x] Phone keypad page 2: gray keys left (^ % = : # ( )), colored right, ⌫ and the bottom row unchanged
+- [x] Phone keypad page 2: colored keys left, gray right (^ % = : ( ); # next to the units), ⌫ and the bottom row unchanged
 - [x] Long press on a unit key: the key's own unit first and selected (kg, mm…)
 - [x] Sheets only: =EXOCALC_WORDS (number in words) and =EXOCALC_MONEYWORDS (UAH, USD, EUR, GBP, PLN) in en/uk/ru
 - [ ] At release: site guide exokey.top/exocalc/sheets/ — add the two formulas; new Apps Script version for the Marketplace
