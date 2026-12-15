@@ -62,6 +62,8 @@ Rates are downloaded from public sources and cached for 4 hours. The add-on does
 
 ExoCalc is also available as an app for Mac, Windows, iPhone, iPad and Android: exokey.top/exocalc
 
+Google Sheets™ and Google Workspace™ are trademarks of Google LLC. ExoCalc is not affiliated with or endorsed by Google.
+
 ---
 
 ## Українська
@@ -95,6 +97,8 @@ ExoCalc приносить калькулятор-блокнот у Google Та�
 
 ExoCalc також є програмою для Mac, Windows, iPhone, iPad і Android: exokey.top/exocalc
 
+Google Sheets™ і Google Workspace™ — торговельні марки Google LLC. ExoCalc не пов’язаний із Google.
+
 ---
 
 ## Русский
@@ -127,6 +131,8 @@ ExoCalc приносит калькулятор-блокнот в Google Таб�
 Курсы загружаются из публичных источников и кешируются на 4 часа. Дополнение никуда не отправляет ваши данные, в нём нет аккаунтов, рекламы и отслеживания. Бесплатно, открытый код (MIT).
 
 ExoCalc также есть в виде приложения для Mac, Windows, iPhone, iPad и Android: exokey.top/exocalc
+
+Google Sheets™ и Google Workspace™ — товарные знаки Google LLC. ExoCalc не связан с Google.
 
 ---
 

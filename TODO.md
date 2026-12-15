@@ -3,7 +3,7 @@
 ## Next release (after 1.5.1) — collecting; release only when Yan says so
 
 To do:
-- [ ] Google Workspace Marketplace: submitted for review 2026-12-14 (script version 3 = 1.5.6). Wait for Google email; then add uk/ru listing languages. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
+- [x] Google Workspace Marketplace: approved 2026-12-15 (script version 3 = 1.5.6). Next: trademark line in the listing, uk/ru listing languages, site guide → Marketplace link. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
 - [ ] Mirror releases v1.5.0 … v1.5.6 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
