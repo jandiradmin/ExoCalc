@@ -175,6 +175,62 @@ public enum Examples {
         }.joined(separator: "\n")
     }
 
+    /// Example lines of earlier versions, so an untouched example block from then is still recognised.
+    static let legacyLines: Set<String> = [
+        "600 долларов в гривнах", "100 евро в грн", "600 доларів у гривнях", "100 євро у грн",
+        "600 dólares en euros", "100 euros en dólares", "600 dollars en euros", "100 euros en dollars",
+    ]
+
+    /// The language changed: an example block on the sheet that nobody edited, in another
+    /// language, becomes `newBlock` (the examples as the app writes them now).
+    /// Everything else on the sheet stays. nil when there is nothing to change.
+    public static func retranslated(_ text: String, newBlock: String) -> String? {
+        let cur = L10n.lang
+        var sheets: [[String]] = []
+        for l in Lang.allCases { L10n.lang = l; sheets.append(welcomeLines(hotkey: nil)) }
+        L10n.lang = cur
+        return replaceExampleBlock(text, sheets: sheets, legacy: legacyLines, newBlock: newBlock)
+    }
+
+    /// A block starts at a sheet's title line, ends at a sheet's last line ("total"), and has
+    /// only example lines in between (a frozen " = answer" and the "# F1 …" hotkey line allowed).
+    static func replaceExampleBlock(_ text: String, sheets: [[String]], legacy: Set<String>, newBlock: String) -> String? {
+        func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
+        var known = legacy
+        for sh in sheets { known.formUnion(sh) }
+        let titles = Set(sheets.compactMap { $0.first }), ends = Set(sheets.compactMap { $0.last })
+        func isKnown(_ l: String) -> Bool {
+            let t = trim(l)
+            if t.isEmpty || known.contains(t) || t.hasPrefix("# F1 ") { return true }
+            if let r = t.range(of: " = ", options: .backwards) { return known.contains(trim(String(t[..<r.lowerBound]))) }
+            return false
+        }
+        let newLines = newBlock.components(separatedBy: "\n")
+        let newTitle = trim(newLines.first ?? "")
+        var lines = text.components(separatedBy: "\n")
+        var changed = false
+        var i = 0
+        while i < lines.count {
+            let t = trim(lines[i])
+            if titles.contains(t), t != newTitle {
+                var j = i + 1
+                var end: Int?
+                while j < lines.count, isKnown(lines[j]) {
+                    if ends.contains(trim(lines[j])) { end = j; break }
+                    j += 1
+                }
+                if let e = end, e - i >= 10 {
+                    lines.replaceSubrange(i...e, with: newLines)
+                    i += newLines.count
+                    changed = true
+                    continue
+                }
+            }
+            i += 1
+        }
+        return changed ? lines.joined(separator: "\n") : nil
+    }
+
     /// The expression part of a sheet line: without "// comment" and a trailing "= answer".
     public static func expression(ofLine line: String) -> String {
         var expr = line

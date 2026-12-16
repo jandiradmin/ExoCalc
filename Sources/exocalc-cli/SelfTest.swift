@@ -13,7 +13,7 @@ enum SelfTest {
             ("2^10 kg in lb", "2,257.53 lb"), ("2^3 m", "8 m"), ("10^3 g in kg", "1 kg"),
             ("2 3/4\" in mm", "69.85 mm"), ("5′ 10 1/2″ in cm", "179.07 cm"), ("5 ft 10 1/2 in in cm", "179.07 cm"), ("1 1/4 inch + 1/2 inch", "1.75 in"), ("3 1/2 * 2", "7"), ("10 mm in in 1/16", "3/8″"), ("70 mm in in 1/8", "2 3/4″"), ("25.4 mm in in 1/16", "1″"), ("1780 mm in ft in 1/16", "5′ 10 1/16″"), ("1829 mm in ft in 1/16", "6′ 0″"), ("10 mm в дюймах дробью", "3/8″"),
             ("1780 mm in ft in", "5′ 10.08″"), ("1780 mm in ft+in", "5′ 10.08″"), ("178 cm в футах и дюймах", "5′ 10.08″"), ("80 kg in lb oz", "176 lb 5.92 oz"), ("1829 mm in ft in", "6′ 0.01″"), ("100 min in h min", "1 h 40 min"), ("1780 mm in ft + 1 in", "5.92 ft"), ("1780 mm in ft", "5.84 ft"), ("5 kg in lb oz", "11 lb 0.37 oz"), ("1/2 $", "0.5 USD"),
-            ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 days"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
+            ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 дней"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
             ("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("2^10", "1,024"), ("-2^2", "-4"),
             ("10 mod 3", "1"), ("5!", "120"), ("14/105", "0.13"), ("20/72=0.2777777778", "0.28"),
             ("19,480.00+2150", "21,630"), ("800×12", "9,600"), ("800x12", "9,600"), ("320000/45", "7,111.11"),
@@ -99,9 +99,9 @@ enum SelfTest {
             ("December 12, 2026", "12.12.2026, суббота"),
             ("сегодня", "04.11.2026, среда"),
             ("завтра + 30 дней", "05.12.2026, суббота"),
-            ("31.12.2026 - сегодня", "57 days"),
-            ("31.12.2026 - today in weeks", "8.14 weeks"),
-            ("до 31.12", "57 days"),
+            ("31.12.2026 - сегодня", "57 дней"),
+            ("31.12.2026 - today in weeks", "8.14 недели"),
+            ("до 31.12", "57 дней"),
             ("31.01.2027 + 1 month", "28.02.2027, воскресенье"),
             ("14:00 Kyiv in Нью Йорк", "07:00 New York"),
             ("сьогодні + 2 тижні", "18.11.2026, среда"),
@@ -185,14 +185,38 @@ enum SelfTest {
             if got != w { ok = false; print("✗ [запятая] \(expr)\n    ожидалось: \(w)\n    получено:  \(got)") }
         }
 
-        // "год": hours in Ukrainian, a year in Russian.
+        // "год": hours in Ukrainian, a year in Russian. Day/week/month/year words in each language.
         e.settings = CalcSettings()
-        for (lang, expr, w) in [(Lang.uk, "2 год у хв", "120 min"), (.uk, "15% від 2 год", "0.3 h"), (.ru, "1 год в day", "365.24 days"), (.fr, "15% від 2 год", "0.3 h"), (.en, "2 год у хв", "120 min")] {
+        for (lang, expr, w) in [(Lang.uk, "2 год у хв", "120 min"), (.uk, "15% від 2 год", "0.3 h"), (.ru, "1 год в day", "365.24 дня"), (.fr, "15% від 2 год", "0.3 h"), (.en, "2 год у хв", "120 min"), (.en, "2 semanas en días", "14 days"), (.en, "1 day", "1 day"), (.uk, "1 тиждень в днях", "7 днів"), (.uk, "21 днів у тижнях", "3 тижні"), (.uk, "1.5 тижня у днях", "10.5 дня"), (.uk, "21 день у днях", "21 день"), (.uk, "3 роки у місяцях", "36 місяців"), (.ru, "2 недели в днях", "14 дней"), (.ru, "11 дней", "11 дней"), (.ru, "22 дня", "22 дня"), (.fr, "1.5 jour", "1.5 jour"), (.fr, "3 jours", "3 jours"), (.es, "1 año en meses", "12 meses"), (.uk, "100 h in day h", "4 дні 4 h")] {
             L10n.lang = lang
             let got = e.evaluate(expr).display ?? "ERR: \(e.evaluate(expr).error ?? "?")"
             if got != w { ok = false; print("✗ [год] \(expr)\n    ожидалось: \(w)\n    получено:  \(got)") }
         }
         L10n.lang = .ru
+
+        // An untouched example block follows the language; an edited one and the user's lines stay.
+        do {
+            L10n.lang = .uk
+            let uk = Examples.welcomeLines(hotkey: nil)
+            var legacy = uk
+            if let k = legacy.firstIndex(of: "600 usd у uah") { legacy[k] = "600 доларів у гривнях" }
+            L10n.lang = .fr
+            let fr = Examples.welcomeLines(hotkey: nil).joined(separator: "\n")
+            let mine = "rent = 500\nrent * 2"
+            var edited = uk
+            edited[3] = "14*6"
+            let checks: [(String, String?)] = [
+                (uk.joined(separator: "\n") + "\n\n" + mine, fr + "\n\n" + mine),
+                (mine + "\n" + legacy.joined(separator: "\n"), mine + "\n" + fr),
+                (uk.map { $0 == "14*5" ? "14*5 = 70" : $0 }.joined(separator: "\n"), fr),
+                (edited.joined(separator: "\n"), nil),
+                (fr, nil),
+            ]
+            for (n, (sheet, want)) in checks.enumerated() where Examples.retranslated(sheet, newBlock: fr) != want {
+                ok = false; print("✗ [примеры] случай \(n + 1)")
+            }
+            L10n.lang = .ru
+        }
 
         print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount))" : "Есть ошибки — пришлите этот вывод.")
         return ok

@@ -40,7 +40,13 @@ final class CalcModel: ObservableObject {
     @Published var askBeforeClear: Bool { didSet { d.set(askBeforeClear, forKey: "askBeforeClear") } }
     @Published var fontSize: Double { didSet { d.set(fontSize, forKey: "fontSize"); editor?.applyFont() } }
     @Published var language: String {
-        didSet { d.set(language, forKey: "language"); L10n.lang = L10n.resolve(language); settingsChanged(); editor?.rebuildKeys() }
+        didSet {
+            d.set(language, forKey: "language")
+            let was = L10n.lang
+            L10n.lang = L10n.resolve(language)
+            if L10n.lang != was { retranslateExamples() }
+            settingsChanged(); editor?.rebuildKeys()
+        }
     }
 
     /// The editor registers itself here.
@@ -252,6 +258,14 @@ final class CalcModel: ObservableObject {
             demoShown = demoTarget
             editor?.setDemoText(demoShown)
         }
+    }
+
+    /// The examples block, if nobody edited it, follows the new language.
+    private func retranslateExamples() {
+        guard !demoRunning,
+              let t = Examples.retranslated(text, newBlock: Examples.welcomeLines(hotkey: nil).joined(separator: "\n"))
+        else { return }
+        if let ed = editor { ed.replaceAll(t) } else { text = t; save() }
     }
 
     func insertExamples() {

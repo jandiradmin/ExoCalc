@@ -134,6 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.isVisible = s.showInMenuBar || !s.showInDock
         if lastLang != L10n.lang {
             lastLang = L10n.lang
+            calc.retranslateExamples()
             buildMainMenu()
             for w in [helpWindow, historyWindow] { w?.close() }
             helpWindow = nil

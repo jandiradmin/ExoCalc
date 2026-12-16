@@ -107,6 +107,11 @@ private let strings: [String: (String, String, String, String, String)] = [
     "dateOp": ("так с датой или временем нельзя", "can't do that with a date or time", "так з датою чи часом не можна", "eso no se puede hacer con una fecha u hora", "impossible avec une date ou une heure"),
     "badDate": ("неверная дата", "invalid date", "невірна дата", "fecha no válida", "date non valide"),
     "dayOff": ("({0} дн)", "({0} d)", "({0} дн)", "({0} d)", "({0} j)"),
+    // Unit words: one | few | many | fraction (see Engine.unitName).
+    "uDay": ("день|дня|дней|дня", "day|days|days|days", "день|дні|днів|дня", "día|días|días|días", "jour|jours|jours|jours"),
+    "uWeek": ("неделя|недели|недель|недели", "week|weeks|weeks|weeks", "тиждень|тижні|тижнів|тижня", "semana|semanas|semanas|semanas", "semaine|semaines|semaines|semaines"),
+    "uMonth": ("месяц|месяца|месяцев|месяца", "month|months|months|months", "місяць|місяці|місяців|місяця", "mes|meses|meses|meses", "mois|mois|mois|mois"),
+    "uYear": ("год|года|лет|года", "year|years|years|years", "рік|роки|років|року", "año|años|años|años", "an|ans|ans|ans"),
     "wd0": ("воскресенье", "Sunday", "неділя", "domingo", "dimanche"),
     "wd1": ("понедельник", "Monday", "понеділок", "lunes", "lundi"),
     "wd2": ("вторник", "Tuesday", "вівторок", "martes", "mardi"),

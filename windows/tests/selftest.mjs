@@ -22,7 +22,7 @@ const cases = [
  ["5 pieds en cm", "152.4 cm"],
  ["70 kg en libras", "154.32 lb"],
  ["3 heures en minutes", "180 min"],
- ["2 semanas en días", "14 days"],
+ ["2 semanas en días", "14 дней"],
  ["2.5 millones + 5 mil", "2,505,000"],
  ["1 kilomètre + 300 mètres en m", "1,300 m"],
  [
@@ -506,7 +506,7 @@ e.evaluate(sheet).forEach((r, i) => { count++; if (r.display !== wantSheet[i]) {
 const dt = new Engine(rates);
 dt.now = () => new Date(1793856600 * 1000);
 dt.timeZone = "America/Los_Angeles";
-for (const [expr, want] of [["12 diciembre 2026", "12.12.2026, суббота"], ["12 décembre 2026", "12.12.2026, суббота"], ["hoy", "04.11.2026, среда"], ["aujourd’hui + 1 jour", "05.11.2026, четверг"], ["mañana", "05.11.2026, четверг"], ["12:01 + 1 h", "13:01"], ["12:01:30 + 45 sec", "12:02:15"], ["23:30 + 2 h", "01:30 (+1 дн)"], ["18:15 - 9:40", "8:35"], ["9:40 - 18:15", "-8:35"], ["1:30 * 3", "4:30"], ["8 h 35 min in min", "515 min"], ["1:30 in min", "90 min"], ["15:00 Kyiv in LA", "05:00 LA"], ["12:00 UTC in Tokyo", "21:00 Tokyo"], ["now", "21:30"], ["now in Kyiv", "07:30 Kyiv (+1 дн)"], ["3pm + 30 min", "15:30"], ["11:30 pm + 1 h", "00:30 (+1 дн)"], ["12.12.2026 + 10 days", "22.12.2026, вторник"], ["2026-12-12", "12.12.2026, суббота"], ["12/31/2026", "31.12.2026, четверг"], ["12 декабря 2026", "12.12.2026, суббота"], ["December 12, 2026", "12.12.2026, суббота"], ["сегодня", "04.11.2026, среда"], ["завтра + 30 дней", "05.12.2026, суббота"], ["31.12.2026 - сегодня", "57 days"], ["31.12.2026 - today in weeks", "8.14 weeks"], ["до 31.12", "57 days"], ["31.01.2027 + 1 month", "28.02.2027, воскресенье"], ["14:00 Kyiv in Нью Йорк", "07:00 New York"], ["сьогодні + 2 тижні", "18.11.2026, среда"], ["1 day 2 h in h", "26 h"], ["23:30 + 2 h = 01:30 (+1 дн)", "01:30 (+1 дн)"], ["12:01 + 1", "ERR"], ["12.12.2026 + 1", "ERR"], ["12.13.2026", "ERR"], ["1.234.567", "1,234,567"], ["10:00:00+12:00:00", "22:00:00"], ["18:45-9:30", "9:15"], ["0:45+0:30+1:15", "2:30"], ["9:30-18:45", "-9:15"], ["36:30 + 1:30", "38:00"], ["8:30 * $25", "212.5 USD"], ["1 h 30 m in min", "90 min"], ["9:15 in h", "9.25 h"], ["9:15 + 30 min", "09:45"], ["10:00 + 18:00", "28:00"], ["7:30 / 2", "3:45"], ["9:15 + 1", "ERR"]]) {
+for (const [expr, want] of [["12 diciembre 2026", "12.12.2026, суббота"], ["12 décembre 2026", "12.12.2026, суббота"], ["hoy", "04.11.2026, среда"], ["aujourd’hui + 1 jour", "05.11.2026, четверг"], ["mañana", "05.11.2026, четверг"], ["12:01 + 1 h", "13:01"], ["12:01:30 + 45 sec", "12:02:15"], ["23:30 + 2 h", "01:30 (+1 дн)"], ["18:15 - 9:40", "8:35"], ["9:40 - 18:15", "-8:35"], ["1:30 * 3", "4:30"], ["8 h 35 min in min", "515 min"], ["1:30 in min", "90 min"], ["15:00 Kyiv in LA", "05:00 LA"], ["12:00 UTC in Tokyo", "21:00 Tokyo"], ["now", "21:30"], ["now in Kyiv", "07:30 Kyiv (+1 дн)"], ["3pm + 30 min", "15:30"], ["11:30 pm + 1 h", "00:30 (+1 дн)"], ["12.12.2026 + 10 days", "22.12.2026, вторник"], ["2026-12-12", "12.12.2026, суббота"], ["12/31/2026", "31.12.2026, четверг"], ["12 декабря 2026", "12.12.2026, суббота"], ["December 12, 2026", "12.12.2026, суббота"], ["сегодня", "04.11.2026, среда"], ["завтра + 30 дней", "05.12.2026, суббота"], ["31.12.2026 - сегодня", "57 дней"], ["31.12.2026 - today in weeks", "8.14 недели"], ["до 31.12", "57 дней"], ["31.01.2027 + 1 month", "28.02.2027, воскресенье"], ["14:00 Kyiv in Нью Йорк", "07:00 New York"], ["сьогодні + 2 тижні", "18.11.2026, среда"], ["1 day 2 h in h", "26 h"], ["23:30 + 2 h = 01:30 (+1 дн)", "01:30 (+1 дн)"], ["12:01 + 1", "ERR"], ["12.12.2026 + 1", "ERR"], ["12.13.2026", "ERR"], ["1.234.567", "1,234,567"], ["10:00:00+12:00:00", "22:00:00"], ["18:45-9:30", "9:15"], ["0:45+0:30+1:15", "2:30"], ["9:30-18:45", "-9:15"], ["36:30 + 1:30", "38:00"], ["8:30 * $25", "212.5 USD"], ["1 h 30 m in min", "90 min"], ["9:15 in h", "9.25 h"], ["9:15 + 30 min", "09:45"], ["10:00 + 18:00", "28:00"], ["7:30 / 2", "3:45"], ["9:15 + 1", "ERR"]]) {
   count++;
   const r = dt.evaluateOne(expr);
   const got = r.display ?? "ERR";
@@ -572,7 +572,7 @@ for (const [typed, want] of [["дол", "USD CAD AUD NZD HKD SGD"], ["долла
 }
 // "год": hours in Ukrainian, a year in Russian.
 e.settings = { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };
-for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", "15% від 2 год", "0.3 h"], ["ru", "1 год в day", "365.24 days"], ["fr", "15% від 2 год", "0.3 h"], ["en", "2 год у хв", "120 min"]]) {
+for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", "15% від 2 год", "0.3 h"], ["ru", "1 год в day", "365.24 дня"], ["fr", "15% від 2 год", "0.3 h"], ["en", "2 год у хв", "120 min"], ["en", "2 semanas en días", "14 days"], ["en", "1 day", "1 day"], ["uk", "1 тиждень в днях", "7 днів"], ["uk", "21 днів у тижнях", "3 тижні"], ["uk", "1.5 тижня у днях", "10.5 дня"], ["uk", "21 день у днях", "21 день"], ["uk", "3 роки у місяцях", "36 місяців"], ["ru", "2 недели в днях", "14 дней"], ["ru", "11 дней", "11 дней"], ["ru", "22 дня", "22 дня"], ["fr", "1.5 jour", "1.5 jour"], ["fr", "3 jours", "3 jours"], ["es", "1 año en meses", "12 meses"], ["uk", "100 h in day h", "4 дні 4 h"]]) {
   count++;
   L10n.lang = lang;
   const r = e.evaluateOne(expr);
@@ -580,5 +580,28 @@ for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", 
   if (got !== want) { ok = false; console.log(`✗ [год] ${expr}\n    want: ${want}\n    got:  ${got}`); }
 }
 L10n.lang = "ru";
+
+// An untouched example block follows the language; an edited one and the user's lines stay.
+{
+  const { replaceExampleBlock, LEGACY_EXAMPLE_LINES } = await import("../src/engine.js");
+  const uk = ["# Ласкаво просимо до ExoCalc!", "# F1 — довідка · Esc — сховати · Ctrl+Space — викликати", "14*5", "500*4", "", "# Валюти", "600 usd у uah", "0.01 btc у usd", "", "ціна = 1250", "ціна * 3", "разом"];
+  const fr = ["# Bienvenue dans ExoCalc !", "# F1 — aide", "14*5", "500*4", "", "# Devises", "600 usd en eur", "0.01 btc en usd", "", "prix = 1250", "prix * 3", "total"];
+  const sheets = [uk, fr];
+  const mine = "rent = 500\nrent * 2";
+  const legacy = uk.map((l) => (l === "600 usd у uah" ? "600 доларів у гривнях" : l));
+  const edited = uk.map((l) => (l === "500*4" ? "500*5" : l));
+  const F = fr.join("\n");
+  const checks = [
+    [uk.join("\n") + "\n\n" + mine, F + "\n\n" + mine],
+    [mine + "\n" + legacy.join("\n"), mine + "\n" + F],
+    [uk.map((l) => (l === "14*5" ? "14*5 = 70" : l)).join("\n"), F],
+    [edited.join("\n"), null],
+    [F, null],
+  ];
+  checks.forEach(([sheet, want], n) => {
+    count++;
+    if (replaceExampleBlock(sheet, sheets, LEGACY_EXAMPLE_LINES, F) !== want) { ok = false; console.log(`✗ [examples] case ${n + 1}`); }
+  });
+}
 console.log(ok ? `✓ All ${count} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);

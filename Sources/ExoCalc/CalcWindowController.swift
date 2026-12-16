@@ -502,6 +502,16 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         flashStatus(tr("cleared"))
     }
 
+    /// The examples block, if nobody edited it, follows the new language (⌘Z brings it back).
+    func retranslateExamples() {
+        guard let t = Examples.retranslated(textView.string, newBlock: welcomeText()) else { return }
+        let r = NSRange(location: 0, length: (textView.string as NSString).length)
+        if textView.shouldChangeText(in: r, replacementString: t) {
+            textView.replaceCharacters(in: r, with: t)
+            textView.didChangeText()
+        }
+    }
+
     func insertLine(_ s: String) {
         let ns = textView.string as NSString
         var text = s

@@ -191,15 +191,12 @@ public final class Engine {
         case .dec:
             if let s = v.sub, let u = v.unit, !v.isPercent { return compound(v.num, u, s, frac: v.frac) }
             if let d = v.frac, let u = v.unit, !v.isPercent {
-                return fraction(v.num, d) + (u.id == "in" ? "″" : u.id == "ft" ? "′" : " " + u.id)
+                return fraction(v.num, d) + (u.id == "in" ? "″" : u.id == "ft" ? "′" : " " + unitName(u, v.num, decimals: 4))
             }
             let dec = (v.unit?.isCrypto ?? false) ? max(settings.decimals, 8) : settings.decimals
             var s = number(v.num, decimals: dec)
             if v.isPercent { s += "%" }
-            if let u = v.unit, ["day", "week", "month", "year"].contains(u.id), Swift.abs(v.num) != 1 {
-                return s + unitSuffix(v) + "s"
-            }
-            return s + unitSuffix(v)
+            return s + unitSuffix(v, decimals: dec)
         }
     }
 
@@ -212,9 +209,9 @@ public final class Engine {
         var rest = (max(0, ax - whole) * per * p).rounded() / p
         if rest >= per - 1e-9 { whole += 1; rest = 0 }
         let feet = u.id == "ft" && s.id == "in"
-        let a = number(whole, decimals: 0) + (feet ? "′" : " " + u.id)
+        let a = number(whole, decimals: 0) + (feet ? "′" : " " + unitName(u, whole, decimals: 0))
         let r = frac.map { fraction(rest, $0) } ?? number(rest, decimals: settings.decimals)
-        let b = r + (feet ? "″" : " " + s.id)
+        let b = r + (feet ? "″" : " " + unitName(s, rest, decimals: settings.decimals))
         return (x < 0 ? "-" : "") + a + " " + b
     }
 
@@ -265,9 +262,30 @@ public final class Engine {
         return sign + "\(h):\(two(m))" + (s != 0 || showSec ? ":" + two(s) : "")
     }
 
-    private func unitSuffix(_ v: Value) -> String {
+    private func unitSuffix(_ v: Value, decimals: Int? = nil) -> String {
         guard let u = v.unit else { return "" }
-        return u.id == "°" ? "°" : " " + u.id
+        return u.id == "°" ? "°" : " " + unitName(u, v.num, decimals: decimals ?? settings.decimals)
+    }
+
+    /// Day, week, month and year are words: written in the interface language,
+    /// in the form the shown number takes (1 день, 2 дні, 5 днів, 1,5 дня; 1,5 jour).
+    /// Every other unit keeps its symbol.
+    func unitName(_ u: CalcUnit, _ x: Double, decimals: Int) -> String {
+        guard let key = ["day": "uDay", "week": "uWeek", "month": "uMonth", "year": "uYear"][u.id] else { return u.id }
+        let f = tr(key).components(separatedBy: "|")
+        guard f.count == 4 else { return u.id }
+        let p = pow(10, Double(max(0, min(decimals, 12))))
+        let n = Swift.abs((x * p).rounded() / p)
+        switch L10n.lang {
+        case .ru, .uk:
+            if n != n.rounded() { return f[3] }
+            let m100 = Int(n.truncatingRemainder(dividingBy: 100)), m10 = m100 % 10
+            if m10 == 1 && m100 != 11 { return f[0] }
+            if (2...4).contains(m10) && !(12...14).contains(m100) { return f[1] }
+            return f[2]
+        case .fr: return n < 2 ? f[0] : f[2]
+        case .en, .es: return n == 1 ? f[0] : f[2]
+        }
     }
 
     private var groupSep: String {

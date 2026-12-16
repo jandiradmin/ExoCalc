@@ -1,4 +1,4 @@
-import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber } from "./engine.js";
+import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber, replaceExampleBlock, LEGACY_EXAMPLE_LINES } from "./engine.js";
 import * as P from "./platform.js";
 import { initMobile } from "./mobile.js";
 
@@ -770,8 +770,21 @@ document.addEventListener("keydown", async (e) => {
 
 // ───────────────────────── Settings application ─────────────────────────
 
+let appliedLang = null;
+
+// The examples block, if nobody edited it, follows the new language (Ctrl+Z brings it back).
+function retranslateExamples() {
+  const cur = L10n.lang, sheets = [];
+  for (const l of ["ru", "en", "uk", "es", "fr"]) { L10n.lang = l; sheets.push(welcomeLines()); }
+  L10n.lang = cur;
+  const t = replaceExampleBlock(ta.value, sheets, LEGACY_EXAMPLE_LINES, welcomeText());
+  if (t != null) replaceRange(0, ta.value.length, t);
+}
+
 function applySettings() {
   L10n.lang = resolveLang(settings.language, navigator.languages || []);
+  if (appliedLang && appliedLang !== L10n.lang) retranslateExamples();
+  appliedLang = L10n.lang;
   document.documentElement.lang = L10n.lang;
   engine.settings = {
     decimalSeparator: settings.decimalSeparator, groupingSeparator: settings.groupingSeparator,
