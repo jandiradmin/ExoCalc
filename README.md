@@ -1,22 +1,42 @@
 # ExoCalc
 
+**Type math as plain text, see the answer on the right.** A free notepad calculator with live currency and crypto rates, units, feet and inches, time and dates — in English, Ukrainian and Russian.
+
 **[English](#english) · [Українська](#українська) · [Русский](#русский)**
 
-### [⬇ Download for Windows and macOS](https://github.com/jandiradmin/ExoCalc/releases/latest) · [Завантажити](https://github.com/jandiradmin/ExoCalc/releases/latest) · [Скачать](https://github.com/jandiradmin/ExoCalc/releases/latest)
+| Platform | Get it |
+|---|---|
+| **macOS 12+** (Apple Silicon + Intel) | [ExoCalc-macOS.zip](https://github.com/jandiradmin/ExoCalc/releases/latest/download/ExoCalc-macOS.zip) (notarized) · `brew install --cask jandiradmin/tap/exocalc` · Mac App Store (in review) |
+| **Windows 10/11** | [Installer .exe](https://github.com/jandiradmin/ExoCalc/releases/latest) |
+| **iPhone / iPad** | App Store (in review) |
+| **Android** | [.apk](https://github.com/jandiradmin/ExoCalc/releases/latest) |
+| **Google Sheets** | `=EXOCALC("100 USD in EUR")` — [guide](https://exokey.top/exocalc/sheets/), Google Workspace Marketplace |
+| **Web** | [exokey.top/exocalc](https://exokey.top/exocalc/) |
 
-Windows 10/11: `ExoCalc_x.y.z_x64-setup.exe` · macOS 12+: `ExoCalc-macOS.zip` · free, MIT
+![macOS 12+](https://img.shields.io/badge/macOS-12%2B-black) ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6) ![iOS](https://img.shields.io/badge/iOS-iPhone%20%2B%20iPad-blue) ![Android](https://img.shields.io/badge/Android-arm64-3DDC84) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Mirror: [git.exokey.top/yan/ExoCalc](https://git.exokey.top/yan/ExoCalc/releases) · Homebrew: `brew install --cask jandiradmin/tap/exocalc`
+<p align="center"><img src="docs/screenshot.png" width="560" alt="ExoCalc on macOS"></p>
 
-![macOS 12+](https://img.shields.io/badge/macOS-12%2B-black) ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6) ![Apple Silicon + Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-blue) ![Swift](https://img.shields.io/badge/Swift-5.9-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+```
+rent = 800 usd                 800 USD
+food = 350 usd                 350 USD
+rent + food in uah             … UAH (live rate)
+1780 mm in ft in               5′ 10.08″
+10 mm in inch 1/16             3/8″
+18:45 - 9:30                   9:15
+15:00 Kyiv in New York         08:00 New York
+20% off 1500                   1,200
+```
 
-<p align="center"><img src="docs/screenshot.png" width="640" alt="ExoCalc"></p>
+No accounts, no ads, no tracking. Everything stays on your device; the only network requests fetch exchange rates.
+
+<p align="center"><img src="docs/media/sheets.png" width="640" alt="ExoCalc in Google Sheets"></p>
 
 ---
 
 ## English
 
-ExoCalc is a minimalist notepad calculator for macOS and Windows. Type calculations line by line and the result appears on the right. It converts currencies (world rates, the official NBU hryvnia rate, crypto) and units, and understands plain English, Ukrainian and Russian words.
+ExoCalc is a minimalist notepad calculator for macOS, Windows, iPhone, iPad, Android and Google Sheets. Type calculations line by line and the result appears on the right. It converts currencies (world rates, the official NBU hryvnia rate, crypto) and units, and understands plain English, Ukrainian and Russian words.
 
 ### Features
 
@@ -25,6 +45,7 @@ ExoCalc is a minimalist notepad calculator for macOS and Windows. Type calculati
 - **Percentages:** `100 + 15%`, `15% of 800`, `20% off 1500`
 - **Currencies:** `600 usd in uah`, `$20 + €15`, `0.05 btc in usd`. About 160 currencies plus BTC, ETH, USDT, SOL, TON and more; hryvnia at the official NBU rate (optional); rates cached for offline use
 - **Units:** length, area, volume, mass, time, temperature, data, speed, angle, energy, power, pressure, frequency, fuel economy, flow rate: `18 celsius in fahrenheit`, `100 km in miles`, `9 l/100km in mpg`, `1500 m3/h in l/s`, `1500 m3/h in m/s at 500 mm` (speed in a pipe)
+- **Feet and inches:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" in mm`, tape-measure fractions `10 mm in inch 1/16` → `3/8″`, `80 kg in lb oz`
 - **Time and dates:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Functions:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, constants `pi e`
 - **Variables and totals:** `price = 1250`, `prev`, `total`, `avg`, labels `Rent: 2000`, comments `#` and `//`
@@ -40,8 +61,8 @@ ExoCalc is a minimalist notepad calculator for macOS and Windows. Type calculati
 
 **[⬇ Latest release](https://github.com/jandiradmin/ExoCalc/releases/latest)**
 
-- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. The app is not code-signed yet, so SmartScreen may warn: click *More info → Run anyway*. Global hotkey: Ctrl+Alt+C.
-- **macOS 12+ (Apple Silicon and Intel):** `ExoCalc-macOS.zip`. Unzip, move ExoCalc.app to Applications, then right-click it → *Open* the first time (the app is not notarized yet).
+- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. If SmartScreen warns, click *More info → Run anyway*. Global hotkey: Ctrl+Alt+C.
+- **macOS 12+ (Apple Silicon and Intel):** `ExoCalc-macOS.zip` (signed and notarized). Unzip and move ExoCalc.app to Applications. Or `brew install --cask jandiradmin/tap/exocalc`.
 
 ### Install from source
 
@@ -71,7 +92,7 @@ Privacy: ExoCalc does not send any personal data. Network requests are made only
 
 ## Українська
 
-ExoCalc — мінімалістичний калькулятор-блокнот для macOS і Windows. Пишіть обчислення рядками, результат з’являється праворуч. Перераховує валюти (світові курси, офіційний курс гривні НБУ, криптовалюти) та одиниці виміру, розуміє звичайні слова українською, англійською й російською.
+ExoCalc — мінімалістичний калькулятор-блокнот для macOS, Windows, iPhone, iPad, Android і Google Таблиць. Пишіть обчислення рядками, результат з’являється праворуч. Перераховує валюти (світові курси, офіційний курс гривні НБУ, криптовалюти) та одиниці виміру, розуміє звичайні слова українською, англійською й російською.
 
 ### Можливості
 
@@ -80,6 +101,7 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 - **Відсотки:** `100 + 15%`, `15% від 800`, `20% off 1500`
 - **Валюти:** `600 доларів у гривнях`, `$20 + €15`, `0.05 btc у usd`. Близько 160 валют плюс BTC, ETH, USDT, SOL, TON та інші; гривня за офіційним курсом НБУ (вмикається); курси зберігаються для роботи офлайн
 - **Одиниці:** довжина, площа, об’єм, маса, час, температура, дані, швидкість, кути, енергія, потужність, тиск, частота, витрата пального, витрата рідини: `18 цельсія у фаренгейтах`, `100 км у милях`, `9 л/100км у mpg`, `1500 м3/год у л/с`, `1500 м3/год у м/с при 500 мм` (швидкість у трубі)
+- **Фути й дюйми:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" у мм`, дроби як на рулетці `10 мм у дюймах дробом` → `3/8″`, `80 kg in lb oz`
 - **Час і дати:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Функції:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, константи `pi e`
 - **Змінні й підсумки:** `ціна = 1250`, `попер`, `разом`, `середнє`, підписи `Оренда: 2000`, коментарі `#` і `//`
@@ -95,8 +117,8 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 
 **[⬇ Остання версія](https://github.com/jandiradmin/ExoCalc/releases/latest)**
 
-- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Програма поки не підписана, тому SmartScreen може попередити: натисніть *Докладніше → Усе одно запустити*. Гаряча клавіша: Ctrl+Alt+C.
-- **macOS 12+ (Apple Silicon та Intel):** `ExoCalc-macOS.zip`. Розпакуйте, перенесіть ExoCalc.app у «Програми» і вперше відкрийте через правий клік → *Відкрити* (програма ще не нотаризована).
+- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Якщо SmartScreen попередить, натисніть *Докладніше → Усе одно запустити*. Гаряча клавіша: Ctrl+Alt+C.
+- **macOS 12+ (Apple Silicon та Intel):** `ExoCalc-macOS.zip` (підписана й нотаризована). Розпакуйте й перенесіть ExoCalc.app у «Програми». Або `brew install --cask jandiradmin/tap/exocalc`.
 
 ### Встановлення з вихідного коду
 
@@ -117,7 +139,7 @@ Windows: `cd windows && npm ci && npx tauri build` (Rust and Node.js required).
 
 ## Русский
 
-ExoCalc — минималистичный калькулятор-блокнот для macOS и Windows. Пишите вычисления строками, результат появляется справа. Пересчитывает валюты (мировые курсы, официальный курс гривны НБУ, криптовалюты) и единицы измерения, понимает обычные слова на русском, украинском и английском.
+ExoCalc — минималистичный калькулятор-блокнот для macOS, Windows, iPhone, iPad, Android и Google Таблиц. Пишите вычисления строками, результат появляется справа. Пересчитывает валюты (мировые курсы, официальный курс гривны НБУ, криптовалюты) и единицы измерения, понимает обычные слова на русском, украинском и английском.
 
 ### Возможности
 
@@ -126,6 +148,7 @@ ExoCalc — минималистичный калькулятор-блокнот
 - **Проценты:** `100 + 15%`, `15% от 800`, `20% off 1500`
 - **Валюты:** `600 долларов в гривнах`, `$20 + €15`, `0.05 btc в usd`. Около 160 валют плюс BTC, ETH, USDT, SOL, TON и другие; гривна по официальному курсу НБУ (включается); курсы сохраняются для работы офлайн
 - **Единицы:** длина, площадь, объём, масса, время, температура, данные, скорость, углы, энергия, мощность, давление, частота, расход топлива, расход жидкости: `18 цельсия в фаренгейтах`, `100 км в милях`, `9 л/100км в mpg`, `1500 м3/ч в л/с`, `1500 м3/ч в м/с при 500 мм` (скорость в трубе)
+- **Футы и дюймы:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" в мм`, дроби как на рулетке `10 мм в дюймах дробью` → `3/8″`, `80 kg in lb oz`
 - **Время и даты:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Функции:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, константы `pi e`
 - **Переменные и итоги:** `цена = 1250`, `пред`, `итого`, `среднее`, подписи `Аренда: 2000`, комментарии `#` и `//`
@@ -141,8 +164,8 @@ ExoCalc — минималистичный калькулятор-блокнот
 
 **[⬇ Последняя версия](https://github.com/jandiradmin/ExoCalc/releases/latest)**
 
-- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Программа пока не подписана, поэтому SmartScreen может предупредить: нажмите *Подробнее → Выполнить в любом случае*. Горячая клавиша: Ctrl+Alt+C.
-- **macOS 12+ (Apple Silicon и Intel):** `ExoCalc-macOS.zip`. Распакуйте, перенесите ExoCalc.app в «Программы» и в первый раз откройте через правый клик → *Открыть* (программа ещё не нотаризована).
+- **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Если SmartScreen предупредит, нажмите *Подробнее → Выполнить в любом случае*. Горячая клавиша: Ctrl+Alt+C.
+- **macOS 12+ (Apple Silicon и Intel):** `ExoCalc-macOS.zip` (подписана и нотаризована). Распакуйте и перенесите ExoCalc.app в «Программы». Или `brew install --cask jandiradmin/tap/exocalc`.
 
 ### Установка из исходников
 
