@@ -187,7 +187,7 @@ enum SelfTest {
 
         // "год": hours in Ukrainian, a year in Russian.
         e.settings = CalcSettings()
-        for (lang, expr, w) in [(Lang.uk, "2 год у хв", "120 min"), (.uk, "15% від 2 год", "0.3 h"), (.ru, "1 год в day", "365.24 days")] {
+        for (lang, expr, w) in [(Lang.uk, "2 год у хв", "120 min"), (.uk, "15% від 2 год", "0.3 h"), (.ru, "1 год в day", "365.24 days"), (.fr, "15% від 2 год", "0.3 h"), (.en, "2 год у хв", "120 min")] {
             L10n.lang = lang
             let got = e.evaluate(expr).display ?? "ERR: \(e.evaluate(expr).error ?? "?")"
             if got != w { ok = false; print("✗ [год] \(expr)\n    ожидалось: \(w)\n    получено:  \(got)") }

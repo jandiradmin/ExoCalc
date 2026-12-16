@@ -572,7 +572,7 @@ for (const [typed, want] of [["дол", "USD CAD AUD NZD HKD SGD"], ["долла
 }
 // "год": hours in Ukrainian, a year in Russian.
 e.settings = { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };
-for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", "15% від 2 год", "0.3 h"], ["ru", "1 год в day", "365.24 days"]]) {
+for (const [lang, expr, want] of [["uk", "2 год у хв", "120 min"], ["uk", "15% від 2 год", "0.3 h"], ["ru", "1 год в day", "365.24 days"], ["fr", "15% від 2 год", "0.3 h"], ["en", "2 год у хв", "120 min"]]) {
   count++;
   L10n.lang = lang;
   const r = e.evaluateOne(expr);
