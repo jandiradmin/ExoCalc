@@ -4,11 +4,12 @@
 
 To do:
 - [x] Google Workspace Marketplace: approved 2026-12-15 (script version 3 = 1.5.6). Next: trademark line in the listing, uk/ru listing languages, site guide → Marketplace link. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
-- [ ] Mirror releases v1.5.0 … v1.5.6 on git.exokey.top (needs Yan: token or web UI)
+- [ ] Mirror releases v1.5.0 … v1.5.7 on git.exokey.top (needs Yan: token or web UI)
 
 Ideas:
-- 1.5.7 (Sheets): one formula =EXOCALC_WORDS(amount; currency; language) — with a currency (argument or from the expression) it writes money in words, without — a plain number; keep EXOCALC_MONEYWORDS as an alias. Decide after the Marketplace review.
+- 1.5.8 (Sheets): one formula =EXOCALC_WORDS(amount; currency; language) — with a currency (argument or from the expression) it writes money in words, without — a plain number; keep EXOCALC_MONEYWORDS as an alias. Decide after the Marketplace review.
 
+1.5.7 (released 2026-12-16): day/week/month/year in the interface language (plural forms), untouched examples follow a language change, "год" = hours unless the interface is Russian, "в днях"/"у тижнях"; iOS 1.2 (24).
 1.5.6 (released 2026-12-14): 2^10 kg, keypad page 2 (units left, gray right), long press shows the key's own unit, Sheets EXOCALC_WORDS / EXOCALC_MONEYWORDS; iOS 1.2 (23).
 1.5.5 (released 2026-12-13): fractions in tape-measure order, no rates line on iOS, no USD/UAH in Settings; iOS 1.2 (22).
 1.5.4 (released 2026-12-13): phone keypad — ⌫ above Enter, mm key, inch fraction key 1/16, data units in "other"; iOS 1.2 (21).
