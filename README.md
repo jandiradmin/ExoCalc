@@ -30,6 +30,8 @@ rent + food in uah             … UAH (live rate)
 
 No accounts, no ads, no tracking. Everything stays on your device; the only network requests fetch exchange rates.
 
+<p align="center"><a href="https://buymeacoffee.com/exokey"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-exokey-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a></p>
+
 <p align="center"><img src="docs/media/sheets.png" width="640" alt="ExoCalc in Google Sheets"></p>
 
 ---
@@ -63,6 +65,10 @@ ExoCalc is a minimalist notepad calculator for macOS, Windows, iPhone, iPad, And
 
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. If SmartScreen warns, click *More info → Run anyway*. Global hotkey: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon and Intel):** `ExoCalc-macOS.zip` (signed and notarized). Unzip and move ExoCalc.app to Applications. Or `brew install --cask jandiradmin/tap/exocalc`.
+
+### Support
+
+ExoCalc is free. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/exokey).
 
 ### Install from source
 
@@ -120,6 +126,10 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Якщо SmartScreen попередить, натисніть *Докладніше → Усе одно запустити*. Гаряча клавіша: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon та Intel):** `ExoCalc-macOS.zip` (підписана й нотаризована). Розпакуйте й перенесіть ExoCalc.app у «Програми». Або `brew install --cask jandiradmin/tap/exocalc`.
 
+### Підтримати
+
+ExoCalc безкоштовний. Якщо він вам корисний, можна [пригостити кавою ☕](https://buymeacoffee.com/exokey).
+
 ### Встановлення з вихідного коду
 
 Працює на Mac з Apple Silicon та Intel. Потрібні macOS 12+ і Command Line Tools (`xcode-select --install`). Xcode не потрібен.
@@ -166,6 +176,10 @@ ExoCalc — минималистичный калькулятор-блокнот
 
 - **Windows 10/11:** `ExoCalc_x.y.z_x64-setup.exe`. Если SmartScreen предупредит, нажмите *Подробнее → Выполнить в любом случае*. Горячая клавиша: Ctrl+Alt+C.
 - **macOS 12+ (Apple Silicon и Intel):** `ExoCalc-macOS.zip` (подписана и нотаризована). Распакуйте и перенесите ExoCalc.app в «Программы». Или `brew install --cask jandiradmin/tap/exocalc`.
+
+### Поддержать
+
+ExoCalc бесплатный. Если он вам полезен, можно [угостить кофе ☕](https://buymeacoffee.com/exokey).
 
 ### Установка из исходников
 
