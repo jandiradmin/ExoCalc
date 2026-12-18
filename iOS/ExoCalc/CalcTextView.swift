@@ -919,25 +919,31 @@ extension KeyBar: UIInputViewAudioFeedback {
 }
 
 /// Digits keypad shown instead of the system keyboard in "123" mode.
-final class NumPad: UIInputView {
+final class NumPad: UIInputView, UIGestureRecognizerDelegate {
     private weak var target: CalcTextView?
     private var repeatTimer: Timer?
     private let grid = UIStackView()
     private var page = 0
     private var heightConstraint: NSLayoutConstraint!
+    /// Demo lesson copy: keys do nothing, it shows holds and page flips by itself.
+    private let preview: Bool
+    /// Two dots under the keys: which page is on; a tap flips.
+    private let dots = UIStackView()
 
     private var compact: Bool { InputLayout.landscapePhone(window) }
 
     /// iPhone in landscape: about a third of the screen height (lower on small phones), so the sheet stays visible.
     private var keypadHeight: CGFloat {
         if UIDevice.current.userInterfaceIdiom == .pad { return 300 }
+        if preview { return 256 }
         guard compact else { return 236 }
         return min(150, max(112, InputLayout.screen(window).height * 0.34))
     }
 
-    init(target: CalcTextView) {
+    init(target: CalcTextView?, preview: Bool = false) {
         self.target = target
-        let h: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 300 : 236
+        self.preview = preview
+        let h: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 300 : (preview ? 256 : 236)
         super.init(frame: CGRect(x: 0, y: 0, width: 320, height: h), inputViewStyle: .keyboard)
         allowsSelfSizing = true
         grid.axis = .vertical
@@ -949,11 +955,214 @@ final class NumPad: UIInputView {
             grid.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 6),
             grid.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -6),
             grid.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            grid.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -4),
+            // The demo copy has no home indicator strip: room for the page dots under the keys.
+            grid.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: preview ? -24 : -4),
         ])
         heightConstraint = heightAnchor.constraint(equalToConstant: h)
         heightConstraint.isActive = true
+        clipsToBounds = true
+
+        dots.axis = .horizontal
+        dots.spacing = 8
+        dots.translatesAutoresizingMaskIntoConstraints = false
+        for _ in 0..<2 {
+            let d = UIView()
+            d.layer.cornerRadius = 3.5
+            d.translatesAutoresizingMaskIntoConstraints = false
+            d.widthAnchor.constraint(equalToConstant: 7).isActive = true
+            d.heightAnchor.constraint(equalToConstant: 7).isActive = true
+            dots.addArrangedSubview(d)
+        }
+        addSubview(dots)
+        NSLayoutConstraint.activate([
+            dots.centerXAnchor.constraint(equalTo: centerXAnchor),
+            dots.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: preview ? 8 : 9),
+        ])
+        let dotsTap = UIButton(type: .custom)
+        dotsTap.translatesAutoresizingMaskIntoConstraints = false
+        dotsTap.accessibilityLabel = "#+= / 123"
+        dotsTap.addAction(UIAction { [weak self] _ in self?.flip(1) }, for: .touchUpInside)
+        addSubview(dotsTap)
+        NSLayoutConstraint.activate([
+            dotsTap.centerXAnchor.constraint(equalTo: dots.centerXAnchor),
+            dotsTap.centerYAnchor.constraint(equalTo: dots.centerYAnchor),
+            dotsTap.widthAnchor.constraint(equalToConstant: 88),
+            dotsTap.heightAnchor.constraint(equalToConstant: 30),
+        ])
+
+        // A sideways swipe over the keys turns the page; with two pages it goes round either way.
+        let swipe = UIPanGestureRecognizer(target: self, action: #selector(pageSwipe(_:)))
+        swipe.delegate = self
+        addGestureRecognizer(swipe)
         build()
+    }
+
+    // MARK: Pages
+
+    private func markDots() {
+        for (i, d) in dots.arrangedSubviews.enumerated() {
+            d.backgroundColor = UIColor(white: 1, alpha: i == page ? 0.85 : 0.3)
+        }
+        // Only where there is room under the keys (the home indicator strip).
+        dots.isHidden = safeAreaInsets.bottom < 16 && !preview
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        markDots()
+    }
+
+    /// Turns the page with a slide: `dir` 1 = the new page comes from the right.
+    func flip(_ dir: CGFloat) {
+        let w = bounds.width
+        let old = grid.snapshotView(afterScreenUpdates: false)
+        old?.frame = grid.frame
+        if let o = old { addSubview(o) }
+        page = page == 0 ? 1 : 0
+        build()
+        UIDevice.current.playInputClick()
+        UISelectionFeedbackGenerator().selectionChanged()
+        grid.transform = CGAffineTransform(translationX: dir * w, y: 0)
+        UIView.animate(withDuration: 0.28, delay: 0, options: [.curveEaseOut]) {
+            self.grid.transform = .identity
+            old?.transform = CGAffineTransform(translationX: -dir * w, y: 0)
+        } completion: { _ in old?.removeFromSuperview() }
+    }
+
+    /// Starts only for a clearly sideways move, and not on the keys that drag the caret.
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let pan = g as? UIPanGestureRecognizer, pan.view === self else { return super.gestureRecognizerShouldBegin(g) }
+        let v = pan.velocity(in: self)
+        guard abs(v.x) > abs(v.y) * 1.5 else { return false }
+        var hit = hitTest(pan.location(in: self), with: nil)
+        while let h = hit, !(h is UIButton) { hit = h.superview }
+        if let b = hit as? UIButton, let t = b.configuration?.title, t == "␣" || t == "0" { return false }
+        return true
+    }
+
+    @objc private func pageSwipe(_ g: UIPanGestureRecognizer) {
+        let dx = g.translation(in: self).x
+        switch g.state {
+        case .changed:
+            grid.transform = CGAffineTransform(translationX: dx * 0.5, y: 0)
+        case .ended:
+            let vx = g.velocity(in: self).x
+            if abs(dx) > bounds.width * 0.18 || abs(vx) > 700 {
+                grid.transform = .identity
+                flip(dx < 0 ? 1 : -1)
+            } else { fallthrough }
+        default:
+            UIView.animate(withDuration: 0.2) { self.grid.transform = .identity }
+        }
+    }
+
+    // MARK: Demo lesson
+
+    private var showRun = 0
+    private var touchDot: UIView?
+
+    /// Plays a hold on "0", a swipe to page 2, a hold on "kg" and a swipe back; repeats while on screen.
+    func playShowcase() {
+        showRun += 1
+        let run = showRun
+        var t: Double = 0
+        func at(_ dt: Double, _ f: @escaping () -> Void) {
+            t += dt
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in
+                guard let self = self, self.showRun == run, self.window != nil else { return }
+                f()
+            }
+        }
+        func hold(_ k: String, picks: [Int]) {
+            at(0.5) { self.showTouch(on: k) }
+            at(0.45) { self.demoPopup = self.showPopup(on: k) }
+            for i in picks { at(0.6) { self.demoPopup?.select(i) } }
+            at(0.8) { self.demoPopup?.removeFromSuperview(); self.demoPopup = nil; self.hideTouch() }
+        }
+        func swipe(_ dir: CGFloat) {
+            at(0.6) { self.showSwipe(dir) }
+            at(0.3) { self.flip(dir) }
+        }
+        if page != 0 { page = 0; build() }
+        hold("0", picks: [1])
+        swipe(1)
+        hold("kg", picks: [3, 4])
+        swipe(-1)
+        at(1.2) { self.playShowcase() }
+    }
+
+    private var demoPopup: AltPopup?
+
+    func stopShowcase() {
+        showRun += 1
+        demoPopup?.removeFromSuperview()
+        demoPopup = nil
+    }
+
+    override func willMove(toWindow w: UIWindow?) {
+        super.willMove(toWindow: w)
+        if w == nil && preview { stopShowcase() }
+    }
+
+    private func button(_ title: String) -> UIButton? {
+        func find(_ v: UIView) -> UIButton? {
+            if let b = v as? UIButton, b.configuration?.title == title { return b }
+            for s in v.subviews { if let b = find(s) { return b } }
+            return nil
+        }
+        return find(grid)
+    }
+
+    private func makeTouch() -> UIView {
+        let d = UIView(frame: CGRect(x: 0, y: 0, width: 46, height: 46))
+        d.backgroundColor = UIColor(white: 1, alpha: 0.35)
+        d.layer.cornerRadius = 23
+        d.layer.borderWidth = 2
+        d.layer.borderColor = UIColor(white: 1, alpha: 0.6).cgColor
+        d.isUserInteractionEnabled = false
+        addSubview(d)
+        return d
+    }
+
+    private func showTouch(on k: String) {
+        guard let b = button(k) else { return }
+        let d = touchDot ?? makeTouch()
+        touchDot = d
+        d.center = b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY + 6), to: self)
+        d.alpha = 0
+        d.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
+        UIView.animate(withDuration: 0.2) { d.alpha = 1; d.transform = .identity }
+    }
+
+    private func hideTouch() {
+        guard let d = touchDot else { return }
+        UIView.animate(withDuration: 0.2) { d.alpha = 0 }
+    }
+
+    private func showSwipe(_ dir: CGFloat) {
+        let d = touchDot ?? makeTouch()
+        touchDot = d
+        let y = grid.frame.midY
+        d.center = CGPoint(x: bounds.midX + dir * bounds.width * 0.3, y: y)
+        d.alpha = 1
+        UIView.animate(withDuration: 0.45, delay: 0, options: [.curveEaseIn]) {
+            d.center = CGPoint(x: self.bounds.midX - dir * self.bounds.width * 0.3, y: y)
+        } completion: { _ in UIView.animate(withDuration: 0.15) { d.alpha = 0 } }
+    }
+
+    private func showPopup(on k: String) -> AltPopup? {
+        guard let b = button(k) else { return nil }
+        let host: UIView = window ?? self
+        let opts = AltKeys.of(k, sep: ".")
+        let r = b.convert(b.bounds, to: host)
+        let longest = opts.map(\.count).max() ?? 1
+        let cellW = max(longest > 4 ? 76 : (longest > 2 ? 60 : 48), min(64, r.width))
+        let p = AltPopup(options: opts, cellWidth: cellW, cellHeight: 42)
+        p.frame.origin = CGPoint(x: max(4, min(host.bounds.width - p.bounds.width - 4, r.midX - cellW / 2 - 4)),
+                                 y: r.minY - p.bounds.height - 6)
+        host.addSubview(p)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        return p
     }
 
     private var builtCompact = false
@@ -977,6 +1186,7 @@ final class NumPad: UIInputView {
 
     /// Page 1: digits. Page 2 ("#+="): powers, currencies, units, conversion word.
     private func build() {
+        markDots()
         grid.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let sep = target?.model?.decimalSeparator == "," ? "," : "."
         let conv = AltKeys.convWord
@@ -1095,12 +1305,15 @@ final class NumPad: UIInputView {
     }
 
     private func press(_ k: String) {
+        if preview {
+            if k == "#+=" || k == "123" { flip(1) }
+            return
+        }
         guard let t = target else { return }
         let conv = AltKeys.convWord
         switch k {
         case "#+=", "123":
-            page = page == 0 ? 1 : 0
-            build()
+            flip(1)
         case "⏎": t.smartReturn()
         case "( )": t.smartParen()
         case conv: t.insert(" \(conv) ")

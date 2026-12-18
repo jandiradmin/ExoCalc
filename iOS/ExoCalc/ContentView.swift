@@ -108,6 +108,12 @@ struct DemoCard: View {
         let steps = Examples.demoSteps()
         let last = step + 1 >= steps.count
         VStack(alignment: .leading, spacing: 12) {
+            if steps[step].caption == tr("demoKeys") {
+                // The real keypad, playing a hold and a page swipe by itself (try it too).
+                KeypadPreview()
+                    .frame(height: 256)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
             Text(steps[step].caption)
                 .font(.body.weight(.medium))
                 .foregroundColor(.white)
@@ -136,6 +142,17 @@ struct DemoCard: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .animation(.easeOut(duration: 0.2), value: step)
     }
+}
+
+/// Demo lesson: a copy of the digits keypad that shows holds and page swipes.
+struct KeypadPreview: UIViewRepresentable {
+    func makeUIView(context: Context) -> NumPad {
+        let p = NumPad(target: nil, preview: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { p.playShowcase() }
+        return p
+    }
+    func updateUIView(_ p: NumPad, context: Context) {}
+    static func dismantleUIView(_ p: NumPad, coordinator: ()) { p.stopShowcase() }
 }
 
 struct HelpSheet: View {

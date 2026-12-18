@@ -90,6 +90,7 @@ public enum Examples {
                          : uk ? ["ціна = 1250", "ціна * 3 - 10%"]
                          : es ? ["precio = 1250", "precio * 3 - 10%"]
                          : fr ? ["prix = 1250", "prix * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]),
+        ] + (touch ? [(tr("demoKeys"), [])] : []) + [
             (tr(touch ? "demo7" : "demo7d"), []),
         ]
     }

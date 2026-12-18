@@ -159,6 +159,14 @@ final class AltPopup: UIView {
         }
     }
 
+    /// Demo lesson: picks option i as if the finger slid there.
+    func select(_ i: Int) {
+        guard i != selected, options.indices.contains(i) else { return }
+        selected = i
+        selection.selectionChanged()
+        mark()
+    }
+
     private func mark() {
         for (i, l) in labels.enumerated() {
             l.backgroundColor = i == selected ? Theme.result.withAlphaComponent(0.55) : .clear
@@ -183,26 +191,40 @@ final class AltKeyHandler: NSObject {
         // The recognizer keeps its target weakly: the button holds the handler.
         objc_setAssociatedObject(button, &AltKeyHandler.key, h, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 
-        // What hides behind the key, written small along its top edge.
-        let hint = UILabel()
-        hint.text = caption ?? (options.count > 3 ? options.prefix(3).joined(separator: " ") + "…" : options.joined(separator: " "))
-        hint.font = UIFont.systemFont(ofSize: small ? 8 : 10, weight: .semibold)
-        hint.textColor = UIColor(white: 1, alpha: 0.5)
-        hint.textAlignment = .center
-        hint.adjustsFontSizeToFitWidth = true
-        hint.minimumScaleFactor = 0.6
-        hint.isUserInteractionEnabled = false
-        hint.translatesAutoresizingMaskIntoConstraints = false
-        button.addSubview(hint)
-        NSLayoutConstraint.activate([
-            hint.topAnchor.constraint(equalTo: button.topAnchor, constant: small ? 1 : 3),
-            hint.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 3),
-            hint.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -3),
-        ])
-        // Title a little lower, under the hint.
-        if var cfg = button.configuration {
-            cfg.contentInsets.top += small ? 6 : 9
-            button.configuration = cfg
+        // What hides behind the key, written small at its top: one or two signs go to the corners
+        // (left and right, so they do not sit on top of each other), a group name or a long list in the middle.
+        let corners = caption == nil || caption == options.joined(separator: " ")
+        if corners && options.count <= 2 {
+            let pair = options.count == 2 ? [options[0], options[1]] : ["", options[0]]
+            for (i, t) in pair.enumerated() where !t.isEmpty {
+                let l = hintLabel(t, small: small)
+                button.addSubview(l)
+                NSLayoutConstraint.activate([
+                    l.topAnchor.constraint(equalTo: button.topAnchor, constant: small ? 2 : 4),
+                    i == 0 ? l.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: small ? 5 : 8)
+                           : l.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: small ? -5 : -8),
+                    l.widthAnchor.constraint(lessThanOrEqualTo: button.widthAnchor, multiplier: 0.45),
+                ])
+            }
+            // Title a touch lower, clear of the corner signs.
+            if var cfg = button.configuration {
+                cfg.contentInsets.top += small ? 3 : 6
+                button.configuration = cfg
+            }
+        } else {
+            let hint = hintLabel(caption ?? (options.count > 3 ? options.prefix(3).joined(separator: " ") + "…" : options.joined(separator: " ")), small: small)
+            hint.textAlignment = .center
+            button.addSubview(hint)
+            NSLayoutConstraint.activate([
+                hint.topAnchor.constraint(equalTo: button.topAnchor, constant: small ? 1 : 3),
+                hint.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 3),
+                hint.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -3),
+            ])
+            // Title a little lower, under the hint.
+            if var cfg = button.configuration {
+                cfg.contentInsets.top += small ? 6 : 9
+                button.configuration = cfg
+            }
         }
 
         button.accessibilityCustomActions = options.map { o in
@@ -212,6 +234,18 @@ final class AltKeyHandler: NSObject {
     }
 
     private static var key = 0
+
+    private static func hintLabel(_ t: String, small: Bool) -> UILabel {
+        let l = UILabel()
+        l.text = t
+        l.font = UIFont.systemFont(ofSize: small ? 9 : 12, weight: .semibold)
+        l.textColor = UIColor(white: 1, alpha: 0.55)
+        l.adjustsFontSizeToFitWidth = true
+        l.minimumScaleFactor = 0.6
+        l.isUserInteractionEnabled = false
+        l.translatesAutoresizingMaskIntoConstraints = false
+        return l
+    }
 
     private init(host: UIView, options: [String], insert: @escaping (String) -> Void) {
         self.host = host
