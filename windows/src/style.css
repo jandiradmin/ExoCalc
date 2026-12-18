@@ -147,6 +147,7 @@ body.mobile { --size: 17px; --rescol: 120px; --pad: 12px; font-size: 15px; -webk
 #keys { position: fixed; left: 0; right: 0; bottom: 0; background: #232427; border-top: 1px solid #3a3b40;
   padding: 5px 5px 6px; user-select: none; -webkit-user-select: none; touch-action: none; z-index: 4; }
 #keys[hidden] { display: none; }
+#keys { overflow: hidden; }
 #topRow { display: flex; align-items: center; gap: 6px; height: 42px; }
 #topLeft, #topRight { display: flex; gap: 6px; flex: 0 0 auto; }
 #strip, #hintRow { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; height: 100%; align-items: center; touch-action: pan-x; }
@@ -178,6 +179,17 @@ body.mobile { --size: 17px; --rescol: 120px; --pad: 12px; font-size: 15px; -webk
 .pop div.sel { background: #5b8def; border-radius: 8px; }
 #pad .key.long { font-size: 16px; }
 #pad .key.xlong { font-size: 13px; }
+#keys .key.corners small { left: auto; right: auto; top: 3px; font-size: 11px; color: #a9abb2; }
+#keys .key.corners small.cl { left: 7px; }
+#keys .key.corners small.cr { right: 7px; }
+#keys .key.corners span { margin-top: 5px; }
+#dots { display: flex; justify-content: center; gap: 8px; padding: 9px 0 3px; }
+#dots[hidden] { display: none; }
+#dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+#dots i.on { background: rgba(255,255,255,0.85); }
+#keys.demo #pad, #keys.demo #topRow { pointer-events: none; }
+.finger { position: fixed; z-index: 21; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none;
+  background: rgba(255,255,255,0.35); border: 2px solid rgba(255,255,255,0.6); opacity: 0; transition: opacity .2s; }
 
 /* Clear Sheet confirmation */
 #ask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 20; }

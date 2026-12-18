@@ -536,7 +536,8 @@ function demoSteps() {
     [tr("demo4"), ru ? ["70 кг в фунтах", "5 футов в см"] : uk ? ["70 кг у фунтах", "5 футів у см"] : es ? ["70 kg en libras", "5 pies en cm"] : fr ? ["70 kg en livres", "5 pieds en cm"] : ["70 kg in lb", "5 ft in cm"]],
     [tr("demo5"), ru ? ["18:15 - 9:40", "сегодня + 30 дней", "до 31.12"] : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : es ? ["18:15 - 9:40", "hoy + 30 días", "hasta 31.12"] : fr ? ["18:15 - 9:40", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]],
     [tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"] : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : es ? ["precio = 1250", "precio * 3 - 10%"] : fr ? ["prix = 1250", "prix * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]],
-    [tr("demo7d"), []],
+    // Phone: one step shows the keypad itself (holds and the two pages), then the touch tips.
+    ...(P.isMobile ? [[tr("demoKeys"), []], [tr("demo7"), []]] : [[tr("demo7d"), []]]),
   ];
 }
 
@@ -572,6 +573,7 @@ function showDemoStep() {
   $("demoSkip").textContent = tr("demoSkip");
   $("demoSkip").hidden = last;
   $("demoNext").focus();
+  mobile?.showcase(caption === tr("demoKeys"));
   if (!lines.length) return;
   demoTarget = demoShown + (demoShown ? "\n\n" : "") + lines.join("\n");
   clearInterval(demoTimer);
@@ -595,6 +597,7 @@ function endDemo() {
   if (demoStep === null) return;
   clearInterval(demoTimer);
   demoStep = null;
+  mobile?.showcase(false);
   $("demo").hidden = true;
   ta.readOnly = false;
   setDemoText(demoSaved);

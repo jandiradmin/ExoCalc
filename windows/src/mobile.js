@@ -81,10 +81,10 @@ export function initMobile(o) {
 
   const bar = document.createElement("div");
   bar.id = "keys";
-  bar.innerHTML = `<div id="topRow"><span id="topLeft"></span><div id="strip"></div><div id="hintRow"></div><span id="topRight"></span></div><div id="pad"></div>`;
+  bar.innerHTML = `<div id="topRow"><span id="topLeft"></span><div id="strip"></div><div id="hintRow"></div><span id="topRight"></span></div><div id="pad"></div><div id="dots"><i></i><i></i></div>`;
   document.body.appendChild(bar);
   const $ = (s) => bar.querySelector(s);
-  const strip = $("#strip"), hintRow = $("#hintRow"), pad = $("#pad"), topLeft = $("#topLeft"), topRight = $("#topRight");
+  const strip = $("#strip"), hintRow = $("#hintRow"), pad = $("#pad"), dots = $("#dots"), topLeft = $("#topLeft"), topRight = $("#topRight");
 
   // The sheet and the status line end where the keys start.
   new ResizeObserver(() => document.body.style.setProperty("--keysh", (bar.hidden ? 0 : bar.offsetHeight) + "px")).observe(bar);
@@ -146,7 +146,7 @@ export function initMobile(o) {
 
   function press(k) {
     switch (k) {
-      case "#+=": case "123p": page = page ? 0 : 1; buildPad(); return;
+      case "#+=": case "123p": flip(1); return;
       case "⌫": backspace(); return;
       case "⏎": o.enter(); return;
       case "( )": smartParen(); return;
@@ -161,7 +161,7 @@ export function initMobile(o) {
     const r = btn.getBoundingClientRect();
     pop = document.createElement("div");
     pop.className = "pop";
-    const list = [btn.dataset.k, ...options];
+    const list = [btn.dataset.k, ...options.filter((x) => x !== btn.dataset.k)];
     const rows = Math.min(6, list.length), cols = Math.ceil(list.length / rows);
     const w = Math.max(r.width, list.some((t) => t.length > 4) ? 76 : 56);
     pop.style.gridTemplateColumns = `repeat(${cols}, ${w}px)`;
@@ -230,7 +230,14 @@ export function initMobile(o) {
     b.dataset.k = k;
     const opts = alts(k, bar);
     const cap = opts.length ? caption(k, opts) : "";
-    b.innerHTML = (cap ? `<small>${cap}</small>` : "") + `<span>${label}</span>`;
+    // One or two signs go to the top corners (left and right) so they do not sit on each other;
+    // a group name stays in the middle.
+    const corners = !group(k) && opts.length && opts.length <= 2;
+    const hint = !cap ? "" : corners
+      ? (opts.length === 2 ? `<small class="cl">${opts[0]}</small><small class="cr">${opts[1]}</small>` : `<small class="cr">${opts[0]}</small>`)
+      : `<small>${cap}</small>`;
+    if (corners) b.classList.add("corners");
+    b.innerHTML = hint + `<span>${label}</span>`;
 
     let timer = null, rep = null, long = false, sx = 0, sy = 0, drag = null, moved = false;
     const caretKey = k === "␣" || k === "0";
@@ -250,6 +257,16 @@ export function initMobile(o) {
       const t = e.touches[0];
       const dx = t.clientX - sx, dy = t.clientY - sy;
       if (long) { e.preventDefault(); trackPop(t.clientX, t.clientY); return; }
+      // A sideways swipe over the keypad turns the page (two pages, so it goes round either way).
+      if (!caretKey && !drag && b.closest("#pad") && (swipe.on || (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5))) {
+        e.preventDefault();
+        clearTimeout(timer); clearInterval(rep);
+        if (!swipe.on) { swipe.on = true; swipe.t = e.timeStamp; b.classList.remove("down"); }
+        swipe.dx = dx; swipe.dt = e.timeStamp - swipe.t;
+        pad.style.transition = "none";
+        pad.style.transform = `translateX(${dx * 0.5}px)`;
+        return;
+      }
       if (Math.hypot(dx, dy) > 10) {
         moved = true;
         clearTimeout(timer);
@@ -264,6 +281,13 @@ export function initMobile(o) {
       if (e.cancelable) e.preventDefault();
       clearTimeout(timer); clearInterval(rep);
       b.classList.remove("down");
+      if (swipe.on) {
+        swipe.on = false;
+        const fast = Math.abs(swipe.dx) / Math.max(1, swipe.dt) > 0.6;
+        if (!cancel && (Math.abs(swipe.dx) > pad.offsetWidth * 0.18 || fast)) flip(swipe.dx < 0 ? 1 : -1, true);
+        else { pad.style.transition = "transform .2s"; pad.style.transform = ""; }
+        return;
+      }
       if (k === "⌫") return;
       if (long) {
         const c = !cancel && pop && pop._cells[pop._sel || 0];
@@ -290,6 +314,71 @@ export function initMobile(o) {
     return b;
   }
 
+  // ── Page swipe
+  const swipe = { on: false, dx: 0, dt: 0, t: 0 };
+
+  /** Turns the page with a slide: `dir` 1 = the new page comes from the right. */
+  function flip(dir, fromSwipe) {
+    vib(8);
+    const w = pad.offsetWidth || 360;
+    pad.style.transition = "transform .13s ease-in";
+    pad.style.transform = `translateX(${-dir * w}px)`;
+    setTimeout(() => {
+      page = page ? 0 : 1;
+      buildPad();
+      pad.style.transition = "none";
+      pad.style.transform = `translateX(${dir * w}px)`;
+      void pad.offsetWidth;
+      pad.style.transition = "transform .17s ease-out";
+      pad.style.transform = "";
+    }, fromSwipe ? 90 : 130);
+  }
+  dots.addEventListener("click", () => flip(1));
+  dots.addEventListener("touchend", (e) => { e.preventDefault(); flip(1); });
+
+  // ── Demo lesson: the keypad shows a hold on "0", a swipe, a hold on "kg" and a swipe back, round and round.
+  let showRun = 0, finger = null;
+  function showcase(on) {
+    const run = ++showRun;
+    closePop();
+    finger?.remove(); finger = null;
+    bar.classList.toggle("demo", on);
+    if (!on) { show(document.activeElement === ta); layout(); return; }
+    pad.hidden = false; strip.hidden = true; hintRow.hidden = true;
+    if (page) { page = 0; buildPad(); }
+    show(true);
+    let t = 0;
+    const at = (dt, f) => { t += dt; setTimeout(() => { if (showRun === run) f(); }, t * 1000); };
+    const keyEl = (k) => pad.querySelector(`[data-k="${CSS.escape(k)}"]`);
+    const touch = (x, y) => {
+      if (!finger) { finger = document.createElement("div"); finger.className = "finger"; document.body.appendChild(finger); }
+      finger.style.transition = "none";
+      finger.style.left = x + "px"; finger.style.top = y + "px"; finger.style.opacity = "1";
+    };
+    const hold = (k, picks) => {
+      at(0.5, () => { const r = keyEl(k)?.getBoundingClientRect(); if (r) touch(r.left + r.width / 2, r.top + r.height / 2 + 4); });
+      at(0.45, () => { const b = keyEl(k); if (b) { openPop(b, alts(k).filter((x) => x !== k)); vib(12); } });
+      for (const i of picks) at(0.6, () => select(i));
+      at(0.8, () => { closePop(); if (finger) finger.style.opacity = "0"; });
+    };
+    const swipeShow = (dir) => {
+      at(0.6, () => {
+        const r = pad.getBoundingClientRect(), y = r.top + r.height / 2;
+        touch(r.left + r.width / 2 + dir * r.width * 0.3, y);
+        void finger.offsetWidth;
+        finger.style.transition = "left .45s ease-in, opacity .2s .4s";
+        finger.style.left = (r.left + r.width / 2 - dir * r.width * 0.3) + "px";
+        finger.style.opacity = "0";
+      });
+      at(0.3, () => flip(dir));
+    };
+    hold("0", [2]);
+    swipeShow(1);
+    hold("kg", [3, 4]);
+    swipeShow(-1);
+    at(1.2, () => showcase(true));
+  }
+
   // ── Keypad pages (the iPhone's 4 rows)
   function buildPad() {
     const sep = o.decimal() === "," ? "," : ".";
@@ -306,6 +395,7 @@ export function initMobile(o) {
       ["123p", c, "␣", "⏎"],
     ];
     pad.innerHTML = "";
+    dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === page));
     for (const row of rows) {
       const r = document.createElement("div");
       r.className = "prow";
@@ -337,7 +427,9 @@ export function initMobile(o) {
 
   function layout() {
     const hinting = hintRow.childElementCount > 0;
+    if (bar.classList.contains("demo")) return;
     pad.hidden = !numeric;
+    dots.hidden = !numeric;
     strip.hidden = numeric || hinting;
     hintRow.hidden = !hinting;
   }
@@ -394,11 +486,11 @@ export function initMobile(o) {
   ta.addEventListener("input", suggest);
   document.addEventListener("selectionchange", () => { if (document.activeElement === ta) suggest(); });
   ta.addEventListener("focus", () => show(true));
-  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta) show(false); }, 60));
+  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta && !bar.classList.contains("demo")) show(false); }, 60));
 
   ta.setAttribute("inputmode", numeric ? "none" : "text");
   function build() { buildTop(); buildPad(); suggest(); }
   build();
   show(document.activeElement === ta);
-  return { rebuild: build, suggest, setNumeric: (n) => { if (numeric !== n) setNumeric(n); } };
+  return { rebuild: build, suggest, showcase, setNumeric: (n) => { if (numeric !== n) setNumeric(n); } };
 }
