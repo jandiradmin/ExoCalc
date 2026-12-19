@@ -604,27 +604,26 @@ L10n.lang = "ru";
   });
 }
 
-// Sum of the column in the status line and "copy results as expression".
-for (const [lines, rows, text, expr] of [
-  [["9898", "56553", "353355", "MXN in USD"], null, "419,806.06 USD", "(9898 + 56553 + 353355 + 0.0588235294118 USD)"],
-  [["9898", "56553", "353355", "MXN in USD"], [0, 3], "419,806", "(9898 + 56553 + 353355)"],
-  [["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], null, "2,150", "(2000 + 150)"],
-  [["5 km", "300 m", "-2 km"], null, "3.3 km", "(5 km + 300 m - 2 km)"],
-  [["5 km", "20 usd", "10 eur", "7"], null, "5 km + 40 USD + 7", "(5 km + 20 USD + 10 EUR + 7)"],
-  [["2¾″", "3/8 inch", "70 mm in in 1/16"], null, "5.88 in", "(2.75″ + 0.375″ + 2.75590551181″)"],
-  [["1 h 30 min", "30 min"], null, "2 h", "(1.5 h + 30 min)"],
-  [["15%", "sum(1; 2)", "12.12.2026"], null, "3", "3"],
-  [["total = 500", "total * 2"], null, "500", "500"],
-  [["# x", "", "15%"], null, null, null],
+// Sum of the column in the status line and "copy as one expression".
+for (const [lines, text, number, expr] of [
+  [["9898", "56553", "353355", "MXN in USD"], "419,806.06", "419806.06", "(9898 + 56553 + 353355 + (MXN in USD))"],
+  [["100*3", "20/4", "5 - 2"], "308", "308", "(100*3 + 20/4 + (5 - 2))"],
+  [["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], "2,150", "2150", "(2000 + 150)"],
+  [["price = 1250", "price * 3", "prev + 1", "14*5 = 70"], "8,821", "8821", "(1250 + 3750 + 3751 + 14*5)"],
+  [["5 usd", "7 usd"], "12", "12", "(5 usd + 7 usd)"],
+  [["5 km", "300 m"], "ошибка, разные единицы: km и m", null, "(5 km + 300 m)"],
+  [["10", "15%"], "ошибка, не число: 15%", null, null],
+  [["10", "12.12.2026"], "ошибка, не число: 12.12.2026, суббота", null, null],
+  [["10", "5 +"], "ошибка, не число: 5 +", null, null],
+  [["buy milk", "10", "20"], "30", "30", "(10 + 20)"],
+  [["2¾", "5 in in mm"], "129.75", "129.75", "(2¾ + (5 in in mm))"],
+  [["# x", ""], null, null, null],
 ]) {
   count++;
-  const t = e.total(lines, e.evaluate(lines), rows);
-  if ((t?.text ?? null) !== text || (t?.expression ?? null) !== expr) { ok = false; console.log(`✗ [Σ] ${JSON.stringify(lines)}\n    want: ${text} · ${expr}\n    got:  ${t?.text} · ${t?.expression}`); }
-}
-for (const x of ["(2.75″ + 0.375″)", "(5 km + 300 m - 2 km)", "(5.5′ + 3″) * 2", "(1.5 h + 30 min)", "(9898 + 0.05 USD) * 2"]) {
-  count++;
-  const r = e.evaluateOne(x);
-  if (!r.display) { ok = false; console.log(`✗ [Σ] not readable back: ${x} — ${r.error}`); }
+  const res = e.evaluate(lines), t = e.total(lines, res), x = e.expression(lines, res, [0, lines.length]);
+  if ((t?.text ?? null) !== text || (t?.number ?? null) !== number || x !== expr || (expr && !e.evaluateOne(expr).display)) {
+    ok = false; console.log(`✗ [Σ] ${JSON.stringify(lines)}\n    want: ${text} · ${number} · ${expr}\n    got:  ${t?.text} · ${t?.number} · ${x}`);
+  }
 }
 console.log(ok ? `✓ All ${count} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);

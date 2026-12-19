@@ -222,7 +222,13 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         var t = model.engine.total(lines: lines, results: results, rows: rows)
         if (t?.count ?? 0) < 2 { t = nil }
         if model.total != t { model.total = t }
-        if model.totalOfSelection != (rows != nil) { model.totalOfSelection = rows != nil }
+    }
+
+    var hasRowSelection: Bool { selectedRows() != nil }
+
+    func selectionExpression() -> String? {
+        guard let rows = selectedRows() else { return nil }
+        return model?.engine.expression(lines: lines, results: results, rows: rows)
     }
 
     private static var hintPending = false

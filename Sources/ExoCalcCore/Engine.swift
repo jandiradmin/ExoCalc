@@ -288,7 +288,7 @@ public final class Engine {
         }
     }
 
-    private var groupSep: String {
+    var groupSep: String {
         let g = settings.groupingSeparator
         if g == String(settings.decimalSeparator) { return settings.decimalSeparator == "," ? " " : "," }
         return g

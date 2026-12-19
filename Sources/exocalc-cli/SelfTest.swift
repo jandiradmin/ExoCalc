@@ -219,30 +219,30 @@ enum SelfTest {
         }
 
 
-        // Sum of the column in the status line and "copy results as expression".
-        let totals: [([String], Range<Int>?, String?, String?)] = [
-            (["9898", "56553", "353355", "MXN in USD"], nil, "419,806.06 USD", "(9898 + 56553 + 353355 + 0.0588235294118 USD)"),
-            (["9898", "56553", "353355", "MXN in USD"], 0..<3, "419,806", "(9898 + 56553 + 353355)"),
-            (["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], nil, "2,150", "(2000 + 150)"),
-            (["5 km", "300 m", "-2 km"], nil, "3.3 km", "(5 km + 300 m - 2 km)"),
-            (["5 km", "20 usd", "10 eur", "7"], nil, "5 km + 40 USD + 7", "(5 km + 20 USD + 10 EUR + 7)"),
-            (["2¾″", "3/8 inch", "70 mm in in 1/16"], nil, "5.88 in", "(2.75″ + 0.375″ + 2.75590551181″)"),
-            (["1 h 30 min", "30 min"], nil, "2 h", "(1.5 h + 30 min)"),
-            (["15%", "sum(1; 2)", "12.12.2026"], nil, "3", "3"),
-            (["total = 500", "total * 2"], nil, "500", "500"),
-            (["# x", "", "15%"], nil, nil, nil),
+        // Sum of the column in the status line and "copy as one expression".
+        let totals: [([String], String?, String?, String?)] = [
+            (["9898", "56553", "353355", "MXN in USD"], "419,806.06", "419806.06", "(9898 + 56553 + 353355 + (MXN in USD))"),
+            (["100*3", "20/4", "5 - 2"], "308", "308", "(100*3 + 20/4 + (5 - 2))"),
+            (["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], "2,150", "2150", "(2000 + 150)"),
+            (["price = 1250", "price * 3", "prev + 1", "14*5 = 70"], "8,821", "8821", "(1250 + 3750 + 3751 + 14*5)"),
+            (["5 usd", "7 usd"], "12", "12", "(5 usd + 7 usd)"),
+            (["5 km", "300 m"], "ошибка, разные единицы: km и m", nil, "(5 km + 300 m)"),
+            (["10", "15%"], "ошибка, не число: 15%", nil, nil),
+            (["10", "12.12.2026"], "ошибка, не число: 12.12.2026, суббота", nil, nil),
+            (["10", "5 +"], "ошибка, не число: 5 +", nil, nil),
+            (["buy milk", "10", "20"], "30", "30", "(10 + 20)"),
+            (["2¾", "5 in in mm"], "129.75", "129.75", "(2¾ + (5 in in mm))"),
+            (["# x", ""], nil, nil, nil),
         ]
-        for (lines, rows, text, expr) in totals {
-            let t = e.total(lines: lines, results: e.evaluate(lines: lines), rows: rows)
-            if t?.text != text || t?.expression != expr {
-                ok = false; print("✗ [Σ] \(lines)\n    ожидалось: \(text ?? "nil") · \(expr ?? "nil")\n    получено:  \(t?.text ?? "nil") · \(t?.expression ?? "nil")")
+        for (lines, text, number, expr) in totals {
+            let res = e.evaluate(lines: lines)
+            let t = e.total(lines: lines, results: res), x = e.expression(lines: lines, results: res, rows: 0..<lines.count)
+            if t?.text != text || t?.number != number || x != expr || (expr != nil && e.evaluate(expr!).display == nil) {
+                ok = false; print("✗ [Σ] \(lines)\n    ожидалось: \(text ?? "nil") · \(number ?? "nil") · \(expr ?? "nil")\n    получено:  \(t?.text ?? "nil") · \(t?.number ?? "nil") · \(x ?? "nil")")
             }
         }
-        for x in ["(2.75″ + 0.375″)", "(5 km + 300 m - 2 km)", "(5.5′ + 3″) * 2", "(1.5 h + 30 min)", "(9898 + 0.05 USD) * 2"] where e.evaluate(x).display == nil {
-            ok = false; print("✗ [Σ] не читается обратно: \(x) — \(e.evaluate(x).error ?? "?")")
-        }
 
-        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count + 5))" : "Есть ошибки — пришлите этот вывод.")
+        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }
 }

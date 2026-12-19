@@ -33,7 +33,7 @@ addStrings({
   clearAllQ: ["Очистить всю историю?", "Clear the whole history?", "Очистити всю історію?", "¿Borrar todo el historial?", "Effacer tout l’historique ?"],
   trayShow: ["Показать / скрыть", "Show / Hide", "Показати / сховати", "Mostrar / ocultar", "Afficher / masquer"],
   trayQuit: ["Выйти", "Quit", "Вийти", "Salir", "Quitter"],
-  stSelect: ["Клик по Σ или Ctrl+Shift+C — скопировать выделенные результаты как выражение", "Click Σ or press Ctrl+Shift+C to copy the selected results as an expression", "Клік по Σ або Ctrl+Shift+C — скопіювати виділені результати як вираз", "Clic en Σ o Ctrl+Shift+C — copiar los resultados seleccionados como expresión", "Clic sur Σ ou Ctrl+Shift+C — copier les résultats sélectionnés comme expression"],
+  stSelect: ["Клик по Σ или Ctrl+Shift+C — скопировать выделенные строки одним выражением", "Click Σ or press Ctrl+Shift+C to copy the selected rows as one expression", "Клік по Σ або Ctrl+Shift+C — скопіювати виділені рядки одним виразом", "Clic en Σ o Ctrl+Shift+C — copiar las filas seleccionadas como una expresión", "Clic sur Σ ou Ctrl+Shift+C — copier les lignes sélectionnées comme une expression"],
   stSelectM: ["Нажмите Σ — скопировать как выражение", "Tap Σ to copy as an expression", "Натисніть Σ — скопіювати як вираз", "Toca Σ para copiar como expresión", "Touchez Σ pour copier comme expression"],
   stDefaultM: ["? — справка · ⚙ — настройки · курсы: {1}", "? — help · ⚙ — settings · rates: {1}", "? — довідка · ⚙ — налаштування · курси: {1}", "? — ayuda · ⚙ — ajustes · tipos: {1}", "? — aide · ⚙ — réglages · taux : {1}"],
   stResultM: ["Нажмите на результат — скопировать", "Tap a result to copy it", "Натисніть на результат — скопіювати", "Toca un resultado para copiarlo", "Touchez un résultat pour le copier"],
@@ -287,14 +287,14 @@ const columnTotal = (rows) => engine.total(ta.value.split("\n"), results, rows);
 function updateTotal() {
   const t = columnTotal(selectedRows()), el = $("total");
   el.hidden = !t || t.count < 2;
-  if (!el.hidden) { el.textContent = "Σ " + t.text; el.title = tr("totalTip"); }
+  if (!el.hidden) { el.textContent = "Σ " + t.text; el.title = tr("totalTip"); el.classList.toggle("bad", t.number === null); }
 }
 
-/** Σ in the status line: the total, or with rows selected their results as one expression. */
+/** Σ in the status line: the total, or with rows selected the rows as one expression. */
 async function copyTotal() {
-  const rows = selectedRows(), t = columnTotal(rows);
-  if (!t) return;
-  const s = rows ? t.expression : t.text;
+  const rows = selectedRows();
+  const s = rows ? engine.expression(ta.value.split("\n"), results, rows) : columnTotal(null)?.number;
+  if (!s) { const t = columnTotal(rows); if (t) { flashStatus("Σ " + t.text); statusEl.className = "err"; } return; }
   await P.copyText(s);
   flashStatus(tr("copied", s));
 }

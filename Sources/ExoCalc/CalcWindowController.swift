@@ -352,6 +352,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         var w: CGFloat = 0
         if let t = t, !totalLabel.isHidden {
             totalLabel.stringValue = "Σ " + t.text
+            totalLabel.textColor = t.number == nil ? Theme.hint : Theme.result
             totalLabel.toolTip = tr("totalTip")
             w = min(ceil(totalLabel.intrinsicContentSize.width) + 4, cv.bounds.width * 0.6)
             totalLabel.frame = NSRect(x: cv.bounds.width - 18 - w, y: 4, width: w, height: 16)
@@ -360,15 +361,24 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         statusLabel.frame = NSRect(x: 14, y: 4, width: max(0, cv.bounds.width - 28 - w), height: 16)
     }
 
-    /// Σ in the status line: copies the total, or with rows selected their results as one expression.
+    /// Σ in the status line: copies the total, or with rows selected the rows as one expression.
     @objc private func totalClicked() { copyTotal() }
 
     @objc func copySelectionAsExpression(_ sender: Any?) { copyTotal() }
 
     private func copyTotal() {
         let rows = selectedRows()
-        guard let t = columnTotal(rows) else { NSSound.beep(); return }
-        let s = rows == nil ? t.text : t.expression
+        let ns = textView.string as NSString
+        let copied = rows == nil ? columnTotal(nil)?.number
+            : engine.expression(lines: textView.lineRanges.map { ns.substring(with: $0) }, results: textView.results, rows: rows!)
+        guard let s = copied else {
+            NSSound.beep()
+            if let t = columnTotal(rows) {
+                flashStatus("Σ " + t.text)
+                statusLabel.textColor = Theme.hint
+            }
+            return
+        }
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(s, forType: .string)

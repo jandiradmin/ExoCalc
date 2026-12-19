@@ -732,32 +732,46 @@ const STRINGS = {
   "Copier le résultat seul"
  ],
  "copyAsExpr": [
-  "Копировать результаты как выражение",
-  "Copy Results as Expression",
-  "Копіювати результати як вираз",
-  "Copiar resultados como expresión",
-  "Copier les résultats comme expression"
+  "Копировать как одно выражение",
+  "Copy as One Expression",
+  "Копіювати як один вираз",
+  "Copiar como una expresión",
+  "Copier comme une seule expression"
  ],
  "stSelect": [
-  "Клик по Σ или ⌃⌘C — скопировать выделенные результаты как выражение",
-  "Click Σ or press ⌃⌘C to copy the selected results as an expression",
-  "Клік по Σ або ⌃⌘C — скопіювати виділені результати як вираз",
-  "Clic en Σ o ⌃⌘C — copiar los resultados seleccionados como expresión",
-  "Clic sur Σ ou ⌃⌘C — copier les résultats sélectionnés comme expression"
+  "Клик по Σ или ⌃⌘C — скопировать выделенные строки одним выражением",
+  "Click Σ or press ⌃⌘C to copy the selected rows as one expression",
+  "Клік по Σ або ⌃⌘C — скопіювати виділені рядки одним виразом",
+  "Clic en Σ o ⌃⌘C — copiar las filas seleccionadas como una expresión",
+  "Clic sur Σ ou ⌃⌘C — copier les lignes sélectionnées comme une expression"
+ ],
+ "totalBad": [
+  "ошибка, не число: {0}",
+  "error, not a number: {0}",
+  "помилка, не число: {0}",
+  "error, no es un número: {0}",
+  "erreur, pas un nombre : {0}"
+ ],
+ "totalUnits": [
+  "ошибка, разные единицы: {0} и {1}",
+  "error, different units: {0} and {1}",
+  "помилка, різні одиниці: {0} і {1}",
+  "error, unidades distintas: {0} y {1}",
+  "erreur, unités différentes : {0} et {1}"
  ],
  "totalTip": [
-  "Сумма колонки. Клик — скопировать. Если выделены строки — копируются их результаты как выражение.",
-  "Total of the column. Click to copy. With rows selected, their results are copied as an expression.",
-  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — копіюються їхні результати як вираз.",
-  "Total de la columna. Clic para copiar. Con filas seleccionadas se copian sus resultados como expresión.",
-  "Total de la colonne. Clic pour copier. Si des lignes sont sélectionnées, leurs résultats sont copiés comme expression."
+  "Сумма колонки. Клик — скопировать. Если выделены строки — они копируются одним выражением.",
+  "Total of the column. Click to copy. With rows selected, they are copied as one expression.",
+  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — вони копіюються одним виразом.",
+  "Total de la columna. Clic para copiar. Las filas seleccionadas se copian como una expresión.",
+  "Total de la colonne. Clic pour copier. Les lignes sélectionnées sont copiées comme une expression."
  ],
  "tSelExpr": [
-  "выделите строки: результаты скопируются одним выражением, например (120 + 80 + 35)",
-  "select rows: their results are copied as one expression, like (120 + 80 + 35)",
-  "виділіть рядки: результати скопіюються одним виразом, наприклад (120 + 80 + 35)",
-  "selecciona filas: sus resultados se copian como una expresión, p. ej. (120 + 80 + 35)",
-  "sélectionnez des lignes : leurs résultats sont copiés en une expression, p. ex. (120 + 80 + 35)"
+  "выделите строки: они скопируются одним выражением, например (100*3 + 20/4)",
+  "select rows: they are copied as one expression, like (100*3 + 20/4)",
+  "виділіть рядки: вони скопіюються одним виразом, наприклад (100*3 + 20/4)",
+  "selecciona filas: se copian como una expresión, p. ej. (100*3 + 20/4)",
+  "sélectionnez des lignes : elles sont copiées en une expression, p. ex. (100*3 + 20/4)"
  ],
  "copyAll": [
   "Копировать весь лист с результатами",
@@ -3138,10 +3152,14 @@ class PinStore {
   toJSON() { return this.pins; }
 }
 
+// The line without its comment and label.
+const lineBody = (line) => line.split("//")[0].replace(/^[^:=(]*\p{L}[^:=(]*:/u, "").trim();
+const shortLine = (line) => { const s = lineBody(line); return s.length > 24 ? s.slice(0, 23) + "…" : s; };
+// Nothing that could mix with the neighbours in a sum: "9898", "100*3", "25 USD".
+const isSimpleTerm = (s) => /^[\d.,*/^×÷()½⅓⅔¼¾⅛⅜⅝⅞ ]*\d?[\d½⅓⅔¼¾⅛⅜⅝⅞)]( ?[$€₴£¥″′]| (?!in$)\p{L}+)?$/u.test(s);
 // "total", "Bills: итого", "total in usd": already a sum of the lines above.
 function isTotalLine(line) {
-  const s = line.split("//")[0].split(":").pop().trim().toLowerCase();
-  const m = /^(\p{L}+)\s*(.?)/u.exec(s);
+  const m = /^(\p{L}+)\s*(.?)/u.exec(lineBody(line).toLowerCase());
   return !!m && (SUM_WORDS.has(m[1]) || AVG_WORDS.has(m[1])) && m[2] !== "(" && m[2] !== "=";
 }
 
@@ -3253,54 +3271,69 @@ class Engine {
   }
 
   // Sum of the result column (or of `rows` = [from, to)) for the status line. Keep in sync with Totals.swift.
-  // → { count, text: "419,806.05 USD", expression: "(9898 + 56553 + 0.05 USD)" } or null.
+  // A bare number: the unit is dropped. Dates, times, percents, failed lines and different units are an error.
+  // → { count, text: "419,806.05" or the error, number: "419806.05" or null } or null.
   total(lines, results, rows = null) {
-    const vals = [];
     const [from, to] = rows || [0, results.length];
+    let sum = 0, count = 0, bad = null, unit = null;
     for (let k = from; k < to && k < results.length && k < lines.length; k++) {
+      if (isTotalLine(lines[k])) continue;
+      const r = results[k], v = r.value;
+      if (!v) {
+        // Plain notes are not an error, a failed calculation is (it shows "?").
+        if (r.error && /\p{N}/u.test(lines[k])) { count++; bad = bad || tr("totalBad", shortLine(lines[k])); }
+        continue;
+      }
+      count++;
+      if (v.kind !== "plain" || v.isPercent || isHMS(v) || !isFinite(v.num)) { bad = bad || tr("totalBad", r.display || shortLine(lines[k])); continue; }
+      if (v.unit) {
+        if (unit && unit !== v.unit.id) bad = bad || tr("totalUnits", unit, v.unit.id);
+        unit = unit || v.unit.id;
+      }
+      sum += v.num;
+    }
+    if (!count) return null;
+    if (bad) return { count, text: bad, number: null };
+    const text = this.number(sum, this.settings.decimals);
+    return { count, text, number: this.groupSep ? text.split(this.groupSep).join("") : text };
+  }
+
+  // The rows as one editable expression: "100*3", "20/4" → "(100*3 + 20/4)".
+  // A row that needs other lines (variables, prev, total) gives its result instead.
+  // null when a row is not a number (the same rows `total` complains about).
+  expression(lines, results, rows) {
+    const out = [];
+    for (let k = rows[0]; k < rows[1] && k < results.length && k < lines.length; k++) {
       const v = results[k].value;
-      if (!v || v.kind !== "plain" || v.isPercent || !isFinite(v.num) || isTotalLine(lines[k])) continue;
-      vals.push({ ...V(v.num, v.unit, false, v.format === "hms" ? "hms" : "dec"), showSec: !!v.showSec });
+      if (isTotalLine(lines[k])) continue;
+      if (!v) { if (results[k].error && /\p{N}/u.test(lines[k])) return null; continue; }
+      if (v.kind !== "plain" || v.isPercent || isHMS(v) || !isFinite(v.num)) return null;
+      out.push(this.sourceText(lines[k], v) ?? this.plainText(v));
     }
-    if (!vals.length) return null;
-    const reg = this.registry, sec = reg.lookup("s");
-    const merge = (a, b) => {
-      try {
-        if (isHMS(a) !== isHMS(b)) {
-          // 1:30 + 20 min: counted in the unit.
-          const [h, u] = isHMS(a) ? [a, b] : [b, a];
-          return u.unit && u.unit.dim === "time" ? { ...u, num: u.num + reg.convert(h.num, sec, u.unit) } : null;
-        }
-        if (isHMS(a)) return { ...a, num: a.num + b.num, showSec: a.showSec || b.showSec };
-        if (!a.unit && !b.unit) return { ...a, num: a.num + b.num };
-        if (!a.unit || !b.unit || a.unit.dim !== b.unit.dim) return null;
-        return { ...a, num: a.num + reg.convert(b.num, b.unit, a.unit) };
-      } catch { return null; }
-    };
-    let groups = [];
-    for (const v of vals) {
-      let g = 0, s = null;
-      for (; g < groups.length; g++) { s = merge(groups[g], v); if (s) break; }
-      if (s) groups[g] = s; else groups.push(v);
+    if (!out.length) return null;
+    return out.length === 1 ? out[0] : "(" + out.map((t) => (isSimpleTerm(t) ? t : `(${t})`)).join(" + ") + ")";
+  }
+
+  // What was typed on the line, if it means the same on its own.
+  sourceText(line, v) {
+    const s = lineBody(line);
+    const tries = s.includes("=") ? [s.slice(0, s.lastIndexOf("=")), s.slice(s.indexOf("=") + 1)] : [s];   // "14*5 = 70", "price = 1250"
+    for (const t of tries.map((x) => x.trim())) {
+      if (!t) continue;
+      if (t.toLowerCase().split(/[^\p{L}]+/u).some((w) => PREV_WORDS.has(w) || SUM_WORDS.has(w) || AVG_WORDS.has(w))) continue;
+      const r = this.evaluate([`(${t})`])[0].value;
+      if (!r || r.kind !== "plain" || r.isPercent || (r.unit ? r.unit.id : "") !== (v.unit ? v.unit.id : "")) continue;
+      // Exchange rates may have moved since the line was calculated.
+      if ((v.unit && v.unit.dim === "currency") || Math.abs(r.num - v.num) <= 1e-9 * Math.max(1, Math.abs(v.num))) return t;
     }
-    // Like "total": a bare number takes the unit, when there is only one kind of unit.
-    const bare = (v) => !v.unit && !isHMS(v);
-    if (groups.length === 2 && groups.some(bare) && !groups.some(isHMS)) {
-      const p = groups.findIndex(bare), u = groups[1 - p];
-      groups = [{ ...u, num: u.num + groups[p].num }];
-    }
-    const join = (a) => a.reduce((o, p) => o + (p.startsWith("-") ? " - " + p.slice(1) : " + " + p));
-    const fmt = (v) => { try { return this.format(v); } catch { return "—"; } };
-    // No thousands separators and up to 12 digits, so the pasted numbers are exact.
-    const plain = (v) => {
-      if (isHMS(v)) return fmt(v);
-      let n = String(Number(v.num.toPrecision(12)));
-      if (this.settings.decimalSeparator === ",") n = n.replace(".", ",");
-      if (!v.unit) return n;
-      return n + ({ in: "″", ft: "′", "°": "°" }[v.unit.id] || " " + v.unit.id);
-    };
-    const expr = join(vals.map(plain));
-    return { count: vals.length, text: join(groups.map(fmt)), expression: vals.length > 1 ? `(${expr})` : expr };
+    return null;
+  }
+
+  // No thousands separators and up to 12 digits, so the pasted numbers are exact.
+  plainText(v) {
+    let n = String(Number(v.num.toPrecision(12)));
+    if (this.settings.decimalSeparator === ",") n = n.replace(".", ",");
+    return v.unit ? n + ({ in: "″", ft: "′", "°": "°" }[v.unit.id] || " " + v.unit.id) : n;
   }
 
   format(v) {

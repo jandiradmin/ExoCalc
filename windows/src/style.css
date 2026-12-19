@@ -70,6 +70,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 #total { flex: 0 1 auto; max-width: 60%; background: none; border: 0; padding: 2px 6px; border-radius: 5px; color: var(--res); font: inherit; font-size: 12.5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 #total[hidden] { display: none; }
+#total.bad { color: var(--hint); }
 #total:hover { background: #33353a; }
 .mobile #total { font-size: 14px; }
 #status.err { color: var(--hint); }

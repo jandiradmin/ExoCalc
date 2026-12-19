@@ -93,7 +93,8 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let t = model.total {
                 Button { model.copyTotal() } label: {
-                    Text("Σ " + t.text).font(.footnote.weight(.medium).monospacedDigit()).foregroundColor(Color(Theme.result))
+                    Text("Σ " + t.text).font(.footnote.weight(.medium).monospacedDigit())
+                        .foregroundColor(Color(t.number == nil ? Theme.hint : Theme.result))
                 }
                 .buttonStyle(.plain)
                 .layoutPriority(1)

@@ -2,82 +2,110 @@ import Foundation
 
 /// Sum of the result column (or of the selected rows) for the status line. Keep in sync with Engine.total in engine.js.
 public struct ColumnTotal: Equatable {
-    /// How many results were added.
+    /// How many results there are.
     public let count: Int
-    /// "419,806.05 USD"; kinds that do not add up stay apart: "50 USD + 5 km".
+    /// "419,806.05", or why the rows cannot be added.
     public let text: String
-    /// The same results as one expression to paste into a calculation: "(9898 + 56553 + 0.05 USD)".
-    public let expression: String
+    /// The sum to copy, without thousands separators; nil when there is an error.
+    public let number: String?
 }
 
 extension Engine {
-    /// `rows`: only these lines. Skips percents, dates, clock times and lines that are totals themselves.
+    /// A bare number: the unit is dropped. Dates, times, percents, failed lines and different units are an error.
+    /// `rows`: only these lines. Lines that are totals themselves are skipped.
     public func total(lines: [String], results: [LineResult], rows: Range<Int>? = nil) -> ColumnTotal? {
-        var vals: [Value] = []
-        for k in rows ?? 0..<results.count where k < results.count && k < lines.count {
-            guard let v = results[k].value, v.kind == .plain, !v.isPercent, v.num.isFinite, !Engine.isTotalLine(lines[k]) else { continue }
-            var c = Value(v.num, unit: v.unit, format: v.format == .hms ? .hms : .dec)
-            c.showSec = v.showSec
-            vals.append(c)
-        }
-        guard !vals.isEmpty else { return nil }
-
-        var groups: [Value] = []
-        for v in vals {
-            var merged = false
-            for g in groups.indices {
-                if let s = merge(groups[g], v) { groups[g] = s; merged = true; break }
+        var sum = 0.0, count = 0
+        var bad: String?, unit: String?
+        for k in rows ?? 0..<results.count where k < results.count && k < lines.count && !Engine.isTotalLine(lines[k]) {
+            guard let v = results[k].value else {
+                // Plain notes are not an error, a failed calculation is (it shows "?").
+                if results[k].error != nil, lines[k].contains(where: { $0.isNumber }) {
+                    count += 1
+                    bad = bad ?? tr("totalBad", short(lines[k]))
+                }
+                continue
             }
-            if !merged { groups.append(v) }
+            count += 1
+            guard v.kind == .plain, !v.isPercent, !v.isHMS, v.num.isFinite else {
+                bad = bad ?? tr("totalBad", results[k].display ?? short(lines[k]))
+                continue
+            }
+            if let u = v.unit?.id {
+                if unit != nil, unit != u { bad = bad ?? tr("totalUnits", unit!, u) }
+                unit = unit ?? u
+            }
+            sum += v.num
         }
-        // Like "total": a bare number takes the unit, when there is only one kind of unit.
-        if groups.count == 2, let p = groups.firstIndex(where: { $0.isPlainNumber }), !groups[1 - p].isHMS {
-            var u = groups[1 - p]
-            u.num += groups[p].num
-            groups = [u]
-        }
-        let text = Engine.joined(groups.map { (try? format($0)) ?? "—" })
-        let expr = Engine.joined(vals.map(plainText))
-        return ColumnTotal(count: vals.count, text: text, expression: vals.count > 1 ? "(\(expr))" : expr)
+        guard count > 0 else { return nil }
+        if let b = bad { return ColumnTotal(count: count, text: b, number: nil) }
+        let s = number(sum, decimals: settings.decimals)
+        return ColumnTotal(count: count, text: s, number: groupSep.isEmpty ? s : s.replacingOccurrences(of: groupSep, with: ""))
     }
 
-    private func merge(_ a: Value, _ b: Value) -> Value? {
-        var r = a
-        if a.isHMS != b.isHMS {
-            // 1:30 + 20 min: counted in the unit.
-            guard let au = a.unit, let bu = b.unit, au.dim == bu.dim else { return nil }
-            let (h, u) = a.isHMS ? (a, b) : (b, a)
-            guard let n = try? registry.convert(h.num, h.unit!, u.unit!) else { return nil }
-            r = u
-            r.num += n
-            return r
+    /// The rows as one editable expression: "100*3", "20/4" → "(100*3 + 20/4)".
+    /// A row that needs other lines (variables, prev, total) gives its result instead.
+    /// nil when a row is not a number (the same rows `total` complains about).
+    public func expression(lines: [String], results: [LineResult], rows: Range<Int>) -> String? {
+        var out: [String] = []
+        for k in rows where k < results.count && k < lines.count && !Engine.isTotalLine(lines[k]) {
+            guard let v = results[k].value else {
+                if results[k].error != nil, lines[k].contains(where: { $0.isNumber }) { return nil }
+                continue
+            }
+            guard v.kind == .plain, !v.isPercent, !v.isHMS, v.num.isFinite else { return nil }
+            out.append(sourceText(lines[k], v) ?? plainText(v))
         }
-        switch (a.unit, b.unit) {
-        case (nil, nil): r.num += b.num
-        case (.some(let ua), .some(let ub)):
-            guard ua.dim == ub.dim, let n = try? registry.convert(b.num, ub, ua) else { return nil }
-            r.num += n
-            r.showSec = a.showSec || b.showSec
-        default: return nil
+        guard !out.isEmpty else { return nil }
+        if out.count == 1 { return out[0] }
+        return "(" + out.map { Engine.isSimple($0) ? $0 : "(\($0))" }.joined(separator: " + ") + ")"
+    }
+
+    /// What was typed on the line, if it means the same on its own.
+    private func sourceText(_ line: String, _ v: Value) -> String? {
+        let s = Engine.body(line)
+        var tries = [s]
+        if let a = s.firstIndex(of: "="), let b = s.lastIndex(of: "=") {
+            tries = [String(s[..<b]), String(s[s.index(after: a)...])]   // "14*5 = 70", "price = 1250"
         }
-        return r
+        for t in tries.map({ $0.trimmingCharacters(in: .whitespaces) }) where !t.isEmpty {
+            let words = t.lowercased().split { !$0.isLetter }.map(String.init)
+            if words.contains(where: { Parser.prevWords.contains($0) || Parser.sumWords.contains($0) || Parser.avgWords.contains($0) }) { continue }
+            guard let r = evaluate("(\(t))").value, r.kind == .plain, !r.isPercent, r.unit?.id == v.unit?.id else { continue }
+            // Exchange rates may have moved since the line was calculated.
+            if v.unit?.dim == .currency || Swift.abs(r.num - v.num) <= 1e-9 * max(1, Swift.abs(v.num)) { return t }
+        }
+        return nil
+    }
+
+    /// Nothing that could mix with the neighbours in a sum: "9898", "100*3", "25 USD".
+    static func isSimple(_ s: String) -> Bool {
+        s.range(of: #"^[\d.,*/^×÷()½⅓⅔¼¾⅛⅜⅝⅞ ]*\d?[\d½⅓⅔¼¾⅛⅜⅝⅞)]( ?[$€₴£¥″′]| (?!in$)\p{L}+)?$"#, options: .regularExpression) != nil
+    }
+
+    /// The line without its comment and label.
+    private static func body(_ line: String) -> String {
+        var s = line
+        if let c = s.range(of: "//") { s = String(s[..<c.lowerBound]) }
+        if let r = s.range(of: #"^[^:=(]*\p{L}[^:=(]*:"#, options: .regularExpression) { s = String(s[r.upperBound...]) }
+        return s.trimmingCharacters(in: .whitespaces)
     }
 
     /// "total", "Bills: итого", "total in usd": already a sum of the lines above.
     static func isTotalLine(_ line: String) -> Bool {
-        var s = line
-        if let c = s.range(of: "//") { s = String(s[..<c.lowerBound]) }
-        if let c = s.range(of: ":", options: .backwards) { s = String(s[c.upperBound...]) }
-        s = s.trimmingCharacters(in: .whitespaces).lowercased()
+        let s = body(line).lowercased()
         let word = String(s.prefix { $0.isLetter })
         guard Parser.sumWords.contains(word) || Parser.avgWords.contains(word) else { return false }
         let next = s.dropFirst(word.count).first { $0 != " " }
         return next != "(" && next != "="
     }
 
+    private func short(_ line: String) -> String {
+        let s = Engine.body(line)
+        return s.count > 24 ? s.prefix(23) + "…" : s
+    }
+
     /// No thousands separators and up to 12 digits, so the pasted numbers are exact.
     private func plainText(_ v: Value) -> String {
-        if v.isHMS { return (try? format(v)) ?? "0" }
         var n = String(Double(String(format: "%.12g", v.num)) ?? v.num)
         if n.hasSuffix(".0") { n.removeLast(2) }
         if settings.decimalSeparator == "," { n = n.replacingOccurrences(of: ".", with: ",") }
@@ -88,11 +116,5 @@ extension Engine {
         case "°": return n + "°"
         default: return n + " " + u.id
         }
-    }
-
-    private static func joined(_ parts: [String]) -> String {
-        var out = parts[0]
-        for p in parts.dropFirst() { out += p.hasPrefix("-") ? " - " + p.dropFirst() : " + " + p }
-        return out
     }
 }

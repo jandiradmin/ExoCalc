@@ -621,32 +621,46 @@ export const STRINGS = {
   "Copier le résultat seul"
  ],
  "copyAsExpr": [
-  "Копировать результаты как выражение",
-  "Copy Results as Expression",
-  "Копіювати результати як вираз",
-  "Copiar resultados como expresión",
-  "Copier les résultats comme expression"
+  "Копировать как одно выражение",
+  "Copy as One Expression",
+  "Копіювати як один вираз",
+  "Copiar como una expresión",
+  "Copier comme une seule expression"
  ],
  "stSelect": [
-  "Клик по Σ или ⌃⌘C — скопировать выделенные результаты как выражение",
-  "Click Σ or press ⌃⌘C to copy the selected results as an expression",
-  "Клік по Σ або ⌃⌘C — скопіювати виділені результати як вираз",
-  "Clic en Σ o ⌃⌘C — copiar los resultados seleccionados como expresión",
-  "Clic sur Σ ou ⌃⌘C — copier les résultats sélectionnés comme expression"
+  "Клик по Σ или ⌃⌘C — скопировать выделенные строки одним выражением",
+  "Click Σ or press ⌃⌘C to copy the selected rows as one expression",
+  "Клік по Σ або ⌃⌘C — скопіювати виділені рядки одним виразом",
+  "Clic en Σ o ⌃⌘C — copiar las filas seleccionadas como una expresión",
+  "Clic sur Σ ou ⌃⌘C — copier les lignes sélectionnées comme une expression"
+ ],
+ "totalBad": [
+  "ошибка, не число: {0}",
+  "error, not a number: {0}",
+  "помилка, не число: {0}",
+  "error, no es un número: {0}",
+  "erreur, pas un nombre : {0}"
+ ],
+ "totalUnits": [
+  "ошибка, разные единицы: {0} и {1}",
+  "error, different units: {0} and {1}",
+  "помилка, різні одиниці: {0} і {1}",
+  "error, unidades distintas: {0} y {1}",
+  "erreur, unités différentes : {0} et {1}"
  ],
  "totalTip": [
-  "Сумма колонки. Клик — скопировать. Если выделены строки — копируются их результаты как выражение.",
-  "Total of the column. Click to copy. With rows selected, their results are copied as an expression.",
-  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — копіюються їхні результати як вираз.",
-  "Total de la columna. Clic para copiar. Con filas seleccionadas se copian sus resultados como expresión.",
-  "Total de la colonne. Clic pour copier. Si des lignes sont sélectionnées, leurs résultats sont copiés comme expression."
+  "Сумма колонки. Клик — скопировать. Если выделены строки — они копируются одним выражением.",
+  "Total of the column. Click to copy. With rows selected, they are copied as one expression.",
+  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — вони копіюються одним виразом.",
+  "Total de la columna. Clic para copiar. Las filas seleccionadas se copian como una expresión.",
+  "Total de la colonne. Clic pour copier. Les lignes sélectionnées sont copiées comme une expression."
  ],
  "tSelExpr": [
-  "выделите строки: результаты скопируются одним выражением, например (120 + 80 + 35)",
-  "select rows: their results are copied as one expression, like (120 + 80 + 35)",
-  "виділіть рядки: результати скопіюються одним виразом, наприклад (120 + 80 + 35)",
-  "selecciona filas: sus resultados se copian como una expresión, p. ej. (120 + 80 + 35)",
-  "sélectionnez des lignes : leurs résultats sont copiés en une expression, p. ex. (120 + 80 + 35)"
+  "выделите строки: они скопируются одним выражением, например (100*3 + 20/4)",
+  "select rows: they are copied as one expression, like (100*3 + 20/4)",
+  "виділіть рядки: вони скопіюються одним виразом, наприклад (100*3 + 20/4)",
+  "selecciona filas: se copian como una expresión, p. ej. (100*3 + 20/4)",
+  "sélectionnez des lignes : elles sont copiées en une expression, p. ex. (100*3 + 20/4)"
  ],
  "copyAll": [
   "Копировать весь лист с результатами",
