@@ -9,6 +9,8 @@ xcodegen generate >/dev/null
 xcodebuild -project ExoCalc-Mac.xcodeproj -scheme ExoCalcAppStore -configuration Release \
   -destination 'generic/platform=macOS' -archivePath "$OUT/ExoCalc.xcarchive" CODE_SIGNING_ALLOWED=NO archive -quiet
 APP="$OUT/ExoCalc.xcarchive/Products/Applications/ExoCalc.app"
+# App Review 3.1.1: no outside donation link in the store build.
+if grep -qa buymeacoffee "$APP/Contents/MacOS/ExoCalc"; then echo "✗ Donation link found in the App Store build"; exit 1; fi
 sed 's/$(TeamIdentifierPrefix)/RU5B5M38AJ./' ExoCalcAppStore.entitlements > "$OUT/ent.plist"
 codesign --force --sign - --options runtime --entitlements "$OUT/ent.plist" "$APP"
 cat > "$OUT/export.plist" <<P

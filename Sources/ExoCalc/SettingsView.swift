@@ -4,9 +4,12 @@ import ServiceManagement
 import ExoCalcCore
 
 /// Donation page; the same link is in windows/src-tauri/src/lib.rs.
+/// Not in the Mac App Store build: App Review 3.1.1 allows donations there only through In-App Purchase.
+#if !APPSTORE
 enum Donate {
     static func open() { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/exokey")!) }
 }
+#endif
 
 struct SettingsView: View {
     @ObservedObject private var s: AppSettings
@@ -116,10 +119,12 @@ struct SettingsView: View {
                     .foregroundColor(.secondary)
             }
 
+            #if !APPSTORE
             Section {
                 Button(tr("donate")) { Donate.open() }
                 Text(tr("donateNote")).font(.caption).foregroundColor(.secondary)
             }
+            #endif
         }
         .groupedForm()
         .frame(width: 520, height: 700)

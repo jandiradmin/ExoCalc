@@ -319,7 +319,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    #if !APPSTORE
     @objc private func donate() { Donate.open() }
+    #endif
 
     private func makeStatusMenu() -> NSMenu {
         let m = NSMenu()
@@ -335,7 +337,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         add(tr("settings…"), #selector(showSettings))
         add(tr("refreshRates"), #selector(refreshRates))
         if Updater.enabled { add(tr("updCheck") + "…", #selector(checkUpdates)) }
+        #if !APPSTORE
         add(tr("donate"), #selector(donate))
+        #endif
         m.addItem(.separator())
         let quit = NSMenuItem(title: tr("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         m.addItem(quit)
@@ -404,14 +408,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ])
 
         let f1 = String(Character(Unicode.Scalar(UInt32(NSF1FunctionKey))!))
-        submenu(tr("help"), [
+        var helpItems = [
             item(tr("helpItem"), #selector(showHelp), f1, [], target: self),
             item(tr("helpAlt"), #selector(showHelp), "/", [.command], target: self),
             .separator(),
             item(tr("demoTitle"), #selector(CalcWindowController.startDemo(_:)), "", [], target: calc),
-            .separator(),
-            item(tr("donate"), #selector(donate), "", [], target: self),
-        ])
+        ]
+        #if !APPSTORE
+        helpItems += [.separator(), item(tr("donate"), #selector(donate), "", [], target: self)]
+        #endif
+        submenu(tr("help"), helpItems)
 
         NSApp.mainMenu = main
     }
