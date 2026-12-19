@@ -11,7 +11,7 @@ enum SelfTest {
         let cases: [(String, String)] = [
             ("1/8\" in mm", "3.17 mm"), ("5' 10\" in cm", "177.8 cm"), ("3/4 inch in mm", "19.05 mm"), ("5 ft 10 in in cm", "177.8 cm"),
             ("2^10 kg in lb", "2,257.53 lb"), ("2^3 m", "8 m"), ("10^3 g in kg", "1 kg"),
-            ("2 3/4\" in mm", "69.85 mm"), ("5′ 10 1/2″ in cm", "179.07 cm"), ("5 ft 10 1/2 in in cm", "179.07 cm"), ("1 1/4 inch + 1/2 inch", "1.75 in"), ("3 1/2 * 2", "7"), ("10 mm in in 1/16", "3/8″"), ("70 mm in in 1/8", "2 3/4″"), ("25.4 mm in in 1/16", "1″"), ("1780 mm in ft in 1/16", "5′ 10 1/16″"), ("1829 mm in ft in 1/16", "6′ 0″"), ("10 mm в дюймах дробью", "3/8″"),
+            ("2 3/4\" in mm", "69.85 mm"), ("5′ 10 1/2″ in cm", "179.07 cm"), ("5 ft 10 1/2 in in cm", "179.07 cm"), ("1 1/4 inch + 1/2 inch", "1.75 in"), ("3 1/2 * 2", "7"), ("½", "0.5"), ("2½\" in mm", "63.5 mm"), ("2 ½ in in mm", "63.5 mm"), ("5′ 10½″ in cm", "179.07 cm"), ("¾ + ¼", "1"), ("4 / ½", "8"), ("2^½", "1.41"), ("2³⁄₁₆″ in mm", "55.56 mm"), ("2 3⁄4″ in mm", "69.85 mm"), ("½ kg in g", "500 g"), ("3½x2", "7"), ("3x½", "1.5"), ("½ $", "0.5 USD"), ("10 mm in in ¹⁄₁₆", "⅜″"), ("70 mm in in ⅛", "2¾″"), ("5 mm in in 1/16", "³⁄₁₆″"), ("1 m²", "1 m²"), ("-2½", "-2.5"), ("10 mm in in 1/16", "⅜″"), ("70 mm in in 1/8", "2¾″"), ("25.4 mm in in 1/16", "1″"), ("1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"), ("1829 mm in ft in 1/16", "6′ 0″"), ("10 mm в дюймах дробью", "⅜″"),
             ("1780 mm in ft in", "5′ 10.08″"), ("1780 mm in ft+in", "5′ 10.08″"), ("178 cm в футах и дюймах", "5′ 10.08″"), ("80 kg in lb oz", "176 lb 5.92 oz"), ("1829 mm in ft in", "6′ 0.01″"), ("100 min in h min", "1 h 40 min"), ("1780 mm in ft + 1 in", "5.92 ft"), ("1780 mm in ft", "5.84 ft"), ("5 kg in lb oz", "11 lb 0.37 oz"), ("1/2 $", "0.5 USD"),
             ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 дней"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
             ("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("2^10", "1,024"), ("-2^2", "-4"),
@@ -218,7 +218,31 @@ enum SelfTest {
             L10n.lang = .ru
         }
 
-        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount))" : "Есть ошибки — пришлите этот вывод.")
+
+        // Sum of the column in the status line and "copy results as expression".
+        let totals: [([String], Range<Int>?, String?, String?)] = [
+            (["9898", "56553", "353355", "MXN in USD"], nil, "419,806.06 USD", "(9898 + 56553 + 353355 + 0.0588235294118 USD)"),
+            (["9898", "56553", "353355", "MXN in USD"], 0..<3, "419,806", "(9898 + 56553 + 353355)"),
+            (["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], nil, "2,150", "(2000 + 150)"),
+            (["5 km", "300 m", "-2 km"], nil, "3.3 km", "(5 km + 300 m - 2 km)"),
+            (["5 km", "20 usd", "10 eur", "7"], nil, "5 km + 40 USD + 7", "(5 km + 20 USD + 10 EUR + 7)"),
+            (["2¾″", "3/8 inch", "70 mm in in 1/16"], nil, "5.88 in", "(2.75″ + 0.375″ + 2.75590551181″)"),
+            (["1 h 30 min", "30 min"], nil, "2 h", "(1.5 h + 30 min)"),
+            (["15%", "sum(1; 2)", "12.12.2026"], nil, "3", "3"),
+            (["total = 500", "total * 2"], nil, "500", "500"),
+            (["# x", "", "15%"], nil, nil, nil),
+        ]
+        for (lines, rows, text, expr) in totals {
+            let t = e.total(lines: lines, results: e.evaluate(lines: lines), rows: rows)
+            if t?.text != text || t?.expression != expr {
+                ok = false; print("✗ [Σ] \(lines)\n    ожидалось: \(text ?? "nil") · \(expr ?? "nil")\n    получено:  \(t?.text ?? "nil") · \(t?.expression ?? "nil")")
+            }
+        }
+        for x in ["(2.75″ + 0.375″)", "(5 km + 300 m - 2 km)", "(5.5′ + 3″) * 2", "(1.5 h + 30 min)", "(9898 + 0.05 USD) * 2"] where e.evaluate(x).display == nil {
+            ok = false; print("✗ [Σ] не читается обратно: \(x) — \(e.evaluate(x).error ?? "?")")
+        }
+
+        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count + 5))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }
 }

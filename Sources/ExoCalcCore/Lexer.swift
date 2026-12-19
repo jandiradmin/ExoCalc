@@ -10,6 +10,36 @@ struct Token {
     var spaceBefore: Bool
 }
 
+/// Typographic fractions: "½", "⅜", "³⁄₁₆". Keep in sync with engine.js.
+enum Fractions {
+    static let glyphs: [(String, Int, Int)] = [
+        ("½", 1, 2), ("⅓", 1, 3), ("⅔", 2, 3), ("¼", 1, 4), ("¾", 3, 4), ("⅕", 1, 5), ("⅖", 2, 5), ("⅗", 3, 5), ("⅘", 4, 5),
+        ("⅙", 1, 6), ("⅚", 5, 6), ("⅐", 1, 7), ("⅛", 1, 8), ("⅜", 3, 8), ("⅝", 5, 8), ("⅞", 7, 8), ("⅑", 1, 9), ("⅒", 1, 10)]
+    private static let values: [UInt16: Double] = Dictionary(uniqueKeysWithValues: glyphs.map { ($0.0.utf16.first!, Double($0.1) / Double($0.2)) })
+    private static let sup = Array("⁰¹²³⁴⁵⁶⁷⁸⁹".utf16), sub = Array("₀₁₂₃₄₅₆₇₈₉".utf16)
+
+    /// 3, 4 → "¾"; 3, 16 → "³⁄₁₆".
+    static func text(_ n: Int, _ d: Int) -> String {
+        if let g = glyphs.first(where: { $0.1 == n && $0.2 == d }) { return g.0 }
+        func small(_ x: Int, _ set: [UInt16]) -> [UInt16] { String(x).utf16.map { set[Int($0) - 48] } }
+        return String(decoding: small(n, sup) + [0x2044] + small(d, sub), as: UTF16.self)
+    }
+
+    /// Fraction starting at i → its value and end index.
+    static func read(_ s: [UInt16], _ i: Int) -> (Double, Int)? {
+        guard i < s.count else { return nil }
+        if let v = values[s[i]] { return (v, i + 1) }
+        func digits(_ from: Int, _ set: [UInt16]) -> (Int, Int)? {
+            var j = from, v = 0
+            while j < s.count, j - from < 4, let d = set.firstIndex(of: s[j]) { v = v * 10 + d; j += 1 }
+            return j > from ? (v, j) : nil
+        }
+        guard let (n, e) = digits(i, sup), e < s.count, s[e] == 0x2044 || s[e] == 0x2215 || s[e] == 47,
+              let (d, end) = digits(e + 1, sub), d > 0 else { return nil }
+        return (Double(n) / Double(d), end)
+    }
+}
+
 struct Lexer {
     private let s: [UInt16]
     private let base: Int
@@ -92,12 +122,15 @@ struct Lexer {
                 i = dt.end
                 continue
             }
-            if Lexer.isDigit(c) || leadingSep {
-                let (v, e) = try lexNumber(i)
+            let glyph = Fractions.read(s, i)
+            if Lexer.isDigit(c) || leadingSep || glyph != nil {
+                var (v, e) = try glyph ?? lexNumber(i)
+                // "2½", "2 ½": a whole number and a fraction.
+                if glyph == nil, v == v.rounded(), let f = Fractions.read(s, e < n && s[e] == 32 ? e + 1 : e) { v += f.0; e = f.1 }
                 push(.num, str(i, e), i, e, num: v)
                 i = e
                 // 800x12 → 800 * 12
-                if i + 1 < n, s[i] == 120 || s[i] == 88 || s[i] == 0x445, Lexer.isDigit(s[i + 1]) {
+                if i + 1 < n, s[i] == 120 || s[i] == 88 || s[i] == 0x445, Lexer.isDigit(s[i + 1]) || Fractions.read(s, i + 1) != nil {
                     push(.op, "*", i, i + 1)
                     i += 1
                 }
@@ -151,7 +184,7 @@ struct Lexer {
                 }
             case "×", "·", "∙":
                 push(.op, "*", i, i + 1); i += 1
-            case "÷":
+            case "÷", "⁄", "∕":
                 push(.op, "/", i, i + 1); i += 1
             case "→":
                 push(.op, "->", i, i + 1); i += 1

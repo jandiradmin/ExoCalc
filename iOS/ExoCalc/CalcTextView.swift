@@ -204,6 +204,25 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         setNeedsLayout()
         overlay.setNeedsDisplay()
         scheduleSuggestions()
+        updateTotal()
+    }
+
+    /// Rows of a selection that spans several lines, else nil.
+    private func selectedRows() -> Range<Int>? {
+        let s = selectedRange, end = s.location + s.length
+        guard s.length > 0, let a = lineRanges.firstIndex(where: { s.location <= $0.location + $0.length }),
+              var b = lineRanges.firstIndex(where: { end <= $0.location + $0.length }) else { return nil }
+        if b > a, lineRanges[b].location == end { b -= 1 }   // ends at the very start of a line
+        return b > a ? a..<(b + 1) : nil
+    }
+
+    private func updateTotal() {
+        guard let model = model else { return }
+        let rows = selectedRows()
+        var t = model.engine.total(lines: lines, results: results, rows: rows)
+        if (t?.count ?? 0) < 2 { t = nil }
+        if model.total != t { model.total = t }
+        if model.totalOfSelection != (rows != nil) { model.totalOfSelection = rows != nil }
     }
 
     private static var hintPending = false
@@ -416,6 +435,10 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
     /// While typing: the edit menu (hold, or tap the caret) gets "Copy expression = result".
     @available(iOS 16.0, *)
     func textView(_ tv: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        if selectedRows() != nil, model?.total != nil {
+            let a = UIAction(title: tr("copyAsExpr"), image: UIImage(systemName: "sum")) { [weak self] _ in self?.model?.copyTotal() }
+            return UIMenu(children: [a] + suggestedActions)
+        }
         var line: Int?
         for (idx, r) in lineRanges.enumerated() where range.location <= r.location + r.length {
             line = idx
@@ -511,6 +534,7 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
 
     func textViewDidChangeSelection(_ tv: UITextView) {
         scheduleSuggestions()
+        updateTotal()
         if let w = currentWarning() { model?.status = "⚠ " + w } else if model?.statusIsCopy == false { model?.status = "" }
     }
 
@@ -529,13 +553,16 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         var piece = s
         let ns = text as NSString
         let sel = selectedRange
-        // Inch fraction key: after a number or at the start it is an amount ("2 3/4″"),
-        // after a word it is the precision of the answer ("10 mm in in 1/16").
-        if s.contains("/"), AltKeys.frac.all.contains(s.trimmingCharacters(in: .whitespaces)) {
+        // Inch fraction key: after a number or at the start it is an amount ("2¾″"),
+        // after a word it is the precision of the answer ("10 mm in in ¹⁄₁₆").
+        let fracKey = s.trimmingCharacters(in: .whitespaces)
+        if AltKeys.frac.all.contains(fracKey), !AltKeys.symbols.contains(fracKey) {
             let lineStart = ns.lineRange(for: NSRange(location: sel.location, length: 0)).location
             let left = ns.substring(with: NSRange(location: lineStart, length: sel.location - lineStart))
                 .trimmingCharacters(in: .whitespaces)
             if let last = left.last, last.isLetter || last == "″" || last == "′" || last == ")" {} else { piece += "″" }
+            // "2" + "¾" → "2¾".
+            if sel.location > 0, ns.substring(with: NSRange(location: sel.location - 1, length: 1)).first?.isNumber == true { piece = piece.trimmingCharacters(in: .whitespaces) }
         }
         let before: Character? = sel.location > 0 ? Character(ns.substring(with: NSRange(location: sel.location - 1, length: 1))) : nil
         let afterLoc = sel.location + sel.length
@@ -1198,7 +1225,7 @@ final class NumPad: UIInputView, UIGestureRecognizerDelegate {
         ] : [
             ["USD", "BTC", "mm", "kg", "^", "%"],
             ["l", "h", "km/h", "°C", "=", ":"],
-            ["m²", "1/16", "l/100km", "#", "( )", "⌫"],
+            ["m²", "¹⁄₁₆", "l/100km", "#", "( )", "⌫"],
             ["123", conv, "␣", "⏎"],
         ]
         if compact && page == 0 {
@@ -1239,7 +1266,7 @@ final class NumPad: UIInputView, UIGestureRecognizerDelegate {
     /// the free sides get the most used extras (units on the left, words and signs on the right).
     private func buildWide(center: [[String]], conv: String) {
         let left: [[String]] = [["USD", "BTC"], ["mm", "kg"], ["l", "h"], ["km/h", "°C"]]
-        let right: [[String]] = [["m²", "1/16"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
+        let right: [[String]] = [["m²", "¹⁄₁₆"], [conv, "l/100km"], ["=", ":"], ["␣", "#"]]
         for i in 0..<center.count {
             let l = keyRow(left[i], spacing: 5)
             let c = keyRow(center[i], spacing: 5)

@@ -15,8 +15,8 @@ const GROUPS = [
   ["kgSpeed", "km/h", ["m/s", "mph", "kn"]],
   ["kgTemp", "°C", ["°F", "K"]],
   ["kgArea", "m²", ["km²", "ha", "acre", "ft²"]],
-  // Inch fractions: "2 3/4″", "10 mm in in 1/16" (answer like a tape measure).
-  ["kgFrac", "1/16", ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8", "1/32", "″", "′"]],
+  // Inch fractions: "2¾″", "10 mm in in ¹⁄₁₆" (answer like a tape measure).
+  ["kgFrac", "¹⁄₁₆", ["⅛", "¼", "⅜", "½", "⅝", "¾", "⅞", "¹⁄₃₂", "″", "′"]],
   ["kgOther", "l/100km", ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi", "GB", "MB", "KB", "TB", "Mb", "bit"]],
 ];
 const FRAC = GROUPS.find((g) => g[0] === "kgFrac").slice(1).flat();
@@ -97,11 +97,12 @@ export function initMobile(o) {
   function insert(k) {
     let s = keyText(k);
     const a = ta.selectionStart, b = ta.selectionEnd, before = ta.value.slice(0, a);
-    // Inch fraction key: after a number or at the start it is an amount ("2 3/4″"),
-    // after a word it is the precision of the answer ("10 mm in in 1/16").
-    if (k.includes("/") && FRAC.includes(k)) {
+    // Inch fraction key: after a number or at the start it is an amount ("2¾″"),
+    // after a word it is the precision of the answer ("10 mm in in ¹⁄₁₆").
+    if (FRAC.includes(k) && !SYMBOLS.has(k)) {
       const left = before.slice(before.lastIndexOf("\n") + 1).trimEnd();
       if (!/[\p{L}″′)]$/u.test(left)) s += "″";
+      if (/\p{N}$/u.test(before)) s = s.trim();   // "2" + "¾" → "2¾"
     }
     if (s.startsWith(" ") && (/[\s(]$/.test(before) || before === "")) s = s.slice(1);
     if (s.endsWith(" ") && ta.value[b] === " ") s = s.slice(0, -1);
@@ -391,7 +392,7 @@ export function initMobile(o) {
     ] : [
       ["USD", "BTC", "mm", "kg", "^", "%"],
       ["l", "h", "km/h", "°C", "=", ":"],
-      ["m²", "1/16", "l/100km", "#", "( )", "⌫"],
+      ["m²", "¹⁄₁₆", "l/100km", "#", "( )", "⌫"],
       ["123p", c, "␣", "⏎"],
     ];
     pad.innerHTML = "";

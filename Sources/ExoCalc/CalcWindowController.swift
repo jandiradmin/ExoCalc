@@ -6,6 +6,8 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     let textView: CalcTextView
     let scrollView: NSScrollView
     let statusLabel: NSTextField
+    /// "Σ 1,250" on the right of the status line: the sum of the column or of the selected rows.
+    private let totalLabel = NSTextField(labelWithString: "")
     private var clickMonitor: Any?
     let engine: Engine
     /// Rates, time and random numbers each line got when it was first calculated.
@@ -122,6 +124,15 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
 
         cv.addSubview(scrollView)
         cv.addSubview(statusLabel)
+        totalLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        totalLabel.textColor = Theme.result
+        totalLabel.alignment = .right
+        totalLabel.lineBreakMode = .byTruncatingTail
+        totalLabel.autoresizingMask = [.minXMargin]
+        totalLabel.toolTip = tr("totalTip")
+        totalLabel.isHidden = true
+        totalLabel.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(totalClicked)))
+        cv.addSubview(totalLabel)
 
         let overlay = ResultOverlay(frame: scrollView.frame)
         overlay.autoresizingMask = [.width, .height]
@@ -316,8 +327,71 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { [weak self] in self?.updateStatus() }
     }
 
+    // MARK: - Total of the column
+
+    /// Rows of a selection that spans several lines, else nil.
+    private func selectedRows() -> Range<Int>? {
+        let s = textView.selectedRange()
+        guard s.length > 0, !textView.lineRanges.isEmpty else { return nil }
+        let a = textView.lineIndex(forChar: s.location)
+        var b = textView.lineIndex(forChar: s.location + s.length)
+        if b > a, textView.lineRanges[b].location == s.location + s.length { b -= 1 }   // ends at the very start of a line
+        return b > a ? a..<(b + 1) : nil
+    }
+
+    private func columnTotal(_ rows: Range<Int>?) -> ColumnTotal? {
+        let ns = textView.string as NSString
+        guard let last = textView.lineRanges.last, last.location + last.length <= ns.length else { return nil }
+        return engine.total(lines: textView.lineRanges.map { ns.substring(with: $0) }, results: textView.results, rows: rows)
+    }
+
+    private func updateTotal() {
+        guard let cv = statusLabel.superview else { return }
+        let t = columnTotal(selectedRows())
+        totalLabel.isHidden = (t?.count ?? 0) < 2
+        var w: CGFloat = 0
+        if let t = t, !totalLabel.isHidden {
+            totalLabel.stringValue = "Σ " + t.text
+            totalLabel.toolTip = tr("totalTip")
+            w = min(ceil(totalLabel.intrinsicContentSize.width) + 4, cv.bounds.width * 0.6)
+            totalLabel.frame = NSRect(x: cv.bounds.width - 18 - w, y: 4, width: w, height: 16)
+            w += 12
+        }
+        statusLabel.frame = NSRect(x: 14, y: 4, width: max(0, cv.bounds.width - 28 - w), height: 16)
+    }
+
+    /// Σ in the status line: copies the total, or with rows selected their results as one expression.
+    @objc private func totalClicked() { copyTotal() }
+
+    @objc func copySelectionAsExpression(_ sender: Any?) { copyTotal() }
+
+    private func copyTotal() {
+        let rows = selectedRows()
+        guard let t = columnTotal(rows) else { NSSound.beep(); return }
+        let s = rows == nil ? t.text : t.expression
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(s, forType: .string)
+        flashStatus(tr("copied", s))
+    }
+
+    func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
+        guard selectedRows() != nil else { return menu }
+        let it = NSMenuItem(title: tr("copyAsExpr"), action: #selector(copySelectionAsExpression(_:)), keyEquivalent: "")
+        it.target = self
+        menu.insertItem(it, at: 0)
+        menu.insertItem(.separator(), at: 1)
+        return menu
+    }
+
     func updateStatus() {
+        updateTotal()
         if Date() < statusOverrideUntil { return }
+        if !totalLabel.isHidden, selectedRows() != nil {
+            statusLabel.textColor = Theme.status
+            statusLabel.stringValue = tr("stSelect")
+            return
+        }
         let idx = textView.currentLine
         if idx < textView.results.count, idx < textView.lineRanges.count {
             let r = textView.results[idx]
@@ -386,6 +460,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     }
 
     @objc func copyCurrentResult(_ sender: Any?) {
+        if selectedRows() != nil { copyTotal(); return }
         let idx = textView.currentLine
         copyLine(idx, full: false)
         textView.flash(idx)
@@ -544,6 +619,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     }
 
     func windowDidResize(_ notification: Notification) {
+        updateTotal()
         updateResultColumn()
     }
 }

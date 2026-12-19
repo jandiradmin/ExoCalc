@@ -14,7 +14,7 @@ const cases = [
  ["3/4 inch in mm", "19.05 mm"],
  ["5 ft 10 in in cm", "177.8 cm"],
  ["2^10 kg in lb", "2,257.53 lb"], ["2^3 m", "8 m"], ["10^3 g in kg", "1 kg"],
- ["2 3/4\" in mm", "69.85 mm"], ["5′ 10 1/2″ in cm", "179.07 cm"], ["5 ft 10 1/2 in in cm", "179.07 cm"], ["1 1/4 inch + 1/2 inch", "1.75 in"], ["3 1/2 * 2", "7"], ["10 mm in in 1/16", "3/8″"], ["70 mm in in 1/8", "2 3/4″"], ["25.4 mm in in 1/16", "1″"], ["1780 mm in ft in 1/16", "5′ 10 1/16″"], ["1829 mm in ft in 1/16", "6′ 0″"], ["10 mm в дюймах дробью", "3/8″"],
+ ["2 3/4\" in mm", "69.85 mm"], ["5′ 10 1/2″ in cm", "179.07 cm"], ["5 ft 10 1/2 in in cm", "179.07 cm"], ["1 1/4 inch + 1/2 inch", "1.75 in"], ["3 1/2 * 2", "7"], ["½", "0.5"], ["2½\" in mm", "63.5 mm"], ["2 ½ in in mm", "63.5 mm"], ["5′ 10½″ in cm", "179.07 cm"], ["¾ + ¼", "1"], ["4 / ½", "8"], ["2^½", "1.41"], ["2³⁄₁₆″ in mm", "55.56 mm"], ["2 3⁄4″ in mm", "69.85 mm"], ["½ kg in g", "500 g"], ["3½x2", "7"], ["3x½", "1.5"], ["½ $", "0.5 USD"], ["10 mm in in ¹⁄₁₆", "⅜″"], ["70 mm in in ⅛", "2¾″"], ["5 mm in in 1/16", "³⁄₁₆″"], ["1 m²", "1 m²"], ["-2½", "-2.5"], ["10 mm in in 1/16", "⅜″"], ["70 mm in in 1/8", "2¾″"], ["25.4 mm in in 1/16", "1″"], ["1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"], ["1829 mm in ft in 1/16", "6′ 0″"], ["10 mm в дюймах дробью", "⅜″"],
  ["1780 mm in ft in", "5′ 10.08″"], ["1780 mm in ft+in", "5′ 10.08″"], ["178 cm в футах и дюймах", "5′ 10.08″"], ["80 kg in lb oz", "176 lb 5.92 oz"], ["1829 mm in ft in", "6′ 0.01″"], ["100 min in h min", "1 h 40 min"], ["1780 mm in ft + 1 in", "5.92 ft"], ["1780 mm in ft", "5.84 ft"], ["5 kg in lb oz", "11 lb 0.37 oz"],
  ["1/2 $", "0.5 USD"],
  ["15% de 800", "120"],
@@ -602,6 +602,29 @@ L10n.lang = "ru";
     count++;
     if (replaceExampleBlock(sheet, sheets, LEGACY_EXAMPLE_LINES, F) !== want) { ok = false; console.log(`✗ [examples] case ${n + 1}`); }
   });
+}
+
+// Sum of the column in the status line and "copy results as expression".
+for (const [lines, rows, text, expr] of [
+  [["9898", "56553", "353355", "MXN in USD"], null, "419,806.06 USD", "(9898 + 56553 + 353355 + 0.0588235294118 USD)"],
+  [["9898", "56553", "353355", "MXN in USD"], [0, 3], "419,806", "(9898 + 56553 + 353355)"],
+  [["Rent: 2000", "Power: 150", "total", "total in usd", "// note", ""], null, "2,150", "(2000 + 150)"],
+  [["5 km", "300 m", "-2 km"], null, "3.3 km", "(5 km + 300 m - 2 km)"],
+  [["5 km", "20 usd", "10 eur", "7"], null, "5 km + 40 USD + 7", "(5 km + 20 USD + 10 EUR + 7)"],
+  [["2¾″", "3/8 inch", "70 mm in in 1/16"], null, "5.88 in", "(2.75″ + 0.375″ + 2.75590551181″)"],
+  [["1 h 30 min", "30 min"], null, "2 h", "(1.5 h + 30 min)"],
+  [["15%", "sum(1; 2)", "12.12.2026"], null, "3", "3"],
+  [["total = 500", "total * 2"], null, "500", "500"],
+  [["# x", "", "15%"], null, null, null],
+]) {
+  count++;
+  const t = e.total(lines, e.evaluate(lines), rows);
+  if ((t?.text ?? null) !== text || (t?.expression ?? null) !== expr) { ok = false; console.log(`✗ [Σ] ${JSON.stringify(lines)}\n    want: ${text} · ${expr}\n    got:  ${t?.text} · ${t?.expression}`); }
+}
+for (const x of ["(2.75″ + 0.375″)", "(5 km + 300 m - 2 km)", "(5.5′ + 3″) * 2", "(1.5 h + 30 min)", "(9898 + 0.05 USD) * 2"]) {
+  count++;
+  const r = e.evaluateOne(x);
+  if (!r.display) { ok = false; console.log(`✗ [Σ] not readable back: ${x} — ${r.error}`); }
 }
 console.log(ok ? `✓ All ${count} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);

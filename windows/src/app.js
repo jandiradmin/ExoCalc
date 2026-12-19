@@ -33,6 +33,8 @@ addStrings({
   clearAllQ: ["Очистить всю историю?", "Clear the whole history?", "Очистити всю історію?", "¿Borrar todo el historial?", "Effacer tout l’historique ?"],
   trayShow: ["Показать / скрыть", "Show / Hide", "Показати / сховати", "Mostrar / ocultar", "Afficher / masquer"],
   trayQuit: ["Выйти", "Quit", "Вийти", "Salir", "Quitter"],
+  stSelect: ["Клик по Σ или Ctrl+Shift+C — скопировать выделенные результаты как выражение", "Click Σ or press Ctrl+Shift+C to copy the selected results as an expression", "Клік по Σ або Ctrl+Shift+C — скопіювати виділені результати як вираз", "Clic en Σ o Ctrl+Shift+C — copiar los resultados seleccionados como expresión", "Clic sur Σ ou Ctrl+Shift+C — copier les résultats sélectionnés comme expression"],
+  stSelectM: ["Нажмите Σ — скопировать как выражение", "Tap Σ to copy as an expression", "Натисніть Σ — скопіювати як вираз", "Toca Σ para copiar como expresión", "Touchez Σ pour copier comme expression"],
   stDefaultM: ["? — справка · ⚙ — настройки · курсы: {1}", "? — help · ⚙ — settings · rates: {1}", "? — довідка · ⚙ — налаштування · курси: {1}", "? — ayuda · ⚙ — ajustes · tipos: {1}", "? — aide · ⚙ — réglages · taux : {1}"],
   stResultM: ["Нажмите на результат — скопировать", "Tap a result to copy it", "Натисніть на результат — скопіювати", "Toca un resultado para copiarlo", "Touchez un résultat pour le copier"],
   copied: ["Скопировано: {0}", "Copied: {0}", "Скопійовано: {0}", "Copiado: {0}", "Copié : {0}"],
@@ -142,7 +144,7 @@ function layout() {
     const top = d.offsetTop;
     if (r.display) {
       html += `<div class="res" data-i="${i}" style="top:${top}px">${esc(r.display)}</div>`;
-    } else if (r.error && settings.showHints && /\d/.test(ta.value.slice(lineStarts[i], (lineStarts[i + 1] ?? ta.value.length + 1) - 1))) {
+    } else if (r.error && settings.showHints && /\p{N}/u.test(ta.value.slice(lineStarts[i], (lineStarts[i + 1] ?? ta.value.length + 1) - 1))) {
       html += `<div class="res hint" style="top:${top}px">?</div>`;
     }
   });
@@ -269,8 +271,38 @@ async function installUpdate() {
   }
 }
 
+/** Rows of a selection that spans several lines: [from, to), else null. */
+function selectedRows() {
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  if (a === b) return null;
+  const row = (p) => { let i = lineStarts.length - 1; while (i > 0 && lineStarts[i] > p) i--; return i; };
+  const from = row(a);
+  let to = row(b);
+  if (to > from && lineStarts[to] === b) to--;   // ends at the very start of a line
+  return to > from ? [from, to + 1] : null;
+}
+
+const columnTotal = (rows) => engine.total(ta.value.split("\n"), results, rows);
+
+function updateTotal() {
+  const t = columnTotal(selectedRows()), el = $("total");
+  el.hidden = !t || t.count < 2;
+  if (!el.hidden) { el.textContent = "Σ " + t.text; el.title = tr("totalTip"); }
+}
+
+/** Σ in the status line: the total, or with rows selected their results as one expression. */
+async function copyTotal() {
+  const rows = selectedRows(), t = columnTotal(rows);
+  if (!t) return;
+  const s = rows ? t.expression : t.text;
+  await P.copyText(s);
+  flashStatus(tr("copied", s));
+}
+
 function updateStatus() {
+  updateTotal();
   if (Date.now() < statusUntil) return;
+  if (selectedRows() && !$("total").hidden) { statusEl.className = ""; statusEl.textContent = tr(P.isMobile ? "stSelectM" : "stSelect"); return; }
   const i = currentLine(), r = results[i];
   if (r && r.error && settings.showHints && lineText(i).trim()) {
     statusEl.className = "err"; statusEl.textContent = "⚠ " + r.error; return;
@@ -622,7 +654,7 @@ function helpHTML() {
   }
   const tips = [
     [settings.hotkey, tr("tHotkey")], ["Esc", tr("tEsc")], [tr("tClickKey"), tr("tClick")],
-    [tr("tShiftClickKey"), tr("tShiftClick")], [tr("tAltCKey"), tr("tAltC")], ["Ctrl+K", tr("tK")], ["Ctrl+H", tr("tY")],
+    [tr("tShiftClickKey"), tr("tShiftClick")], ["Σ", tr("tSelExpr")], [tr("tAltCKey"), tr("tAltC")], ["Ctrl+K", tr("tK")], ["Ctrl+H", tr("tY")],
     ["Tab", tr("tTab")], ["Ctrl+Shift+E", tr("tExamples")], ["Ctrl+= / Ctrl+- / Ctrl+0", tr("tFont")], ["Ctrl+R", tr("tR")],
     ["Ctrl+,", tr("tHelpComma")], [tr("tConvKey"), tr("tConv")], [tr("tCommentKey"), tr("tComment")],
     [tr("tTotalsKey"), tr("tTotals")], [";", tr("tArgs")],
@@ -828,6 +860,11 @@ async function refreshRates(manual = false) {
 
 ta.addEventListener("input", () => { completion = null; onInput(); });
 ta.addEventListener("keyup", updateStatus);
+document.addEventListener("selectionchange", () => { if (document.activeElement === ta) updateStatus(); });
+// The press must not take the focus (and the selection) away from the sheet.
+$("total").addEventListener("pointerdown", (e) => e.preventDefault());
+$("total").addEventListener("mousedown", (e) => e.preventDefault());
+$("total").addEventListener("click", copyTotal);
 ta.addEventListener("click", (e) => {
   // Ctrl+click on an expression copies "expression = result"
   if (e.ctrlKey && !e.shiftKey) { const i = currentLine(); if (results[i] && results[i].display) copyLine(i, true); }
@@ -874,7 +911,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "Escape") { e.preventDefault(); if (panel) closePanel(); else { addHistory(currentLine()); saveSheet(); P.hideWindow(); } return; }
   if (ctrl && k === ",") { e.preventDefault(); openPanel("settings"); return; }
   if (ctrl && (k === "h" || k === "H") && !e.shiftKey) { e.preventDefault(); openPanel("history"); return; }
-  if (ctrl && e.shiftKey && e.code === "KeyC") { e.preventDefault(); copyLine(currentLine(), true); return; }
+  if (ctrl && e.shiftKey && e.code === "KeyC") { e.preventDefault(); if (selectedRows()) copyTotal(); else copyLine(currentLine(), true); return; }
   if (ctrl && e.shiftKey && e.code === "KeyA") { e.preventDefault(); copyAll(); return; }
   if (ctrl && e.shiftKey && e.code === "KeyE") { e.preventDefault(); closePanel(); insertLine("\n" + welcomeText()); return; }
   if (ctrl && (k === "k" || k === "K") && !e.shiftKey) { e.preventDefault(); askClear(); return; }

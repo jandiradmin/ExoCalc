@@ -620,6 +620,34 @@ export const STRINGS = {
   "Copiar solo el resultado",
   "Copier le résultat seul"
  ],
+ "copyAsExpr": [
+  "Копировать результаты как выражение",
+  "Copy Results as Expression",
+  "Копіювати результати як вираз",
+  "Copiar resultados como expresión",
+  "Copier les résultats comme expression"
+ ],
+ "stSelect": [
+  "Клик по Σ или ⌃⌘C — скопировать выделенные результаты как выражение",
+  "Click Σ or press ⌃⌘C to copy the selected results as an expression",
+  "Клік по Σ або ⌃⌘C — скопіювати виділені результати як вираз",
+  "Clic en Σ o ⌃⌘C — copiar los resultados seleccionados como expresión",
+  "Clic sur Σ ou ⌃⌘C — copier les résultats sélectionnés comme expression"
+ ],
+ "totalTip": [
+  "Сумма колонки. Клик — скопировать. Если выделены строки — копируются их результаты как выражение.",
+  "Total of the column. Click to copy. With rows selected, their results are copied as an expression.",
+  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — копіюються їхні результати як вираз.",
+  "Total de la columna. Clic para copiar. Con filas seleccionadas se copian sus resultados como expresión.",
+  "Total de la colonne. Clic pour copier. Si des lignes sont sélectionnées, leurs résultats sont copiés comme expression."
+ ],
+ "tSelExpr": [
+  "выделите строки: результаты скопируются одним выражением, например (120 + 80 + 35)",
+  "select rows: their results are copied as one expression, like (120 + 80 + 35)",
+  "виділіть рядки: результати скопіюються одним виразом, наприклад (120 + 80 + 35)",
+  "selecciona filas: sus resultados se copian como una expresión, p. ej. (120 + 80 + 35)",
+  "sélectionnez des lignes : leurs résultats sont copiés en une expression, p. ex. (120 + 80 + 35)"
+ ],
  "copyAll": [
   "Копировать весь лист с результатами",
   "Copy Whole Sheet with Results",

@@ -215,7 +215,7 @@ public final class Engine {
         return (x < 0 ? "-" : "") + a + " " + b
     }
 
-    /// 2.75 with 16 → "2 3/4"; 0.375 → "3/8"; rounded to the nearest 1/d.
+    /// 2.75 with 16 → "2¾"; 0.1875 → "³⁄₁₆"; rounded to the nearest 1/d.
     func fraction(_ x: Double, _ d: Int) -> String {
         let n = Int((Swift.abs(x) * Double(d)).rounded())
         let w = n / d, r = n % d
@@ -225,7 +225,7 @@ public final class Engine {
         } else {
             var a = r, b = d
             while b != 0 { (a, b) = (b, a % b) }
-            s = (w > 0 ? number(Double(w), decimals: 0) + " " : "") + "\(r / a)/\(d / a)"
+            s = (w > 0 ? number(Double(w), decimals: 0) : "") + Fractions.text(r / a, d / a)
         }
         return (x < 0 && n > 0 ? "-" : "") + s
     }

@@ -15,7 +15,7 @@ struct ContentView: View {
                     .ignoresSafeArea(.container, edges: .bottom)
                     .overlay(alignment: .bottom) {
                         if let step = model.demoStep { DemoCard(step: step) }
-                        else if !model.status.isEmpty { statusBar }
+                        else if !model.status.isEmpty || model.total != nil { statusBar }
                     }
             }
             .background(Color(Theme.bg))
@@ -86,12 +86,22 @@ struct ContentView: View {
         let text = model.status
         let color: Color = model.statusIsCopy ? Color(Theme.result)
             : (model.status.hasPrefix("⚠") ? Color(Theme.hint) : Color(Theme.status))
-        return Text(text)
-            .font(.caption)
-            .foregroundColor(color)
+        return HStack(spacing: 10) {
+            Text(text)
+                .font(.caption)
+                .foregroundColor(color)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let t = model.total {
+                Button { model.copyTotal() } label: {
+                    Text("Σ " + t.text).font(.footnote.weight(.medium).monospacedDigit()).foregroundColor(Color(Theme.result))
+                }
+                .buttonStyle(.plain)
+                .layoutPriority(1)
+                .accessibilityHint(tr("totalTip"))
+            }
+        }
             .lineLimit(1)
             .truncationMode(.tail)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(Color(Theme.bg))

@@ -21,8 +21,8 @@ enum AltKeys {
     static let speed = UnitGroup(name: "kgSpeed", main: "km/h", rest: ["m/s", "mph", "kn"])
     static let temp = UnitGroup(name: "kgTemp", main: "°C", rest: ["°F", "K"])
     static let area = UnitGroup(name: "kgArea", main: "m²", rest: ["km²", "ha", "acre", "ft²"])
-    /// Inch fractions: "2 3/4″", "10 mm in in 1/16" (answer like a tape measure).
-    static let frac = UnitGroup(name: "kgFrac", main: "1/16", rest: ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8", "1/32", "″", "′"])
+    /// Inch fractions: "2¾″", "10 mm in in ¹⁄₁₆" (answer like a tape measure).
+    static let frac = UnitGroup(name: "kgFrac", main: "¹⁄₁₆", rest: ["⅛", "¼", "⅜", "½", "⅝", "¾", "⅞", "¹⁄₃₂", "″", "′"])
     static let other = UnitGroup(name: "kgOther", main: "l/100km", rest: ["mpg", "km/l", "kWh", "kcal", "hp", "kW", "bar", "psi", "GB", "MB", "KB", "TB", "Mb", "bit"])
 
     static let groups = [money, crypto, length, mass, volume, time, speed, temp, area, frac, other]

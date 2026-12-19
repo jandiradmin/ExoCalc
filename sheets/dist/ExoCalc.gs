@@ -731,6 +731,34 @@ const STRINGS = {
   "Copiar solo el resultado",
   "Copier le résultat seul"
  ],
+ "copyAsExpr": [
+  "Копировать результаты как выражение",
+  "Copy Results as Expression",
+  "Копіювати результати як вираз",
+  "Copiar resultados como expresión",
+  "Copier les résultats comme expression"
+ ],
+ "stSelect": [
+  "Клик по Σ или ⌃⌘C — скопировать выделенные результаты как выражение",
+  "Click Σ or press ⌃⌘C to copy the selected results as an expression",
+  "Клік по Σ або ⌃⌘C — скопіювати виділені результати як вираз",
+  "Clic en Σ o ⌃⌘C — copiar los resultados seleccionados como expresión",
+  "Clic sur Σ ou ⌃⌘C — copier les résultats sélectionnés comme expression"
+ ],
+ "totalTip": [
+  "Сумма колонки. Клик — скопировать. Если выделены строки — копируются их результаты как выражение.",
+  "Total of the column. Click to copy. With rows selected, their results are copied as an expression.",
+  "Сума колонки. Клік — скопіювати. Якщо виділено рядки — копіюються їхні результати як вираз.",
+  "Total de la columna. Clic para copiar. Con filas seleccionadas se copian sus resultados como expresión.",
+  "Total de la colonne. Clic pour copier. Si des lignes sont sélectionnées, leurs résultats sont copiés comme expression."
+ ],
+ "tSelExpr": [
+  "выделите строки: результаты скопируются одним выражением, например (120 + 80 + 35)",
+  "select rows: their results are copied as one expression, like (120 + 80 + 35)",
+  "виділіть рядки: результати скопіюються одним виразом, наприклад (120 + 80 + 35)",
+  "selecciona filas: sus resultados se copian como una expresión, p. ej. (120 + 80 + 35)",
+  "sélectionnez des lignes : leurs résultats sont copiés en une expression, p. ex. (120 + 80 + 35)"
+ ],
  "copyAll": [
   "Копировать весь лист с результатами",
   "Copy Whole Sheet with Results",
@@ -1988,6 +2016,26 @@ const SIGNS = {"CN¥": "CNY", "RMB¥": "CNY", "CNY¥": "CNY", "JP¥": "JPY", "US
 // Codes that may be glued to the amount: "CNY133888", "人民币133888".
 const GLUED = new Set([...COMMON_CODES, "RMB", "CNH", "人民币", "人民幣"]);
 
+// Typographic fractions: "½", "⅜", "³⁄₁₆". Keep in sync with Fractions in Lexer.swift.
+const FRACTIONS = { "½": [1, 2], "⅓": [1, 3], "⅔": [2, 3], "¼": [1, 4], "¾": [3, 4], "⅕": [1, 5], "⅖": [2, 5], "⅗": [3, 5], "⅘": [4, 5],
+  "⅙": [1, 6], "⅚": [5, 6], "⅐": [1, 7], "⅛": [1, 8], "⅜": [3, 8], "⅝": [5, 8], "⅞": [7, 8], "⅑": [1, 9], "⅒": [1, 10] };
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
+// 3, 4 → "¾"; 3, 16 → "³⁄₁₆".
+function fractionText(n, d) {
+  const g = Object.keys(FRACTIONS).find((k) => FRACTIONS[k][0] === n && FRACTIONS[k][1] === d);
+  const small = (x, set) => [...String(x)].map((c) => set[+c]).join("");
+  return g || small(n, SUP) + "⁄" + small(d, SUB);
+}
+// Fraction starting at i → [value, end index] or null.
+function readFraction(s, i) {
+  const g = FRACTIONS[s[i]];
+  if (g) return [g[0] / g[1], i + 1];
+  const m = /^([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,4})[⁄∕/]([₀₁₂₃₄₅₆₇₈₉]{1,4})/.exec(s.slice(i, i + 9));
+  if (!m) return null;
+  const num = (t, set) => +[...t].map((c) => set.indexOf(c)).join(""), d = num(m[2], SUB);
+  return d > 0 ? [num(m[1], SUP) / d, i + m[0].length] : null;
+}
+
 class Lexer {
   /** `vars`: names already in use, never split into a code and a number. */
   constructor(text, base, settings, vars = new Map()) {
@@ -2015,13 +2063,17 @@ class Lexer {
         const dt = this.lexDateTime(i);
         if (dt) { push(dt.kind, s.slice(i, dt.end), i, dt.end, dt.num); i = dt.end; continue; }
       }
-      if (isDigit(c) || leadingSep) {
-        const [v, e] = this.lexNumber(i);
+      const glyph = readFraction(s, i);
+      if (isDigit(c) || leadingSep || glyph) {
+        let [v, e] = glyph || this.lexNumber(i);
+        // "2½", "2 ½": a whole number and a fraction.
+        const f = !glyph && Number.isInteger(v) && readFraction(s, s[e] === " " ? e + 1 : e);
+        if (f) { v += f[0]; e = f[1]; }
         push("num", s.slice(i, e), i, e, v);
         i = e;
         if (i + 1 < n) {
           const x = this.code(i);
-          if ((x === 120 || x === 88 || x === 0x445) && isDigit(this.code(i + 1))) { push("op", "*", i, i + 1); i++; }
+          if ((x === 120 || x === 88 || x === 0x445) && (isDigit(this.code(i + 1)) || readFraction(s, i + 1))) { push("op", "*", i, i + 1); i++; }
         }
         continue;
       }
@@ -2061,7 +2113,7 @@ class Lexer {
           if (i + 1 < n && s[i + 1] === "*") { push("op", "^", i, i + 2); i += 2; } else { push("op", "*", i, i + 1); i++; }
           break;
         case "×": case "·": case "∙": push("op", "*", i, i + 1); i++; break;
-        case "÷": push("op", "/", i, i + 1); i++; break;
+        case "÷": case "⁄": case "∕": push("op", "/", i, i + 1); i++; break;
         case "→": push("op", "->", i, i + 1); i++; break;
         case "+": case "/": case "^": case "%": case "!": case "=": push("op", ch, i, i + 1); i++; break;
         default: throw new CalcError(tr("unknownChar", ch));
@@ -2367,6 +2419,11 @@ class Parser {
   fracSpec(k) {
     const tk = this.at(k);
     if (tk.kind === "ident" && FRAC_WORDS.has(tk.text.toLowerCase()) && this.at(k + 1).kind === "eof") return [16, 1];
+    // The same as one sign: "½", "¹⁄₁₆".
+    if (tk.kind === "num" && tk.num > 0 && this.at(k + 1).kind === "eof" && readFraction(tk.text, 0)) {
+      const g = [2, 4, 8, 16, 32, 64].find((x) => tk.num * x === 1);
+      if (g) return [g, 1];
+    }
     if (tk.kind !== "num" || tk.num !== 1 || !this.isOp(this.at(k + 1), "/") || this.at(k + 2).kind !== "num" || this.at(k + 3).kind !== "eof") return null;
     const d = this.at(k + 2).num;
     return [2, 4, 8, 16, 32, 64].includes(d) ? [d, 3] : null;
@@ -3081,6 +3138,13 @@ class PinStore {
   toJSON() { return this.pins; }
 }
 
+// "total", "Bills: итого", "total in usd": already a sum of the lines above.
+function isTotalLine(line) {
+  const s = line.split("//")[0].split(":").pop().trim().toLowerCase();
+  const m = /^(\p{L}+)\s*(.?)/u.exec(s);
+  return !!m && (SUM_WORDS.has(m[1]) || AVG_WORDS.has(m[1])) && m[2] !== "(" && m[2] !== "=";
+}
+
 class Engine {
   constructor(rates) {
     this.rates = rates;
@@ -3188,6 +3252,57 @@ class Engine {
     return res;
   }
 
+  // Sum of the result column (or of `rows` = [from, to)) for the status line. Keep in sync with Totals.swift.
+  // → { count, text: "419,806.05 USD", expression: "(9898 + 56553 + 0.05 USD)" } or null.
+  total(lines, results, rows = null) {
+    const vals = [];
+    const [from, to] = rows || [0, results.length];
+    for (let k = from; k < to && k < results.length && k < lines.length; k++) {
+      const v = results[k].value;
+      if (!v || v.kind !== "plain" || v.isPercent || !isFinite(v.num) || isTotalLine(lines[k])) continue;
+      vals.push({ ...V(v.num, v.unit, false, v.format === "hms" ? "hms" : "dec"), showSec: !!v.showSec });
+    }
+    if (!vals.length) return null;
+    const reg = this.registry, sec = reg.lookup("s");
+    const merge = (a, b) => {
+      try {
+        if (isHMS(a) !== isHMS(b)) {
+          // 1:30 + 20 min: counted in the unit.
+          const [h, u] = isHMS(a) ? [a, b] : [b, a];
+          return u.unit && u.unit.dim === "time" ? { ...u, num: u.num + reg.convert(h.num, sec, u.unit) } : null;
+        }
+        if (isHMS(a)) return { ...a, num: a.num + b.num, showSec: a.showSec || b.showSec };
+        if (!a.unit && !b.unit) return { ...a, num: a.num + b.num };
+        if (!a.unit || !b.unit || a.unit.dim !== b.unit.dim) return null;
+        return { ...a, num: a.num + reg.convert(b.num, b.unit, a.unit) };
+      } catch { return null; }
+    };
+    let groups = [];
+    for (const v of vals) {
+      let g = 0, s = null;
+      for (; g < groups.length; g++) { s = merge(groups[g], v); if (s) break; }
+      if (s) groups[g] = s; else groups.push(v);
+    }
+    // Like "total": a bare number takes the unit, when there is only one kind of unit.
+    const bare = (v) => !v.unit && !isHMS(v);
+    if (groups.length === 2 && groups.some(bare) && !groups.some(isHMS)) {
+      const p = groups.findIndex(bare), u = groups[1 - p];
+      groups = [{ ...u, num: u.num + groups[p].num }];
+    }
+    const join = (a) => a.reduce((o, p) => o + (p.startsWith("-") ? " - " + p.slice(1) : " + " + p));
+    const fmt = (v) => { try { return this.format(v); } catch { return "—"; } };
+    // No thousands separators and up to 12 digits, so the pasted numbers are exact.
+    const plain = (v) => {
+      if (isHMS(v)) return fmt(v);
+      let n = String(Number(v.num.toPrecision(12)));
+      if (this.settings.decimalSeparator === ",") n = n.replace(".", ",");
+      if (!v.unit) return n;
+      return n + ({ in: "″", ft: "′", "°": "°" }[v.unit.id] || " " + v.unit.id);
+    };
+    const expr = join(vals.map(plain));
+    return { count: vals.length, text: join(groups.map(fmt)), expression: vals.length > 1 ? `(${expr})` : expr };
+  }
+
   format(v) {
     if (v.kind === "clock") return this.formatClock(v);
     if (v.kind === "date") return this.formatDate(v.num);
@@ -3244,12 +3359,12 @@ class Engine {
     const b = r + (feet ? "″" : " " + this.unitName(s, rest, this.settings.decimals));
     return (x < 0 ? "-" : "") + a + " " + b;
   }
-  // 2.75 with 16 → "2 3/4"; 0.375 → "3/8"; rounded to the nearest 1/d.
+  // 2.75 with 16 → "2¾"; 0.1875 → "³⁄₁₆"; rounded to the nearest 1/d.
   fraction(x, d) {
     const n = Math.round(Math.abs(x) * d), w = Math.floor(n / d), r = n % d;
     let s;
     if (!r) s = this.number(w, 0);
-    else { let a = r, b = d; while (b) [a, b] = [b, a % b]; s = (w > 0 ? this.number(w, 0) + " " : "") + `${r / a}/${d / a}`; }
+    else { let a = r, b = d; while (b) [a, b] = [b, a % b]; s = (w > 0 ? this.number(w, 0) : "") + fractionText(r / a, d / a); }
     return (x < 0 && n > 0 ? "-" : "") + s;
   }
   formatClock(v) {
@@ -3375,7 +3490,7 @@ function leadingZeroFix(before) {
 // Characters that finish a number ("/", ".", ":" do not: dates and times).
 function finishesNumber(c) { return " +-−*×÷·^%=);\n\t".includes(c); }
 
-const EXO_HELP_HTML = "<!DOCTYPE html>\n<html><head><base target=\"_blank\"><style>\nbody { font: 13px/1.45 Arial, sans-serif; color: #202124; margin: 0; padding: 0 14px 20px; }\nh2 { font-size: 15px; margin: 18px 0 6px; } h3 { font-size: 13px; margin: 14px 0 4px; }\ncode { background: #f1f3f4; padding: 1px 4px; border-radius: 3px; font: 12px Consolas, Menlo, monospace; }\ntable { border-collapse: collapse; width: 100%; } td { padding: 3px 0; vertical-align: top; } td + td { padding-left: 8px; color: #5f6368; }\n.l { display: none; } .note { color: #5f6368; font-size: 12px; }\n</style></head><body>\n<div class=\"l\" id=\"ru\">\n<h2>ExoCalc в таблицах</h2>\n<p>Пишите расчёт текстом, как в ExoCalc, — формула вернёт число.</p>\n<h3>Формулы</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>число: 19 126,86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>текст из ячейки или диапазона</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" в EUR\")</code></td><td>сумма из ячейки в евро</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>текст с единицей: «19 126,86 USD»</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результата: «USD»</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2; \"CNY\"; \"USD\")</code></td><td>число из ячейки из одной валюты в другую</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>столбец как лист ExoCalc: переменные, <code>итого</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число прописью: «Одна тысяча двести тридцать четыре»</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"UAH\")</code></td><td>сумма прописью: «… гривны 56 копеек». Валюты: UAH, USD, EUR, GBP, PLN; язык — третьим параметром: \"ru\", \"uk\", \"en\"</td></tr>\n</table>\n<h3>Что понимает</h3>\n<table>\n<tr><td>Валюты</td><td><code>100 USD в UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC в USD</code></td></tr>\n<tr><td>Проценты</td><td><code>20% от 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Единицы</td><td><code>100 км в милях</code>, <code>18 °C в °F</code>, <code>5 ft 10 in в см</code>, <code>178 см в футах и дюймах</code>, <code>10 мм в дюймах дробью</code> → 3/8″, <code>9 л/100км в mpg</code></td></tr>\n<tr><td>Время и даты</td><td><code>18:15 - 9:40</code>, <code>31.12.2026 + 30 дней</code>, <code>15:00 Киев в LA</code></td></tr>\n<tr><td>Числа</td><td><code>300 000,00 * 2</code>, <code>300,000.00 * 2</code>, <code>2.5 млн</code></td></tr>\n</table>\n<h3>Валюты</h3>\n<p>Пишите коды: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> или <code>RMB</code>, <code>JPY</code>. Знак <code>¥</code> считается китайским юанем; для японской иены пишите <code>JPY</code>.</p>\n<p>Курсы: open.er-api.com, гривна — по НБУ, крипта — CoinGecko. Обновляются раз в 4 часа. Чтобы обновить сразу: меню <b>ExoCalc → Обновить курсы и пересчитать</b>.</p>\n<h3>Ошибки</h3>\n<p>Если текст не понят, в ячейке будет <code>#ERROR!</code> — наведите на неё, там подсказка, что не так.</p>\n<p class=\"note\">ExoCalc — бесплатный калькулятор-блокнот для Mac, Windows, iPhone и Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Поддержать ExoCalc</a></p>\n</div>\n<div class=\"l\" id=\"uk\">\n<h2>ExoCalc у таблицях</h2>\n<p>Пишіть розрахунок текстом, як в ExoCalc, — формула поверне число.</p>\n<h3>Формули</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>число: 19 126,86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>текст із клітинки або діапазону</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" у EUR\")</code></td><td>сума з клітинки в євро</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>текст з одиницею: «19 126,86 USD»</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результату: «USD»</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2; \"CNY\"; \"USD\")</code></td><td>число з клітинки з однієї валюти в іншу</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>стовпець як аркуш ExoCalc: змінні, <code>разом</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число словами: «Одна тисяча двісті тридцять чотири»</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"UAH\")</code></td><td>сума словами: «… гривні 56 копійок». Валюти: UAH, USD, EUR, GBP, PLN; мова — третім параметром: \"uk\", \"ru\", \"en\"</td></tr>\n</table>\n<h3>Що розуміє</h3>\n<table>\n<tr><td>Валюти</td><td><code>100 USD у UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC у USD</code></td></tr>\n<tr><td>Відсотки</td><td><code>20% від 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Одиниці</td><td><code>100 км у милях</code>, <code>18 °C у °F</code>, <code>5 ft 10 in у см</code>, <code>178 см у футах і дюймах</code>, <code>10 мм у дюймах дробом</code> → 3/8″, <code>9 л/100км у mpg</code></td></tr>\n<tr><td>Час і дати</td><td><code>18:15 - 9:40</code>, <code>31.12.2026 + 30 днів</code>, <code>15:00 Київ у LA</code></td></tr>\n<tr><td>Числа</td><td><code>300 000,00 * 2</code>, <code>300,000.00 * 2</code>, <code>2.5 млн</code></td></tr>\n</table>\n<h3>Валюти</h3>\n<p>Пишіть коди: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> або <code>RMB</code>, <code>JPY</code>. Знак <code>¥</code> рахується як китайський юань; для японської єни пишіть <code>JPY</code>.</p>\n<p>Курси: open.er-api.com, гривня — за НБУ, крипта — CoinGecko. Оновлюються раз на 4 години. Щоб оновити одразу: меню <b>ExoCalc → Оновити курси й перерахувати</b>.</p>\n<h3>Помилки</h3>\n<p>Якщо текст не зрозумілий, у клітинці буде <code>#ERROR!</code> — наведіть на неї, там підказка, що не так.</p>\n<p class=\"note\">ExoCalc — безкоштовний калькулятор-блокнот для Mac, Windows, iPhone та Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Підтримати ExoCalc</a></p>\n</div>\n<div class=\"l\" id=\"en\">\n<h2>ExoCalc in Sheets</h2>\n<p>Write a calculation as text, the way you do in ExoCalc — the formula returns a number.</p>\n<h3>Formulas</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>number: 19,126.86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>text from a cell or a range</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" in EUR\")</code></td><td>the amount in a cell, in euros</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>text with the unit: “19,126.86 USD”</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>code of the result: “USD”</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2, \"CNY\", \"USD\")</code></td><td>a number from one currency to another</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>a column like an ExoCalc sheet: variables, <code>sum</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>number in words: “One thousand two hundred thirty-four”</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"USD\")</code></td><td>amount in words: “… dollars and 56 cents”. Currencies: UAH, USD, EUR, GBP, PLN; language as the 3rd argument: \"en\", \"uk\", \"ru\"</td></tr>\n</table>\n<h3>What it understands</h3>\n<table>\n<tr><td>Currencies</td><td><code>100 USD in UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC in USD</code></td></tr>\n<tr><td>Percentages</td><td><code>20% of 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Units</td><td><code>100 km in miles</code>, <code>18 °C in °F</code>, <code>5 ft 10 in in cm</code>, <code>1780 mm in ft in</code>, <code>10 mm in in 1/16</code> → 3/8″, <code>9 l/100km in mpg</code></td></tr>\n<tr><td>Time and dates</td><td><code>18:15 - 9:40</code>, <code>12/31/2026 + 30 days</code>, <code>3pm Kyiv in LA</code></td></tr>\n<tr><td>Numbers</td><td><code>300,000.00 * 2</code>, <code>300 000,00 * 2</code>, <code>2.5 million</code></td></tr>\n</table>\n<h3>Currencies</h3>\n<p>Write codes: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> or <code>RMB</code>, <code>JPY</code>. The <code>¥</code> sign counts as Chinese yuan; write <code>JPY</code> for Japanese yen.</p>\n<p>Rates: open.er-api.com, hryvnia at the NBU rate, crypto from CoinGecko. Refreshed every 4 hours. To refresh now: <b>ExoCalc → Refresh rates and recalculate</b>.</p>\n<h3>Errors</h3>\n<p>If the text isn't understood, the cell shows <code>#ERROR!</code> — hover over it to see what is wrong.</p>\n<p class=\"note\">ExoCalc is a free notepad calculator for Mac, Windows, iPhone and Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Buy me a coffee</a></p>\n</div>\n<script>document.getElementById(\"__LANG__\").style.display = \"block\";</script>\n</body></html>\n";
+const EXO_HELP_HTML = "<!DOCTYPE html>\n<html><head><base target=\"_blank\"><style>\nbody { font: 13px/1.45 Arial, sans-serif; color: #202124; margin: 0; padding: 0 14px 20px; }\nh2 { font-size: 15px; margin: 18px 0 6px; } h3 { font-size: 13px; margin: 14px 0 4px; }\ncode { background: #f1f3f4; padding: 1px 4px; border-radius: 3px; font: 12px Consolas, Menlo, monospace; }\ntable { border-collapse: collapse; width: 100%; } td { padding: 3px 0; vertical-align: top; } td + td { padding-left: 8px; color: #5f6368; }\n.l { display: none; } .note { color: #5f6368; font-size: 12px; }\n</style></head><body>\n<div class=\"l\" id=\"ru\">\n<h2>ExoCalc в таблицах</h2>\n<p>Пишите расчёт текстом, как в ExoCalc, — формула вернёт число.</p>\n<h3>Формулы</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>число: 19 126,86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>текст из ячейки или диапазона</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" в EUR\")</code></td><td>сумма из ячейки в евро</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>текст с единицей: «19 126,86 USD»</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результата: «USD»</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2; \"CNY\"; \"USD\")</code></td><td>число из ячейки из одной валюты в другую</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>столбец как лист ExoCalc: переменные, <code>итого</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число прописью: «Одна тысяча двести тридцать четыре»</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"UAH\")</code></td><td>сумма прописью: «… гривны 56 копеек». Валюты: UAH, USD, EUR, GBP, PLN; язык — третьим параметром: \"ru\", \"uk\", \"en\"</td></tr>\n</table>\n<h3>Что понимает</h3>\n<table>\n<tr><td>Валюты</td><td><code>100 USD в UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC в USD</code></td></tr>\n<tr><td>Проценты</td><td><code>20% от 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Единицы</td><td><code>100 км в милях</code>, <code>18 °C в °F</code>, <code>5 ft 10 in в см</code>, <code>178 см в футах и дюймах</code>, <code>10 мм в дюймах дробью</code> → ⅜″, <code>9 л/100км в mpg</code></td></tr>\n<tr><td>Время и даты</td><td><code>18:15 - 9:40</code>, <code>31.12.2026 + 30 дней</code>, <code>15:00 Киев в LA</code></td></tr>\n<tr><td>Числа</td><td><code>300 000,00 * 2</code>, <code>300,000.00 * 2</code>, <code>2.5 млн</code></td></tr>\n</table>\n<h3>Валюты</h3>\n<p>Пишите коды: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> или <code>RMB</code>, <code>JPY</code>. Знак <code>¥</code> считается китайским юанем; для японской иены пишите <code>JPY</code>.</p>\n<p>Курсы: open.er-api.com, гривна — по НБУ, крипта — CoinGecko. Обновляются раз в 4 часа. Чтобы обновить сразу: меню <b>ExoCalc → Обновить курсы и пересчитать</b>.</p>\n<h3>Ошибки</h3>\n<p>Если текст не понят, в ячейке будет <code>#ERROR!</code> — наведите на неё, там подсказка, что не так.</p>\n<p class=\"note\">ExoCalc — бесплатный калькулятор-блокнот для Mac, Windows, iPhone и Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Поддержать ExoCalc</a></p>\n</div>\n<div class=\"l\" id=\"uk\">\n<h2>ExoCalc у таблицях</h2>\n<p>Пишіть розрахунок текстом, як в ExoCalc, — формула поверне число.</p>\n<h3>Формули</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>число: 19 126,86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>текст із клітинки або діапазону</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" у EUR\")</code></td><td>сума з клітинки в євро</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>текст з одиницею: «19 126,86 USD»</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>код результату: «USD»</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2; \"CNY\"; \"USD\")</code></td><td>число з клітинки з однієї валюти в іншу</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>стовпець як аркуш ExoCalc: змінні, <code>разом</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>число словами: «Одна тисяча двісті тридцять чотири»</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"UAH\")</code></td><td>сума словами: «… гривні 56 копійок». Валюти: UAH, USD, EUR, GBP, PLN; мова — третім параметром: \"uk\", \"ru\", \"en\"</td></tr>\n</table>\n<h3>Що розуміє</h3>\n<table>\n<tr><td>Валюти</td><td><code>100 USD у UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC у USD</code></td></tr>\n<tr><td>Відсотки</td><td><code>20% від 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Одиниці</td><td><code>100 км у милях</code>, <code>18 °C у °F</code>, <code>5 ft 10 in у см</code>, <code>178 см у футах і дюймах</code>, <code>10 мм у дюймах дробом</code> → ⅜″, <code>9 л/100км у mpg</code></td></tr>\n<tr><td>Час і дати</td><td><code>18:15 - 9:40</code>, <code>31.12.2026 + 30 днів</code>, <code>15:00 Київ у LA</code></td></tr>\n<tr><td>Числа</td><td><code>300 000,00 * 2</code>, <code>300,000.00 * 2</code>, <code>2.5 млн</code></td></tr>\n</table>\n<h3>Валюти</h3>\n<p>Пишіть коди: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> або <code>RMB</code>, <code>JPY</code>. Знак <code>¥</code> рахується як китайський юань; для японської єни пишіть <code>JPY</code>.</p>\n<p>Курси: open.er-api.com, гривня — за НБУ, крипта — CoinGecko. Оновлюються раз на 4 години. Щоб оновити одразу: меню <b>ExoCalc → Оновити курси й перерахувати</b>.</p>\n<h3>Помилки</h3>\n<p>Якщо текст не зрозумілий, у клітинці буде <code>#ERROR!</code> — наведіть на неї, там підказка, що не так.</p>\n<p class=\"note\">ExoCalc — безкоштовний калькулятор-блокнот для Mac, Windows, iPhone та Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Підтримати ExoCalc</a></p>\n</div>\n<div class=\"l\" id=\"en\">\n<h2>ExoCalc in Sheets</h2>\n<p>Write a calculation as text, the way you do in ExoCalc — the formula returns a number.</p>\n<h3>Formulas</h3>\n<table>\n<tr><td><code>=EXOCALC(\"133888 RMB in USD\")</code></td><td>number: 19,126.86</td></tr>\n<tr><td><code>=EXOCALC(A2)</code></td><td>text from a cell or a range</td></tr>\n<tr><td><code>=EXOCALC(A2 &amp; \" in EUR\")</code></td><td>the amount in a cell, in euros</td></tr>\n<tr><td><code>=EXOCALC_TEXT(A2)</code></td><td>text with the unit: “19,126.86 USD”</td></tr>\n<tr><td><code>=EXOCALC_UNIT(A2)</code></td><td>code of the result: “USD”</td></tr>\n<tr><td><code>=EXOCALC_CONVERT(B2, \"CNY\", \"USD\")</code></td><td>a number from one currency to another</td></tr>\n<tr><td><code>=EXOCALC_LINES(A2:A20)</code></td><td>a column like an ExoCalc sheet: variables, <code>sum</code></td></tr>\n<tr><td><code>=EXOCALC_WORDS(B2)</code></td><td>number in words: “One thousand two hundred thirty-four”</td></tr>\n<tr><td><code>=EXOCALC_MONEYWORDS(B2; \"USD\")</code></td><td>amount in words: “… dollars and 56 cents”. Currencies: UAH, USD, EUR, GBP, PLN; language as the 3rd argument: \"en\", \"uk\", \"ru\"</td></tr>\n</table>\n<h3>What it understands</h3>\n<table>\n<tr><td>Currencies</td><td><code>100 USD in UAH</code>, <code>133888元 in $</code>, <code>CNY133888</code>, <code>13.39万元</code>, <code>0.01 BTC in USD</code></td></tr>\n<tr><td>Percentages</td><td><code>20% of 1500</code>, <code>1500 - 20%</code></td></tr>\n<tr><td>Units</td><td><code>100 km in miles</code>, <code>18 °C in °F</code>, <code>5 ft 10 in in cm</code>, <code>1780 mm in ft in</code>, <code>10 mm in in 1/16</code> → ⅜″, <code>9 l/100km in mpg</code></td></tr>\n<tr><td>Time and dates</td><td><code>18:15 - 9:40</code>, <code>12/31/2026 + 30 days</code>, <code>3pm Kyiv in LA</code></td></tr>\n<tr><td>Numbers</td><td><code>300,000.00 * 2</code>, <code>300 000,00 * 2</code>, <code>2.5 million</code></td></tr>\n</table>\n<h3>Currencies</h3>\n<p>Write codes: <code>USD</code>, <code>EUR</code>, <code>UAH</code>, <code>CNY</code> or <code>RMB</code>, <code>JPY</code>. The <code>¥</code> sign counts as Chinese yuan; write <code>JPY</code> for Japanese yen.</p>\n<p>Rates: open.er-api.com, hryvnia at the NBU rate, crypto from CoinGecko. Refreshed every 4 hours. To refresh now: <b>ExoCalc → Refresh rates and recalculate</b>.</p>\n<h3>Errors</h3>\n<p>If the text isn't understood, the cell shows <code>#ERROR!</code> — hover over it to see what is wrong.</p>\n<p class=\"note\">ExoCalc is a free notepad calculator for Mac, Windows, iPhone and Android: <a href=\"https://exokey.top/exocalc/\">exokey.top/exocalc</a></p>\n<p class=\"note\">☕ <a href=\"https://buymeacoffee.com/exokey\">Buy me a coffee</a></p>\n</div>\n<script>document.getElementById(\"__LANG__\").style.display = \"block\";</script>\n</body></html>\n";
 
 // ───────────────────────── Google Sheets ─────────────────────────
 // Formulas =EXOCALC(…) and the ExoCalc menu. Everything above this line is the ExoCalc engine

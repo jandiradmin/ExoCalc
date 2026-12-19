@@ -18,6 +18,9 @@ final class CalcModel: ObservableObject {
 
     @Published var status = ""
     @Published var statusIsCopy = false
+    /// Sum of the column, or of the selected rows; shown at the right of the status line.
+    @Published var total: ColumnTotal?
+    @Published var totalOfSelection = false
     @Published var ratesStatus = ""
     /// Demo lesson step on screen, nil when no demo runs.
     @Published var demoStep: Int?
@@ -296,6 +299,15 @@ final class CalcModel: ObservableObject {
     func copy(line: String, result: String, full: Bool) {
         let s = full ? "\(Examples.expression(ofLine: line)) = \(result)" : result
         history.add(line: line, result: result)
+        UIPasteboard.general.string = s
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        flash(tr("copied", s))
+    }
+
+    /// Σ: the total, or with rows selected their results as one expression.
+    func copyTotal() {
+        guard let t = total else { return }
+        let s = totalOfSelection ? t.expression : t.text
         UIPasteboard.general.string = s
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         flash(tr("copied", s))

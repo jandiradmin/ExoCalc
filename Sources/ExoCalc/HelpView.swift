@@ -21,6 +21,7 @@ struct HelpView: View {
             (tr("tClickKey"), tr("tClick")),
             ("⌘-click, ⇧⌘C", tr("tShiftClick")),
             ("⌃⌘C", tr("tCtrlC")),
+            ("Σ, ⌃⌘C", tr("tSelExpr")),
             ("⌥⌘C", tr("tAltC")),
             ("⌘K", tr("tK")),
             ("⌘Y", tr("tY")),

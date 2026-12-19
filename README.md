@@ -22,7 +22,7 @@ rent = 800 usd                 800 USD
 food = 350 usd                 350 USD
 rent + food in uah             … UAH (live rate)
 1780 mm in ft in               5′ 10.08″
-10 mm in inch 1/16             3/8″
+10 mm in inch 1/16             ⅜″
 18:45 - 9:30                   9:15
 15:00 Kyiv in New York         08:00 New York
 20% off 1500                   1,200
@@ -47,7 +47,7 @@ ExoCalc is a minimalist notepad calculator for macOS, Windows, iPhone, iPad, And
 - **Percentages:** `100 + 15%`, `15% of 800`, `20% off 1500`
 - **Currencies:** `600 usd in uah`, `$20 + €15`, `0.05 btc in usd`. About 160 currencies plus BTC, ETH, USDT, SOL, TON and more; hryvnia at the official NBU rate (optional); rates cached for offline use
 - **Units:** length, area, volume, mass, time, temperature, data, speed, angle, energy, power, pressure, frequency, fuel economy, flow rate: `18 celsius in fahrenheit`, `100 km in miles`, `9 l/100km in mpg`, `1500 m3/h in l/s`, `1500 m3/h in m/s at 500 mm` (speed in a pipe)
-- **Feet and inches:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" in mm`, tape-measure fractions `10 mm in inch 1/16` → `3/8″`, `80 kg in lb oz`
+- **Feet and inches:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" in mm`, tape-measure fractions `10 mm in inch 1/16` → `⅜″`, `80 kg in lb oz`
 - **Time and dates:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Functions:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, constants `pi e`
 - **Variables and totals:** `price = 1250`, `prev`, `total`, `avg`, labels `Rent: 2000`, comments `#` and `//`
@@ -107,7 +107,7 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 - **Відсотки:** `100 + 15%`, `15% від 800`, `20% off 1500`
 - **Валюти:** `600 доларів у гривнях`, `$20 + €15`, `0.05 btc у usd`. Близько 160 валют плюс BTC, ETH, USDT, SOL, TON та інші; гривня за офіційним курсом НБУ (вмикається); курси зберігаються для роботи офлайн
 - **Одиниці:** довжина, площа, об’єм, маса, час, температура, дані, швидкість, кути, енергія, потужність, тиск, частота, витрата пального, витрата рідини: `18 цельсія у фаренгейтах`, `100 км у милях`, `9 л/100км у mpg`, `1500 м3/год у л/с`, `1500 м3/год у м/с при 500 мм` (швидкість у трубі)
-- **Фути й дюйми:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" у мм`, дроби як на рулетці `10 мм у дюймах дробом` → `3/8″`, `80 kg in lb oz`
+- **Фути й дюйми:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" у мм`, дроби як на рулетці `10 мм у дюймах дробом` → `⅜″`, `80 kg in lb oz`
 - **Час і дати:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Функції:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, константи `pi e`
 - **Змінні й підсумки:** `ціна = 1250`, `попер`, `разом`, `середнє`, підписи `Оренда: 2000`, коментарі `#` і `//`
@@ -158,7 +158,7 @@ ExoCalc — минималистичный калькулятор-блокнот
 - **Проценты:** `100 + 15%`, `15% от 800`, `20% off 1500`
 - **Валюты:** `600 долларов в гривнах`, `$20 + €15`, `0.05 btc в usd`. Около 160 валют плюс BTC, ETH, USDT, SOL, TON и другие; гривна по официальному курсу НБУ (включается); курсы сохраняются для работы офлайн
 - **Единицы:** длина, площадь, объём, масса, время, температура, данные, скорость, углы, энергия, мощность, давление, частота, расход топлива, расход жидкости: `18 цельсия в фаренгейтах`, `100 км в милях`, `9 л/100км в mpg`, `1500 м3/ч в л/с`, `1500 м3/ч в м/с при 500 мм` (скорость в трубе)
-- **Футы и дюймы:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" в мм`, дроби как на рулетке `10 мм в дюймах дробью` → `3/8″`, `80 kg in lb oz`
+- **Футы и дюймы:** `1780 mm in ft in` → `5′ 10.08″`, `2 3/4" в мм`, дроби как на рулетке `10 мм в дюймах дробью` → `⅜″`, `80 kg in lb oz`
 - **Время и даты:** `18:45 - 9:30` → `9:15`, `0:45 + 0:30 + 1:15` → `2:30`, `8:30 * $25` → `212.5 USD`, `23:30 + 2 h` → `01:30 (+1 d)`, `15:00 Kyiv in LA`, `now in Kyiv`, `today + 30 days`, `12/31/2026 - today in weeks`, `31.01.2027 + 1 month`
 - **Функции:** `sqrt round floor ceil sin cos tan ln log min max avg sum`, константы `pi e`
 - **Переменные и итоги:** `цена = 1250`, `пред`, `итого`, `среднее`, подписи `Аренда: 2000`, комментарии `#` и `//`

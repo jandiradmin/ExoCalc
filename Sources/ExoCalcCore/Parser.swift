@@ -383,6 +383,9 @@ final class Parser {
     private func fracSpec(at k: Int) -> (Int, Int)? {
         let tk = at(k)
         if tk.kind == .ident, Parser.fracWords.contains(tk.text.lowercased()), at(k + 1).kind == .eof { return (16, 1) }
+        // The same as one sign: "½", "¹⁄₁₆".
+        if tk.kind == .num, tk.num > 0, at(k + 1).kind == .eof, Fractions.read(Array(tk.text.utf16), 0) != nil,
+           let d = [2, 4, 8, 16, 32, 64].first(where: { tk.num * Double($0) == 1 }) { return (d, 1) }
         guard tk.kind == .num, tk.num == 1, isOp(at(k + 1), "/"), at(k + 2).kind == .num, at(k + 3).kind == .eof else { return nil }
         let d = Int(at(k + 2).num)
         guard Double(d) == at(k + 2).num, [2, 4, 8, 16, 32, 64].contains(d) else { return nil }
