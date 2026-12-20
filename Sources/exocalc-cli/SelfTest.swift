@@ -242,7 +242,8 @@ enum SelfTest {
             }
         }
 
-        print(ok ? "✓ Все тесты пройдены (\(cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count))" : "Есть ошибки — пришлите этот вывод.")
+        let total: Int = cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count
+        print(ok ? "✓ Все тесты пройдены (\(total))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }
 }
