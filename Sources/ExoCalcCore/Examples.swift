@@ -73,18 +73,23 @@ public enum Examples {
         let ru = L10n.lang == .ru, uk = L10n.lang == .uk, es = L10n.lang == .es, fr = L10n.lang == .fr
         let c = ru ? "в" : (uk ? "у" : (es || fr ? "en" : "in"))
         let mm = ru || uk ? "мм" : "mm", cm = ru || uk ? "см" : "cm"
-        return [(tr("demo1"), ["45 + 18", "1250 * 3", "1500 - 20%"])]
-            + (touch ? [(tr("demoKeys"), [])] : [])
-            + [
-                (tr("demo2"), ru ? ["2 барреля в литрах", "12 дюймов в мм", "100 usd в uah"]
-                             : uk ? ["2 барелі у літрах", "12 дюймів у мм", "100 usd у uah"]
-                             : es ? ["2 barriles en litros", "12 pulgadas en mm", "100 usd en eur"]
-                             : fr ? ["2 barils en litres", "12 pouces en mm", "100 usd en eur"]
-                                  : ["2 barrels in liters", "12 inches in mm", "100 usd in eur"]),
-                (tr("demo3"), ["5′ 10½″ \(c) \(cm)", "48″ - 2 * 3¾″ \(c) ″ ⅛", "1780 \(mm) \(c) ft in ⅛"]),
-            ]
-            + (touch ? [(tr("demo4"), [])] : [])
-            + [(tr(touch ? "demo7" : "demo7d"), [])]
+        // Built step by step: older Swift compilers (GitHub Actions) cannot type-check it as one expression.
+        let units: [String]
+        switch L10n.lang {
+        case .ru: units = ["2 барреля в литрах", "12 дюймов в мм", "100 usd в uah"]
+        case .uk: units = ["2 барелі у літрах", "12 дюймів у мм", "100 usd у uah"]
+        case .es: units = ["2 barriles en litros", "12 pulgadas en mm", "100 usd en eur"]
+        case .fr: units = ["2 barils en litres", "12 pouces en mm", "100 usd en eur"]
+        case .en: units = ["2 barrels in liters", "12 inches in mm", "100 usd in eur"]
+        }
+        var steps: [(caption: String, lines: [String])] = []
+        steps.append((tr("demo1"), ["45 + 18", "1250 * 3", "1500 - 20%"]))
+        if touch { steps.append((tr("demoKeys"), [])) }
+        steps.append((tr("demo2"), units))
+        steps.append((tr("demo3"), ["5′ 10½″ \(c) \(cm)", "48″ - 2 * 3¾″ \(c) ″ ⅛", "1780 \(mm) \(c) ft in ⅛"]))
+        if touch { steps.append((tr("demo4"), [])) }
+        steps.append((tr(touch ? "demo7" : "demo7d"), []))
+        return steps
     }
 
     /// First-run sheet. `hotkey` nil → touch version (iPhone/iPad).
