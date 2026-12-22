@@ -9,6 +9,7 @@ To do:
 Ideas:
 - 1.5.8 (Sheets): one formula =EXOCALC_WORDS(amount; currency; language) — with a currency (argument or from the expression) it writes money in words, without — a plain number; keep EXOCALC_MONEYWORDS as an alias. Decide after the Marketplace review.
 
+1.5.10 (released 2026-12-22): new lesson, hint bar that learns (iOS, Android) with unit names in the right form, inch/foot signs as a conversion target; Mac 1.5.10 (20) in TestFlight, iOS 1.2.2 (27).
 1.5.9 (released 2026-12-20): fraction signs (½, 2¾, ³⁄₁₆) in input, results and keypads; Σ of the column or selection in the status line (bare number, errors for non-numbers and mixed units), selected rows copied as one editable expression; Mac App Store build without the Buy Me a Coffee link; iOS 1.2.1 (26).
 1.5.8 (released 2026-12-18): phone keypad — swipe between pages, page dots, corner hints, demo step with the live keypad; duplicate unit in the Android hold menu fixed.
 1.5.7 (released 2026-12-16): day/week/month/year in the interface language (plural forms), untouched examples follow a language change, "год" = hours unless the interface is Russian, "в днях"/"у тижнях"; iOS 1.2 (24).

@@ -991,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "exocalc"
-version = "1.5.9"
+version = "1.5.10"
 dependencies = [
  "serde",
  "serde_json",
