@@ -125,6 +125,18 @@ struct DemoCard: View {
                     .frame(height: 256)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
+            if steps[step].caption == tr("demo4") {
+                // A sample of the hint bar after "12 inches in": the unit used most comes first.
+                HStack(spacing: 5) {
+                    ForEach(["mm", "cm", "m", "ft", "km"], id: \.self) { w in
+                        Text(w)
+                            .font(.system(size: 16, weight: .medium, design: .monospaced))
+                            .foregroundColor(Color(Theme.unit))
+                            .padding(.horizontal, 11).padding(.vertical, 4)
+                            .background(Capsule().fill(Color.white.opacity(0.17)))
+                    }
+                }
+            }
             Text(steps[step].caption)
                 .font(.body.weight(.medium))
                 .foregroundColor(.white)

@@ -62,14 +62,49 @@ function keyText(k) {
 
 const vib = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
+// What the user writes most, kept between launches (port of HintMemory in iOS Suggest.swift):
+// units after a number ("u:mm"), and what a unit and its kind are converted to ("t:bbl>l", "d:volume>l").
+// Older use fades a little with each new line.
+const memory = (() => {
+  const KEY = "exocalc:hintUse";
+  let use = {};
+  try { use = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { use = {}; }
+  return {
+    learn(keys) {
+      if (!keys.length) return;
+      for (const k in use) use[k] *= 0.97;
+      for (const k of new Set(keys)) use[k] = (use[k] || 0) + 1;
+      let list = Object.entries(use).filter(([, v]) => v > 0.05);
+      if (list.length > 300) list = list.sort((a, b) => b[1] - a[1]).slice(0, 300);
+      use = Object.fromEntries(list);
+      localStorage.setItem(KEY, JSON.stringify(use));
+    },
+    /** What is stored under `prefix`, the most used first. */
+    top(prefix) {
+      return Object.entries(use).filter(([k]) => k.startsWith(prefix))
+        .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k]) => k.slice(prefix.length));
+    },
+    /** Completions with the ones the user writes first; the rest keep their order. */
+    /** How much a word is written (as a unit after a number or as a conversion target). */
+    weight(x) {
+      return Object.entries(use).reduce((s, [k, v]) => s + (k.endsWith(":" + x) || k.endsWith(">" + x) ? v : 0), 0);
+    },
+  };
+})();
+const CONV_WORDS = new Set(["in", "to", "as", "into", "в", "во", "у", "en"]);
+
+
 /**
  * @param {object} o
  * @param {HTMLTextAreaElement} o.ta
  * @param {(a:number,b:number,s:string)=>void} o.replace  replaces a range and recalculates
  * @param {(word:string)=>string[]} o.completions
+ * @param {(word:string, head:string, weight:(w:string)=>number)=>string[]} o.hintWords  completions as hints, one per unit
  * @param {()=>void} o.enter  Enter key behaviour of the sheet
  * @param {()=>string} o.decimal  decimal separator from the settings
  * @param {()=>void} o.changed  after the caret moved or text changed without input events
+ * @param {(s:string)=>({id:string,dim:string}|null)} o.lookup  a unit by name
+ * @param {(left:string)=>({id:string,dim:string}|null)} o.unitOf  unit of the left part of a conversion on the caret's line
  */
 export function initMobile(o) {
   const { ta } = o;
@@ -344,7 +379,7 @@ export function initMobile(o) {
     closePop();
     finger?.remove(); finger = null;
     bar.classList.toggle("demo", on);
-    if (!on) { show(document.activeElement === ta); layout(); return; }
+    if (!on) { show(document.activeElement === ta); suggest(); return; }
     pad.hidden = false; strip.hidden = true; hintRow.hidden = true;
     if (page) { page = 0; buildPad(); }
     show(true);
@@ -452,20 +487,47 @@ export function initMobile(o) {
     document.body.style.setProperty("--keysh", (on ? bar.offsetHeight : 0) + "px");
   }
 
-  // ── Hints while typing
+  // ── Hints while typing; what the user writes most comes first
+  /** Adds units without repeats (two names of one unit count as one). */
+  function uniq(list, skipId) {
+    const out = [], ids = new Set(skipId ? [skipId] : []);
+    for (const w of list) {
+      const id = o.lookup(w)?.id ?? w;
+      if (!ids.has(id)) { ids.add(id); out.push(w); }
+    }
+    return out;
+  }
+
   function suggest() {
     const before = ta.value.slice(0, ta.selectionStart);
     const line = before.slice(before.lastIndexOf("\n") + 1);
-    let items = [], replaceLen = 0;
+    let items = [], replaceLen = 0, asUnit = false;
     const m = line.match(/[\p{L}_°µ][\p{L}\p{N}_²³/]*$/u);
     const words = WORDS();
+    const cm = line.match(new RegExp(`^(.*\\S)\\s+(${[...CONV_WORDS].join("|")})\\s*$`, "iu"));
     if (m && !words.has(m[0])) {
-      items = o.completions(m[0]).filter((w) => w !== m[0]).slice(0, 12);
+      const head = line.slice(0, line.length - m[0].length);
+      items = o.hintWords(m[0], head, memory.weight);
+      // After "in" / "в": units of the same kind as the left part first ("12 дюймов в ми" → миллиметрах).
+      const hc = head.match(new RegExp(`^(.*\\S)\\s+(${[...CONV_WORDS].join("|")})\\s+$`, "iu"));
+      const u = hc && o.unitOf(hc[1]);
+      if (u) {
+        const same = items.filter((w) => o.lookup(w)?.dim === u.dim);
+        if (same.length) items = same;
+      }
+      items = items.slice(0, 12);
       replaceLen = m[0].length;
-    } else if (new RegExp(`(^|\\s)(${[...words].join("|")})\\s*$`, "u").test(line)) {
-      const esc = (u) => u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-      const used = GROUPS.find(([, mm, r]) => [mm, ...r].some((u) => new RegExp(`(^|[\\s\\d])${esc(u)}(\\s|$)`, "u").test(line)));
-      if (used) items = [used[1], ...used[2]];
+    } else if (cm) {
+      const u = o.unitOf(cm[1]);
+      if (u) {
+        const same = (w) => o.lookup(w)?.dim === u.dim;
+        const keys = GROUPS.flatMap(([, mm, r]) => [mm, ...r]);
+        items = uniq([...memory.top(`t:${u.id}>`), ...memory.top(`d:${u.dim}>`), ...keys].filter(same), u.id).slice(0, 16);
+      }
+    } else if (/\d\s?$/u.test(line) && !/^\s*#/.test(line)) {
+      // Right after a number: the units written most (nothing until something is learned).
+      items = uniq(memory.top("u:")).slice(0, 10);
+      asUnit = true;
     }
     hintRow.innerHTML = "";
     for (const w of items) {
@@ -475,7 +537,8 @@ export function initMobile(o) {
       c.textContent = w;
       c.addEventListener("click", () => {
         const p = ta.selectionStart;
-        const s = replaceLen ? w : (/\s$/.test(ta.value.slice(0, p)) ? w : " " + w);
+        const tight = asUnit && (SYMBOLS.has(w) || w === "%") && !/\s$/.test(ta.value.slice(0, p));
+        const s = replaceLen || tight ? w : (/\s$/.test(ta.value.slice(0, p)) ? w : " " + w);
         o.replace(p - replaceLen, p, s + " ");
         suggest();
       });
@@ -493,5 +556,45 @@ export function initMobile(o) {
   function build() { buildTop(); buildPad(); suggest(); }
   build();
   show(document.activeElement === ta);
-  return { rebuild: build, suggest, showcase, setNumeric: (n) => { if (numeric !== n) setNumeric(n); } };
+  /** Enter on a line: its units go to the memory — those before "in" as units after a number,
+   *  those after it as what this unit (and its kind) is converted to. */
+  function learn(line, r) {
+    if (!r || !r.display) return;
+    const hs = r.highlights.filter((h) => h.start < h.end && h.end <= line.length);
+    const text = (h) => line.slice(h.start, h.end);
+    const cv = hs.find((h) => h.kind === "keyword" && CONV_WORDS.has(text(h).split(" ")[0].toLowerCase()));
+    const keys = [];
+    let from = null;
+    for (const h of hs) {
+      if (h.kind !== "unit") continue;
+      let w = text(h);
+      const u = /\d/.test(w) ? null : o.lookup(w);
+      if (!u) continue;
+      if (u.dim === "currency") w = u.id;
+      if (cv && h.start > cv.start) {
+        if (from && from.id !== u.id) keys.push(`t:${from.id}>${w}`, `d:${from.dim}>${w}`);
+      } else {
+        keys.push(`u:${w}`);
+        from ??= u;
+      }
+    }
+    memory.learn(keys);
+  }
+
+  /** Demo lesson: the hint bar with a sample of what follows "12 inches in". */
+  function sampleHints(on) {
+    if (!on) return;
+    bar.classList.add("demo");
+    pad.hidden = false; strip.hidden = true;
+    hintRow.innerHTML = "";
+    for (const w of ["mm", "cm", "m", "ft", "km"]) {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "chip"; c.textContent = w;
+      hintRow.appendChild(c);
+    }
+    hintRow.hidden = false;
+    show(true);
+  }
+
+  return { rebuild: build, suggest, showcase, learn, sampleHints, setNumeric: (n) => { if (numeric !== n) setNumeric(n); } };
 }

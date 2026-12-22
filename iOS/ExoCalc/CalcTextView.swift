@@ -533,7 +533,10 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         let loc = selectedRange.location
         let ls = lines
         for (idx, r) in lineRanges.enumerated() where loc <= r.location + r.length {
-            if idx < results.count, idx < ls.count { model?.record(line: ls[idx], result: results[idx]) }
+            if idx < results.count, idx < ls.count {
+                model?.record(line: ls[idx], result: results[idx])
+                learnHints(line: ls[idx], result: results[idx])
+            }
             return
         }
     }

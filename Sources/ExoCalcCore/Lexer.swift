@@ -161,8 +161,10 @@ struct Lexer {
                 i += 1
             case "$", "€", "£", "₴", "¥", "₿", "√", "℃", "℉":
                 push(.ident, String(ch), i, i + 1); i += 1
-            // Inches and feet right after a number: 1/8", 5' 10".
-            case "\"", "″", "'", "′" where toks.last?.kind == .num && toks.last?.end == base + i:
+            // Inches and feet right after a number (1/8", 5' 10") or as the target of a conversion ("in ″", "-> ′").
+            // (A `where` on a case with several patterns would check only the last one.)
+            case "\"", "″", "'", "′":
+                guard Lexer.unitSignAllowed(toks, base + i) else { throw CalcError(tr("unknownChar", String(ch))) }
                 push(.ident, ch == "″" ? "\"" : (ch == "′" ? "'" : String(ch)), i, i + 1); i += 1
             case "(", "[":
                 push(.lparen, "(", i, i + 1); i += 1
@@ -196,6 +198,13 @@ struct Lexer {
         }
         toks.append(Token(kind: .eof, text: "", start: base + n, end: base + n, spaceBefore: space))
         return toks
+    }
+
+    /// An inch or foot sign is a unit right after a number or after a conversion word ("in", "в", "->").
+    static func unitSignAllowed(_ toks: [Token], _ at: Int) -> Bool {
+        guard let p = toks.last else { return false }
+        if p.kind == .num { return p.end == at }
+        return (p.kind == .ident && Parser.convWords.contains(p.text.lowercased())) || (p.kind == .op && p.text == "->")
     }
 
     private func digitValue(_ c: UInt16, _ radix: Int) -> Int? {

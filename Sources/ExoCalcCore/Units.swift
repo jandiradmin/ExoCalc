@@ -81,7 +81,7 @@ private let unitDefs: [Def] = [
     d("fl oz", .volume, 2.95735295625e-5, ["floz", "fluid ounce", "fluid ounces"]),
     d("tbsp", .volume, 1.478676478125e-5, ["tablespoon", "tablespoons"]),
     d("tsp", .volume, 4.92892159375e-6, ["teaspoon", "teaspoons"]),
-    d("bbl", .volume, 0.158987294928, ["barrel", "barrels", "баррель", "баррелей", "барреля"]),
+    d("bbl", .volume, 0.158987294928, ["barrel", "barrels", "баррель", "баррелей", "барреля", "баррелях", "барель", "барелі", "барелів", "барелях", "barril", "barriles", "baril", "barils"]),
 
     // Mass — base kg
     d("mg", .mass, 1e-6, ["milligram", "milligrams", "мг", "миллиграмм"]),
@@ -256,6 +256,10 @@ public final class UnitRegistry {
     /// Units per 1 USD for the line being calculated (pinned rates); falls back to `rates`.
     var rateLookup: ((String) -> Double?)?
     public private(set) var completionWords: [String] = []
+    /// Where each name stands in its unit's list: English names come first, then Russian, Ukrainian,
+    /// Spanish and French. c0/c1 — the first and last Cyrillic name, uk0 — the first with Ukrainian letters.
+    struct Form { let id: String; let pos: Int; let c0: Int; let c1: Int; let uk0: Int }
+    private(set) var forms: [String: Form] = [:]
     /// Code → lower-case words of its names.
     private var currencyHints: [String: Set<String>] = [:]
 
@@ -307,6 +311,15 @@ public final class UnitRegistry {
             }
         }
         for c in RateStore.commonCodes { words.insert(c) }
+        for def in unitDefs {
+            let all = [def.id] + def.a
+            let cyr = all.map(UnitRegistry.hasCyrillic)
+            let c0 = cyr.firstIndex(of: true) ?? -1, c1 = cyr.lastIndex(of: true) ?? -1
+            let uk0 = all.firstIndex { $0.lowercased().contains { "іїєґ".contains($0) } } ?? -1
+            for (pos, a) in all.enumerated() where forms[a] == nil {
+                forms[a] = Form(id: def.id, pos: pos, c0: c0, c1: c1, uk0: uk0)
+            }
+        }
         completionWords = words.filter { w in
             guard let f = w.unicodeScalars.first else { return false }
             return CharacterSet.letters.contains(f)

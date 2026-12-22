@@ -561,15 +561,16 @@ function helpSections() {
 
 function demoSteps() {
   const ru = L10n.lang === "ru", uk = L10n.lang === "uk", es = L10n.lang === "es", fr = L10n.lang === "fr";
+  const c = ru ? "в" : uk ? "у" : es || fr ? "en" : "in", mm = ru || uk ? "мм" : "mm", cm = ru || uk ? "см" : "cm";
+  // Phone: the keypad step (holds and the two pages) and the hint bar step; the last tip speaks of taps.
   return [
-    [tr("demo1"), ["1250 * 3", "2^10"]],
-    [tr("demo2"), [ru ? "20% от 1500" : uk ? "20% від 1500" : es || fr ? "20% de 1500" : "20% of 1500", "1500 - 20%"]],
-    [tr("demo3"), ru ? ["600 usd в uah", "0.01 btc в usd"] : uk ? ["600 usd у uah", "0.01 btc у usd"] : es ? ["600 usd en eur", "0.01 btc en usd"] : fr ? ["600 usd en eur", "0.01 btc en usd"] : ["600 usd in uah", "0.01 btc in usd"]],
-    [tr("demo4"), ru ? ["70 кг в фунтах", "5 футов в см"] : uk ? ["70 кг у фунтах", "5 футів у см"] : es ? ["70 kg en libras", "5 pies en cm"] : fr ? ["70 kg en livres", "5 pieds en cm"] : ["70 kg in lb", "5 ft in cm"]],
-    [tr("demo5"), ru ? ["18:15 - 9:40", "сегодня + 30 дней", "до 31.12"] : uk ? ["18:15 - 9:40", "сьогодні + 30 днів", "до 31.12"] : es ? ["18:15 - 9:40", "hoy + 30 días", "hasta 31.12"] : fr ? ["18:15 - 9:40", "aujourd’hui + 30 jours", "31.12.2026 - aujourd’hui"] : ["18:15 - 9:40", "today + 30 days", "12/31/2026 - today"]],
-    [tr("demo6"), ru ? ["цена = 1250", "цена * 3 - 10%"] : uk ? ["ціна = 1250", "ціна * 3 - 10%"] : es ? ["precio = 1250", "precio * 3 - 10%"] : fr ? ["prix = 1250", "prix * 3 - 10%"] : ["price = 1250", "price * 3 - 10%"]],
-    // Phone: one step shows the keypad itself (holds and the two pages), then the touch tips.
-    ...(P.isMobile ? [[tr("demoKeys"), []], [tr("demo7"), []]] : [[tr("demo7d"), []]]),
+    [tr("demo1"), ["45 + 18", "1250 * 3", "1500 - 20%"]],
+    ...(P.isMobile ? [[tr("demoKeys"), []]] : []),
+    [tr("demo2"), ru ? ["2 барреля в литрах", "12 дюймов в мм", "100 usd в uah"] : uk ? ["2 барелі у літрах", "12 дюймів у мм", "100 usd у uah"]
+      : es ? ["2 barriles en litros", "12 pulgadas en mm", "100 usd en eur"] : fr ? ["2 barils en litres", "12 pouces en mm", "100 usd en eur"]
+      : ["2 barrels in liters", "12 inches in mm", "100 usd in eur"]],
+    [tr("demo3"), [`5′ 10½″ ${c} ${cm}`, `48″ - 2 * 3¾″ ${c} ″ ⅛`, `1780 ${mm} ${c} ft in ⅛`]],
+    ...(P.isMobile ? [[tr("demo4"), []], [tr("demo7"), []]] : [[tr("demo7d"), []]]),
   ];
 }
 
@@ -606,6 +607,7 @@ function showDemoStep() {
   $("demoSkip").hidden = last;
   $("demoNext").focus();
   mobile?.showcase(caption === tr("demoKeys"));
+  mobile?.sampleHints(caption === tr("demo4"));
   if (!lines.length) return;
   demoTarget = demoShown + (demoShown ? "\n\n" : "") + lines.join("\n");
   clearInterval(demoTimer);
@@ -748,9 +750,9 @@ function renderSettings(body) {
     <p class="muted">${esc(tr("ratesSources"))}</p>
     <div class="group desk">${esc(tr("updates"))}</div>
     <div class="row desk"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>
-    <div class="group"></div>
+    ${P.store ? "" : `<div class="group"></div>
     <div class="row"><button class="btn" id="sDonate">${esc(tr("donate"))}</button></div>
-    <p class="muted">${esc(tr("donateNote"))}</p>`;
+    <p class="muted">${esc(tr("donateNote"))}</p>`}`;
   const preview = () => { $("sPreview").textContent = engine.number(1234567.5, s.decimals) + "   ·   " + engine.number(0.125, s.decimals); };
   preview();
   P.getAutostart().then((on) => { const el = $("sAuto"); if (el) el.checked = on; });
@@ -773,7 +775,7 @@ function renderSettings(body) {
   $("sNBU").onchange = (e) => { s.useNBU = e.target.checked; rates.setUseNBU(s.useNBU); pins.clearRates(); changed(); $("sRates").textContent = ratesStatusText(); };
   $("sRefresh").onclick = () => refreshRates(true);
   $("sUpdBtn").onclick = () => (update ? installUpdate() : checkForUpdate(true));
-  $("sDonate").onclick = () => P.openDonate().catch(() => {});
+  if ($("sDonate")) $("sDonate").onclick = () => P.openDonate().catch(() => {});
   $("sHotkey").onclick = (e) => {
     recording = !recording;
     e.target.classList.toggle("rec", recording);
@@ -943,6 +945,7 @@ document.addEventListener("keydown", (e) => {
 function sheetEnter() {
   fixLeadingZero();
   addHistory(currentLine());
+  if (mobile) { const i = currentLine(); mobile.learn(ta.value.split("\n")[i] ?? "", results[i]); }
   const v = ta.value;
   const last = v.slice(v.lastIndexOf("\n") + 1);
   if (last.trim()) replaceRange(v.length, v.length, "\n");
@@ -959,9 +962,16 @@ if (P.isMobile) {
       replaceRange(a, b, text);
     },
     completions: (w) => engine.completions(w),
+    hintWords: (w, head, weight) => engine.hintWords(w, head, weight),
     enter: sheetEnter,
     decimal: () => settings.decimalSeparator,
     changed: () => { updateStatus(); ensureCaretVisible(); if (mobile) mobile.suggest(); },
+    lookup: (w) => engine.registry.lookup(w),
+    unitOf: (left) => {
+      const lines = ta.value.slice(0, ta.selectionStart).split("\n");
+      lines[lines.length - 1] = left;
+      return engine.evaluate(lines).at(-1)?.value?.unit ?? null;
+    },
   });
 }
 

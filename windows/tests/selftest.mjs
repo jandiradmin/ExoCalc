@@ -14,7 +14,7 @@ const cases = [
  ["3/4 inch in mm", "19.05 mm"],
  ["5 ft 10 in in cm", "177.8 cm"],
  ["2^10 kg in lb", "2,257.53 lb"], ["2^3 m", "8 m"], ["10^3 g in kg", "1 kg"],
- ["2 3/4\" in mm", "69.85 mm"], ["5′ 10 1/2″ in cm", "179.07 cm"], ["5 ft 10 1/2 in in cm", "179.07 cm"], ["1 1/4 inch + 1/2 inch", "1.75 in"], ["3 1/2 * 2", "7"], ["½", "0.5"], ["2½\" in mm", "63.5 mm"], ["2 ½ in in mm", "63.5 mm"], ["5′ 10½″ in cm", "179.07 cm"], ["¾ + ¼", "1"], ["4 / ½", "8"], ["2^½", "1.41"], ["2³⁄₁₆″ in mm", "55.56 mm"], ["2 3⁄4″ in mm", "69.85 mm"], ["½ kg in g", "500 g"], ["3½x2", "7"], ["3x½", "1.5"], ["½ $", "0.5 USD"], ["10 mm in in ¹⁄₁₆", "⅜″"], ["70 mm in in ⅛", "2¾″"], ["5 mm in in 1/16", "³⁄₁₆″"], ["1 m²", "1 m²"], ["-2½", "-2.5"], ["10 mm in in 1/16", "⅜″"], ["70 mm in in 1/8", "2¾″"], ["25.4 mm in in 1/16", "1″"], ["1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"], ["1829 mm in ft in 1/16", "6′ 0″"], ["10 mm в дюймах дробью", "⅜″"],
+ ["2 3/4\" in mm", "69.85 mm"], ["5′ 10 1/2″ in cm", "179.07 cm"], ["5 ft 10 1/2 in in cm", "179.07 cm"], ["1 1/4 inch + 1/2 inch", "1.75 in"], ["3 1/2 * 2", "7"], ["½", "0.5"], ["2½\" in mm", "63.5 mm"], ["2 ½ in in mm", "63.5 mm"], ["5′ 10½″ in cm", "179.07 cm"], ["¾ + ¼", "1"], ["4 / ½", "8"], ["2^½", "1.41"], ["2³⁄₁₆″ in mm", "55.56 mm"], ["2 3⁄4″ in mm", "69.85 mm"], ["½ kg in g", "500 g"], ["3½x2", "7"], ["3x½", "1.5"], ["½ $", "0.5 USD"], ["10 mm in in ¹⁄₁₆", "⅜″"], ["1220 mm in ″ ⅛", "48″"], ["48″ - 2 * 3¾″ in ″ ⅛", "40½″"], ["70 mm в ″ ⅛", "2¾″"], ["6 ft in ′", "6 ft"], ["1220 mm -> ″", "48.03 in"], ["1220 mm in \"", "48.03 in"], ["70 mm in in ⅛", "2¾″"], ["5 mm in in 1/16", "³⁄₁₆″"], ["1 m²", "1 m²"], ["-2½", "-2.5"], ["10 mm in in 1/16", "⅜″"], ["70 mm in in 1/8", "2¾″"], ["25.4 mm in in 1/16", "1″"], ["1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"], ["1829 mm in ft in 1/16", "6′ 0″"], ["10 mm в дюймах дробью", "⅜″"],
  ["1780 mm in ft in", "5′ 10.08″"], ["1780 mm in ft+in", "5′ 10.08″"], ["178 cm в футах и дюймах", "5′ 10.08″"], ["80 kg in lb oz", "176 lb 5.92 oz"], ["1829 mm in ft in", "6′ 0.01″"], ["100 min in h min", "1 h 40 min"], ["1780 mm in ft + 1 in", "5.92 ft"], ["1780 mm in ft", "5.84 ft"], ["5 kg in lb oz", "11 lb 0.37 oz"],
  ["1/2 $", "0.5 USD"],
  ["15% de 800", "120"],
@@ -603,6 +603,22 @@ L10n.lang = "ru";
     if (replaceExampleBlock(sheet, sheets, LEGACY_EXAMPLE_LINES, F) !== want) { ok = false; console.log(`✗ [examples] case ${n + 1}`); }
   });
 }
+
+// Barrels in every language.
+for (const [lang, expr, want] of [["ru", "2 барреля в литрах", "317.97 l"], ["uk", "2 барелі у літрах", "317.97 l"], ["en", "2 barrels in liters", "317.97 l"], ["es", "2 barriles en litros", "317.97 l"], ["fr", "2 barils en litres", "317.97 l"]]) {
+  count++;
+  L10n.lang = lang;
+  const got = e.evaluateOne(expr).display;
+  if (got !== want) { ok = false; console.log(`✗ [barrels] ${expr}\n    want: ${want}\n    got:  ${got}`); }
+}
+// Hints while typing a unit: one name per unit, in the form that fits the number.
+for (const [lang, head, word, want] of [["ru", "1 ", "дю", "дюйм"], ["ru", "2 ", "дю", "дюйма"], ["ru", "5 ", "дю", "дюймов"], ["ru", "2,5 ", "дю", "дюйма"], ["ru", "21 ", "мил", "миля"], ["ru", "3 ", "мил", "мили"], ["ru", "7 ", "мил", "миль"], ["ru", "5 ", "то", "тонн"], ["ru", "2 ", "ба", "барреля"], ["ru", "2 барреля в ", "ли", "литрах"], ["uk", "1 ", "ба", "барель"], ["uk", "2 ", "ба", "барелі"], ["uk", "5 ", "ба", "барелів"], ["en", "1 ", "in", "inch"], ["en", "5 ", "in", "inches"], ["en", "5 ", "mil", "miles"], ["es", "5 ", "ba", "barriles"], ["fr", "5 ", "ba", "barils"]]) {
+  L10n.lang = lang;
+  count++;
+  const got = e.hintWords(word, head)[0] ?? "—";
+  if (got !== want) { ok = false; console.log(`✗ [hints] ${lang} ${head}${word}\n    want: ${want}\n    got:  ${got}`); }
+}
+L10n.lang = "ru";
 
 // Sum of the column in the status line and "copy as one expression".
 for (const [lines, text, number, expr] of [

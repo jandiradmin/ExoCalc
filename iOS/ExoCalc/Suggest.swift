@@ -5,6 +5,7 @@ import ExoCalcCore
 /// - a word being typed → its completions (units, currencies, functions, variables);
 /// - after "in" / "в" / "у" / "en" → units of the same kind as the left part;
 /// - after a number → units used on the sheet lately, then the usual ones.
+/// What the user writes most (`HintMemory`) comes first everywhere.
 struct Suggestions {
     var items: [String] = []
     /// Characters before the caret that a picked item replaces (the typed part of a word).
@@ -16,7 +17,7 @@ struct Suggestions {
 }
 
 extension CalcTextView {
-    private static let convWords: Set<String> = ["in", "to", "as", "into", "в", "во", "у", "en"]
+    static let convWords: Set<String> = ["in", "to", "as", "into", "в", "во", "у", "en"]
     private static let defaultUnits = ["USD", "EUR", "UAH", "km", "kg", "h", "min", "%"]
 
     func computeSuggestions() -> Suggestions {
@@ -43,7 +44,8 @@ extension CalcTextView {
         let leftDim = afterConv ? dim(of: left, prev: prev, model: model) : nil
 
         if !word.isEmpty && !(word.first?.isNumber ?? false) {
-            var c = model.engine.completions(for: word)
+            // One chip per unit, in the form that fits the number before it ("5 дю" → дюймов).
+            var c = model.engine.hintWords(for: word, after: head, weight: HintMemory.weight)
             if let d = leftDim {
                 let same = c.filter { model.engine.registry.lookup($0)?.dim == d }
                 if !same.isEmpty { c = same }
@@ -58,7 +60,8 @@ extension CalcTextView {
             guard let u = lv.unit else { return Suggestions(items: ["hex", "bin", "oct", "sci"]) }
             let reg = model.engine.registry
             var out: [String] = []
-            for cand in recentUnits() + AltKeys.groups.flatMap(\.all) {
+            let learned = HintMemory.top("t:\(u.id)>") + HintMemory.top("d:\(u.dim.rawValue)>")
+            for cand in learned + recentUnits() + AltKeys.groups.flatMap(\.all) {
                 guard let cu = reg.lookup(cand), cu.dim == u.dim, cu.id != u.id else { continue }
                 if !out.contains(where: { reg.lookup($0)?.id == cu.id }) { out.append(cand) }
             }
@@ -68,8 +71,12 @@ extension CalcTextView {
         // Right after a number: "250" or "250 ".
         let t = before.hasSuffix(" ") ? String(before.dropLast()) : before
         if let last = t.last, last.isNumber {
+            let reg = model.engine.registry
             var out: [String] = []
-            for u in recentUnits() + CalcTextView.defaultUnits where !out.contains(u) { out.append(u) }
+            for u in HintMemory.top("u:") + recentUnits() + CalcTextView.defaultUnits {
+                let id = reg.lookup(u)?.id
+                if !out.contains(where: { $0 == u || (id != nil && reg.lookup($0)?.id == id) }) { out.append(u) }
+            }
             return Suggestions(items: Array(out.prefix(10)), asUnit: true)
         }
         return .none
@@ -99,6 +106,30 @@ extension CalcTextView {
             }
         }
         return out
+    }
+
+    /// Enter on a line: its units go to `HintMemory` — those before "in" as units after a number,
+    /// those after it as what this unit (and its kind) is converted to.
+    func learnHints(line: String, result r: LineResult) {
+        guard let reg = model?.engine.registry, r.display != nil else { return }
+        let u = Array(line.utf16)
+        let hs = r.highlights.filter { $0.start < $0.end && $0.end <= u.count }
+        func text(_ h: Highlight) -> String { String(decoding: u[h.start..<h.end], as: UTF16.self) }
+        let conv = hs.first { $0.kind == .keyword && CalcTextView.convWords.contains(text($0).split(separator: " ").first.map { $0.lowercased() } ?? "") }
+        var keys: [String] = []
+        var from: CalcUnit?
+        for h in hs where h.kind == .unit {
+            var w = text(h)
+            guard !w.contains(where: { $0.isNumber }), let cu = reg.lookup(w) else { continue }
+            if cu.dim == .currency { w = cu.id }
+            if let c = conv, h.start > c.start {
+                if let f = from, f.id != cu.id { keys += ["t:\(f.id)>\(w)", "d:\(f.dim.rawValue)>\(w)"] }
+            } else {
+                keys.append("u:\(w)")
+                if from == nil { from = cu }
+            }
+        }
+        HintMemory.learn(keys)
     }
 
     /// A tapped hint goes into the sheet.
@@ -166,5 +197,35 @@ final class SuggestRow: UIScrollView {
             stack.addArrangedSubview(b)
         }
         contentOffset = .zero
+    }
+}
+
+/// What the user writes most, kept between launches: units after a number ("u:mm"), and what a unit
+/// and its kind are converted to ("t:bbl>l", "d:volume>l"). Older use fades a little with each new line.
+enum HintMemory {
+    private static let key = "hintUse"
+    private static var use: [String: Double] = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
+
+    static func learn(_ keys: [String]) {
+        guard !keys.isEmpty else { return }
+        for (k, v) in use { use[k] = v * 0.97 }
+        for k in Set(keys) { use[k, default: 0] += 1 }
+        use = use.filter { $0.value > 0.05 }
+        if use.count > 300 {
+            use = Dictionary(uniqueKeysWithValues: use.sorted { $0.value > $1.value }.prefix(300).map { ($0.key, $0.value) })
+        }
+        UserDefaults.standard.set(use, forKey: key)
+    }
+
+    /// What is stored under `prefix`, the most used first.
+    static func top(_ prefix: String) -> [String] {
+        use.filter { $0.key.hasPrefix(prefix) }
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .map { String($0.key.dropFirst(prefix.count)) }
+    }
+
+    /// How much a word is written (as a unit after a number or as a conversion target).
+    static func weight(_ w: String) -> Double {
+        use.reduce(0) { $0 + ($1.key.hasSuffix(":" + w) || $1.key.hasSuffix(">" + w) ? $1.value : 0) }
     }
 }

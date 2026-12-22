@@ -6,6 +6,9 @@ export const isTauri = !!(T && T.core);
 /** Phone or tablet (Android build): no tray, hotkey, autostart, always-on-top or GitHub updater. */
 export const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
 const desk = isTauri && !isMobile;
+/** "play" in the Google Play build: no external donation link there. */
+export let store = "";
+if (isTauri) T.core.invoke("store_build").then((s) => { store = s || ""; }).catch(() => {});
 
 export async function loadFile(name) {
   if (isTauri) return (await T.core.invoke("load_file", { name })) ?? null;

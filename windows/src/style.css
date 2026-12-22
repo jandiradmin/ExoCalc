@@ -12,7 +12,7 @@
   --res: #99d63d;
   --hint: #eb8066;
   --status: #808080;
-  --font: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --font: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "Droid Sans Mono", monospace;
   --size: 15px;
   --lh: 1.6;
   --rescol: 140px;

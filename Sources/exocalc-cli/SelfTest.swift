@@ -11,7 +11,7 @@ enum SelfTest {
         let cases: [(String, String)] = [
             ("1/8\" in mm", "3.17 mm"), ("5' 10\" in cm", "177.8 cm"), ("3/4 inch in mm", "19.05 mm"), ("5 ft 10 in in cm", "177.8 cm"),
             ("2^10 kg in lb", "2,257.53 lb"), ("2^3 m", "8 m"), ("10^3 g in kg", "1 kg"),
-            ("2 3/4\" in mm", "69.85 mm"), ("5′ 10 1/2″ in cm", "179.07 cm"), ("5 ft 10 1/2 in in cm", "179.07 cm"), ("1 1/4 inch + 1/2 inch", "1.75 in"), ("3 1/2 * 2", "7"), ("½", "0.5"), ("2½\" in mm", "63.5 mm"), ("2 ½ in in mm", "63.5 mm"), ("5′ 10½″ in cm", "179.07 cm"), ("¾ + ¼", "1"), ("4 / ½", "8"), ("2^½", "1.41"), ("2³⁄₁₆″ in mm", "55.56 mm"), ("2 3⁄4″ in mm", "69.85 mm"), ("½ kg in g", "500 g"), ("3½x2", "7"), ("3x½", "1.5"), ("½ $", "0.5 USD"), ("10 mm in in ¹⁄₁₆", "⅜″"), ("70 mm in in ⅛", "2¾″"), ("5 mm in in 1/16", "³⁄₁₆″"), ("1 m²", "1 m²"), ("-2½", "-2.5"), ("10 mm in in 1/16", "⅜″"), ("70 mm in in 1/8", "2¾″"), ("25.4 mm in in 1/16", "1″"), ("1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"), ("1829 mm in ft in 1/16", "6′ 0″"), ("10 mm в дюймах дробью", "⅜″"),
+            ("2 3/4\" in mm", "69.85 mm"), ("5′ 10 1/2″ in cm", "179.07 cm"), ("5 ft 10 1/2 in in cm", "179.07 cm"), ("1 1/4 inch + 1/2 inch", "1.75 in"), ("3 1/2 * 2", "7"), ("½", "0.5"), ("2½\" in mm", "63.5 mm"), ("2 ½ in in mm", "63.5 mm"), ("5′ 10½″ in cm", "179.07 cm"), ("¾ + ¼", "1"), ("4 / ½", "8"), ("2^½", "1.41"), ("2³⁄₁₆″ in mm", "55.56 mm"), ("2 3⁄4″ in mm", "69.85 mm"), ("½ kg in g", "500 g"), ("3½x2", "7"), ("3x½", "1.5"), ("½ $", "0.5 USD"), ("10 mm in in ¹⁄₁₆", "⅜″"), ("1220 mm in ″ ⅛", "48″"), ("48″ - 2 * 3¾″ in ″ ⅛", "40½″"), ("70 mm в ″ ⅛", "2¾″"), ("6 ft in ′", "6 ft"), ("1220 mm -> ″", "48.03 in"), ("1220 mm in \"", "48.03 in"), ("70 mm in in ⅛", "2¾″"), ("5 mm in in 1/16", "³⁄₁₆″"), ("1 m²", "1 m²"), ("-2½", "-2.5"), ("10 mm in in 1/16", "⅜″"), ("70 mm in in 1/8", "2¾″"), ("25.4 mm in in 1/16", "1″"), ("1780 mm in ft in 1/16", "5′ 10¹⁄₁₆″"), ("1829 mm in ft in 1/16", "6′ 0″"), ("10 mm в дюймах дробью", "⅜″"),
             ("1780 mm in ft in", "5′ 10.08″"), ("1780 mm in ft+in", "5′ 10.08″"), ("178 cm в футах и дюймах", "5′ 10.08″"), ("80 kg in lb oz", "176 lb 5.92 oz"), ("1829 mm in ft in", "6′ 0.01″"), ("100 min in h min", "1 h 40 min"), ("1780 mm in ft + 1 in", "5.92 ft"), ("1780 mm in ft", "5.84 ft"), ("5 kg in lb oz", "11 lb 0.37 oz"), ("1/2 $", "0.5 USD"),
             ("15% de 800", "120"), ("100 kilómetros en millas", "62.14 mi"), ("5 pieds en cm", "152.4 cm"), ("70 kg en libras", "154.32 lb"), ("3 heures en minutes", "180 min"), ("2 semanas en días", "14 дней"), ("2.5 millones + 5 mil", "2,505,000"), ("1 kilomètre + 300 mètres en m", "1,300 m"),
             ("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("2^10", "1,024"), ("-2^2", "-4"),
@@ -219,6 +219,29 @@ enum SelfTest {
         }
 
 
+        // Barrels in every language, and every line of the demo lesson gives an answer.
+        let barrels: [(Lang, String, String)] = [(.ru, "2 барреля в литрах", "317.97 l"), (.uk, "2 барелі у літрах", "317.97 l"), (.en, "2 barrels in liters", "317.97 l"), (.es, "2 barriles en litros", "317.97 l"), (.fr, "2 barils en litres", "317.97 l")]
+        for (lang, expr, w) in barrels {
+            L10n.lang = lang
+            let got = e.evaluate(expr).display ?? "ERR: \(e.evaluate(expr).error ?? "?")"
+            if got != w { ok = false; print("✗ [баррели] \(expr)\n    ожидалось: \(w)\n    получено:  \(got)") }
+        }
+        // Hints while typing a unit: one name per unit, in the form that fits the number.
+        let hints: [(Lang, String, String, String)] = [(.ru, "1 ", "дю", "дюйм"), (.ru, "2 ", "дю", "дюйма"), (.ru, "5 ", "дю", "дюймов"), (.ru, "2,5 ", "дю", "дюйма"), (.ru, "21 ", "мил", "миля"), (.ru, "3 ", "мил", "мили"), (.ru, "7 ", "мил", "миль"), (.ru, "5 ", "то", "тонн"), (.ru, "2 ", "ба", "барреля"), (.ru, "2 барреля в ", "ли", "литрах"), (.uk, "1 ", "ба", "барель"), (.uk, "2 ", "ба", "барелі"), (.uk, "5 ", "ба", "барелів"), (.en, "1 ", "in", "inch"), (.en, "5 ", "in", "inches"), (.en, "5 ", "mil", "miles"), (.es, "5 ", "ba", "barriles"), (.fr, "5 ", "ba", "barils")]
+        for (lang, head, word, w) in hints {
+            L10n.lang = lang
+            let got = e.hintWords(for: word, after: head).first ?? "—"
+            if got != w { ok = false; print("✗ [подсказки] \(lang) \(head)\(word)\n    ожидалось: \(w)\n    получено:  \(got)") }
+        }
+        for lang in Lang.allCases {
+            L10n.lang = lang
+            let lines = Examples.demoSteps(touch: true).flatMap(\.lines)
+            for (l, r) in zip(lines, e.evaluate(lines: lines)) where r.display == nil {
+                ok = false; print("✗ [урок] \(lang) \(l): \(r.error ?? "?")")
+            }
+        }
+        L10n.lang = .ru
+
         // Sum of the column in the status line and "copy as one expression".
         let totals: [([String], String?, String?, String?)] = [
             (["9898", "56553", "353355", "MXN in USD"], "419,806.06", "419806.06", "(9898 + 56553 + 353355 + (MXN in USD))"),
@@ -242,8 +265,9 @@ enum SelfTest {
             }
         }
 
-        let total: Int = cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count
-        print(ok ? "✓ Все тесты пройдены (\(total))" : "Есть ошибки — пришлите этот вывод.")
+        let total: Int = cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count + barrels.count + 1
+        let total2: Int = total + hints.count
+        print(ok ? "✓ Все тесты пройдены (\(total2))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }
 }

@@ -349,6 +349,99 @@ public final class Engine {
 
     // MARK: - Completion
 
+    /// Completions of a word typed after `head`, as hints: one per unit, in the form that fits
+    /// ("1 дюйм", "2 дюйма", "5 дюймов", "в дюймах", "5 inches"). What the user writes most (`weight`) first,
+    /// then the usual units, then squares, cubes, currency codes and compound names ("in" → inch before in²).
+    public func hintWords(for prefix: String, after head: String = "", weight: (String) -> Double = { _ in 0 }) -> [String] {
+        var keys: [String] = [], groups: [String: [String]] = [:]
+        for w in completions(for: prefix) where w != prefix {
+            let key = registry.forms[w]?.id ?? "\u{0}" + w
+            if groups[key] == nil { keys.append(key) }
+            groups[key, default: []].append(w)
+        }
+        let conv = head.range(of: "(^|\\s)(in|to|as|into|в|во|у|en)\\s+$", options: [.regularExpression, .caseInsensitive]) != nil
+        let num = head.range(of: "(\\d[\\d\\s.,]*|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\\s*$", options: .regularExpression)
+            .map { head[$0].filter { !$0.isWhitespace } }
+        let items: [(w: String, i: Int, odd: Int, wt: Double, rare: Int)] = keys.enumerated().map { i, key in
+            let forms = groups[key]!
+            let w = forms.count > 1 && registry.forms[forms[0]] != nil
+                ? pickHintForm(forms.map { ($0, registry.forms[$0]!) }, num: num, conv: conv) { self.registry.lookup($0)?.id == key }
+                : forms[0]
+            let odd = w.contains(where: { $0.isNumber || "²³^/ ".contains($0) }) ? 2
+                : (w.range(of: "^[A-Z]{2,5}$", options: .regularExpression) != nil && prefix != prefix.uppercased() ? 1 : 0)
+            return (w, i, odd, forms.reduce(0) { $0 + weight($1) }, Engine.commonHintUnits.contains(key) ? 0 : 1)
+        }
+        return items.sorted { a, b in
+            if a.wt != b.wt { return a.wt > b.wt }
+            if a.odd != b.odd { return a.odd < b.odd }
+            if a.rare != b.rare { return a.rare < b.rare }
+            return a.i < b.i
+        }.map(\.w)
+    }
+
+    private static let commonHintUnits: Set<String> = ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
+        "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]
+
+    /// One name of a unit for a hint, from its names that start with the typed word.
+    /// `num` is the number before the word, `conv` — the word goes after "in" / "в", `means` — a made-up name reads as this unit.
+    private func pickHintForm(_ forms: [(w: String, f: UnitRegistry.Form)], num: String?, conv: Bool, means: (String) -> Bool) -> String {
+        let lang = L10n.lang
+        let cyr = UnitRegistry.hasCyrillic(forms[0].w)
+        func keep(_ fs: [(w: String, f: UnitRegistry.Form)]) -> [(w: String, f: UnitRegistry.Form)] { fs.isEmpty ? forms : fs }
+        var kind = conv ? "conv" : "one"
+        if !conv, let num = num {
+            if let n = Int(num) {
+                if !cyr { kind = n == 1 ? "one" : "many" }
+                else { kind = n % 10 == 1 && n % 100 != 11 ? "one" : (2...4).contains(n % 10) && !(12...14).contains(n % 100) ? "few" : "many" }
+            } else { kind = "few" }
+        }
+        if !cyr {
+            var fs = keep(forms.filter { $0.f.c0 < 0 || (lang == .es || lang == .fr ? $0.f.pos > $0.f.c1 : $0.f.pos < $0.f.c0) })
+                .sorted { $0.f.pos < $1.f.pos }
+            if lang == .fr { fs.reverse() } // French names follow the Spanish ones
+            func has(_ w: String) -> String? { fs.first { $0.w == w }?.w }
+            func plural(_ w: String) -> Bool { has(w + "s") != nil || has(w + "es") != nil }
+            // The singular that has a plural, a full name before the symbol ("minute", not "min").
+            let one = fs.first { $0.f.pos > 0 && plural($0.w) }?.w ?? fs.first { plural($0.w) }?.w
+                ?? fs.min { $0.w.count < $1.w.count }!.w
+            if kind == "one" { return one }
+            return has(one + "s") ?? has(one + "es") ?? fs.first { $0.w.hasSuffix("s") }?.w ?? one
+        }
+        let uk = lang == .uk
+        // Russian names come before the Ukrainian ones.
+        let foreign = uk ? "ыэъё" : "іїєґ"
+        let fs = keep(forms.filter { !$0.w.lowercased().contains { foreign.contains($0) } })
+            .sorted { uk ? $0.f.pos > $1.f.pos : $0.f.pos < $1.f.pos }
+        func by(_ re: String) -> String? { fs.first { $0.w.range(of: re, options: .regularExpression) != nil }?.w }
+        func ends(_ w: String, _ set: String) -> Bool { w.last.map { set.contains($0) } ?? false }
+        // Feminine names ("миля", "минута", "унция"): 2 мили, 5 миль, 5 минут, 5 унций.
+        // Not "литра" of "литр": a masculine name stands before its other forms.
+        let fem = fs.first { f in
+            ends(f.w, "ая") && fs.contains { $0.w.count == f.w.count && $0.w.dropLast() == f.w.dropLast() && ends($0.w, "иыі") }
+                && !forms.contains { $0.w == String(f.w.dropLast()) && $0.f.pos < f.f.pos }
+        }
+        var one = fem?.w
+        if one == nil, uk, fs[0].f.uk0 >= 0 {
+            one = fs.filter { $0.f.pos >= $0.f.uk0 - 1 }.min { $0.w.count != $1.w.count ? $0.w.count < $1.w.count : $0.f.pos < $1.f.pos }?.w
+        }
+        let plain = one ?? fs.min { $0.f.pos < $1.f.pos }!.w
+        switch kind {
+        case "one": return plain
+        case "conv":
+            // "в литрах": made from the plain name when the table has no such form, if the stem still reads as this unit.
+            let made = ends(plain, "ьйяа") ? String(plain.dropLast()) + (ends(plain, "ьйя") ? "ях" : "ах") : plain + "ах"
+            return by("[ая]х$") ?? (!plain.contains(where: { $0 == " " || $0 == "/" }) && means(made) ? made : plain)
+        default: break
+        }
+        if let fem = fem {
+            let stem = String(fem.w.dropLast())
+            if kind == "few" { return fs.first { $0.w.count == fem.w.count && $0.w.hasPrefix(stem) && ends($0.w, "иыі") }!.w }
+            return [stem, stem + "ь", stem + "й"].first { g in fs.contains { $0.w == g } } ?? plain
+        }
+        if kind == "few" { return (uk ? by("[иі]$") : nil) ?? by("[ая]$") ?? plain }
+        return (uk ? by("(ів|їв)$") : nil) ?? by("(ов|ев|ей|ів|їв)$") ?? plain
+    }
+
     public func completions(for prefix: String) -> [String] {
         let p = prefix.lowercased()
         guard !p.isEmpty else { return [] }

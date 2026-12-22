@@ -151,7 +151,7 @@ const UNIT_DEFS = [
   ["fl oz", "volume", 2.95735295625e-5, ["floz", "fluid ounce", "fluid ounces"], 0],
   ["tbsp", "volume", 1.478676478125e-5, ["tablespoon", "tablespoons"], 0],
   ["tsp", "volume", 4.92892159375e-6, ["teaspoon", "teaspoons"], 0],
-  ["bbl", "volume", 0.158987294928, ["barrel", "barrels", "баррель", "баррелей", "барреля"], 0],
+  ["bbl", "volume", 0.158987294928, ["barrel", "barrels", "баррель", "баррелей", "барреля", "баррелях", "барель", "барелі", "барелів", "барелях", "barril", "barriles", "baril", "barils"], 0],
   ["mg", "mass", 1e-6, ["milligram", "milligrams", "мг", "миллиграмм"], 0],
   ["g", "mass", 1e-3, ["gram", "grams", "gramme", "gr", "г", "гр", "грамм", "граммов", "грамма", "грам", "грамів", "gramo", "gramos", "grammes"], 0],
   ["kg", "mass", 1, ["kilogram", "kilograms", "kilo", "kilos", "кг", "килограмм", "килограммов", "килограмма", "кило", "кілограм", "кілограмів", "kilogramo", "kilogramos", "kilogramme", "kilogrammes"], 0],
@@ -1376,46 +1376,32 @@ const STRINGS = {
   "Commencer"
  ],
  "demo1": [
-  "Пишите выражение как в заметке — ответ сразу появляется справа.",
-  "Type an expression like a note — the answer appears on the right.",
-  "Пишіть вираз як у нотатці — відповідь одразу з'являється праворуч.",
-  "Escribe una expresión como en una nota — la respuesta aparece a la derecha.",
-  "Tapez une expression comme une note — la réponse apparaît à droite."
+  "Три простых примера: пишите как в заметке — ответ сразу появляется справа.",
+  "Three simple examples: type like a note — the answer appears on the right.",
+  "Три прості приклади: пишіть як у нотатці — відповідь одразу з'являється праворуч.",
+  "Tres ejemplos sencillos: escribe como en una nota — la respuesta aparece a la derecha.",
+  "Trois exemples simples : tapez comme une note — la réponse apparaît à droite."
  ],
  "demo2": [
-  "Проценты пишутся как говорятся.",
-  "Percentages are written the way you say them.",
-  "Відсотки пишуться так, як кажуться.",
-  "Los porcentajes se escriben como se dicen.",
-  "Les pourcentages s’écrivent comme on les dit."
+  "Перевод единиц и валют — словом «в»: баррели в литры, дюймы в миллиметры. Курсы валют обновляются сами.",
+  "Convert units and currencies with the word “in”: barrels to liters, inches to millimeters. Exchange rates update by themselves.",
+  "Переведення одиниць і валют — словом «у»: барелі в літри, дюйми в міліметри. Курси валют оновлюються самі.",
+  "Convierte unidades y divisas con la palabra «en»: barriles a litros, pulgadas a milímetros. Los tipos de cambio se actualizan solos.",
+  "Convertissez unités et devises avec le mot « en » : barils en litres, pouces en millimètres. Les taux de change se mettent à jour tout seuls."
  ],
  "demo3": [
-  "Валюты и крипта: курсы обновляются сами.",
-  "Currencies and crypto: rates update by themselves.",
-  "Валюти й крипта: курси оновлюються самі.",
-  "Divisas y cripto: los tipos se actualizan solos.",
-  "Devises et crypto : les taux se mettent à jour tout seuls."
+  "Футы и дюймы с дробями: 5′ 10½″, 3¾″. «в ″ ⅛» отвечает как рулетка — с точностью до ⅛ дюйма, «в ft in ⅛» — в футах и дюймах.",
+  "Feet and inches with fractions: 5′ 10½″, 3¾″. “in ″ ⅛” answers like a tape measure, to the nearest ⅛ inch; “in ft in ⅛” gives feet and inches.",
+  "Фути й дюйми з дробами: 5′ 10½″, 3¾″. «у ″ ⅛» відповідає як рулетка — з точністю до ⅛ дюйма, «у ft in ⅛» — у футах і дюймах.",
+  "Pies y pulgadas con fracciones: 5′ 10½″, 3¾″. «en ″ ⅛» responde como una cinta métrica, al ⅛ de pulgada; «en ft in ⅛» da pies y pulgadas.",
+  "Pieds et pouces avec fractions : 5′ 10½″, 3¾″. « en ″ ⅛ » répond comme un mètre ruban, au ⅛ de pouce près ; « en ft in ⅛ » donne pieds et pouces."
  ],
  "demo4": [
-  "Единицы измерения переводятся словом «в».",
-  "Units convert with the word “in”.",
-  "Одиниці вимірювання переводяться словом «у».",
-  "Las unidades se convierten con la palabra «en».",
-  "Les unités se convertissent avec le mot « en »."
- ],
- "demo5": [
-  "Время и даты: разница, сложение, дни до даты.",
-  "Time and dates: differences, additions, days until a date.",
-  "Час і дати: різниця, додавання, дні до дати.",
-  "Hora y fechas: diferencias, sumas, días hasta una fecha.",
-  "Heures et dates : écarts, additions, jours jusqu’à une date."
- ],
- "demo6": [
-  "Переменные: дайте числу имя и считайте с ним.",
-  "Variables: give a number a name and calculate with it.",
-  "Змінні: дайте числу ім'я і рахуйте з ним.",
-  "Variables: dale un nombre a un número y calcula con él.",
-  "Variables : donnez un nom à un nombre et calculez avec."
+  "Строка подсказок над клавиатурой предлагает единицы после числа и после «в». Она запоминает, что вы пишете чаще, и ставит это первым.",
+  "The hint bar above the keypad offers units after a number and after “in”. It learns what you write most and puts that first.",
+  "Рядок підказок над клавіатурою пропонує одиниці після числа й після «у». Він запам'ятовує, що ви пишете найчастіше, і ставить це першим.",
+  "La barra de sugerencias sobre el teclado ofrece unidades tras un número y tras «en». Aprende lo que más escribes y lo pone primero.",
+  "La barre de suggestions au-dessus du clavier propose des unités après un nombre et après « en ». Elle retient ce que vous écrivez le plus et le met en premier."
  ],
  "demoKeys": [
   "Клавиатура: удерживайте клавишу — там спрятаны ещё значки. Смахните клавиатуру вбок — вторая страница: валюты, единицы, степени.",
@@ -1808,6 +1794,56 @@ const ENDINGS = [
   "ий", "ій", "ия", "ія", "ию", "ію", "ые", "ых", "и", "ы", "і", "а", "я", "у", "ю", "е", "є", "о", "ь", "й",
 ];
 const hasCyrillic = (s) => /[Ѐ-ӿ]/.test(s);
+const COMMON_HINT_UNITS = new Set(["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
+  "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]);
+
+// One name of a unit for a hint, from its names that start with the typed word (`forms`: {w, pos, c0, c1, uk0}).
+// `num` is the number before the word, `conv` — the word goes after "in" / "в".
+function pickHintForm(forms, num, conv, lang, means) {
+  const cyr = hasCyrillic(forms[0].w);
+  const keep = (fs) => (fs.length ? fs : forms);
+  let kind = conv ? "conv" : "one";
+  if (!conv && num) {
+    const n = /^\d+$/.test(num) ? Number(num) : NaN;
+    if (Number.isNaN(n)) kind = "few";
+    else if (!cyr) kind = n === 1 ? "one" : "many";
+    else kind = n % 10 === 1 && n % 100 !== 11 ? "one" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "few" : "many";
+  }
+  if (!cyr) {
+    const fs = keep(forms.filter((f) => f.c0 < 0 || (lang === "es" || lang === "fr" ? f.pos > f.c1 : f.pos < f.c0))).sort((a, b) => a.pos - b.pos);
+    if (lang === "fr") fs.reverse(); // French names follow the Spanish ones
+    const has = (w) => fs.find((f) => f.w === w);
+    // The singular that has a plural, a full name before the symbol ("minute", not "min").
+    const one = fs.find((f) => f.pos > 0 && (has(f.w + "s") || has(f.w + "es"))) ?? fs.find((f) => has(f.w + "s") || has(f.w + "es"))
+      ?? [...fs].sort((a, b) => a.w.length - b.w.length)[0];
+    if (kind === "one") return one.w;
+    return (has(one.w + "s") ?? has(one.w + "es") ?? fs.find((f) => f.w.endsWith("s")) ?? one).w;
+  }
+  const uk = lang === "uk";
+  // Russian names come before the Ukrainian ones.
+  const fs = keep(forms.filter((f) => !(uk ? /[ыэъё]/i : /[іїєґ]/i).test(f.w))).sort((a, b) => (uk ? b.pos - a.pos : a.pos - b.pos));
+  const by = (re) => fs.find((f) => re.test(f.w))?.w;
+  // Feminine names ("миля", "минута", "унция"): 2 мили, 5 миль, 5 минут, 5 унций.
+  // Not "литра" of "литр": a masculine name stands before its other forms.
+  const fem = fs.find((f) => /[ая]$/.test(f.w) && fs.some((g) => g.w.length === f.w.length && g.w.slice(0, -1) === f.w.slice(0, -1) && /[иыі]$/.test(g.w))
+    && !forms.some((g) => g.w === f.w.slice(0, -1) && g.pos < f.pos));
+  let one = fem?.w;
+  if (!one && uk && fs[0].uk0 >= 0) one = fs.filter((f) => f.pos >= f.uk0 - 1).sort((a, b) => a.w.length - b.w.length || a.pos - b.pos)[0]?.w;
+  one ??= [...fs].sort((a, b) => a.pos - b.pos)[0].w;
+  if (kind === "one") return one;
+  if (kind === "conv") {
+    // "в литрах": made from the plain name when the table has no such form, if the stem still reads as this unit.
+    const made = /[ьйяа]$/.test(one) ? one.slice(0, -1) + (/[ьйя]$/.test(one) ? "ях" : "ах") : one + "ах";
+    return by(/[ая]х$/) ?? (!/[\s/]/.test(one) && means(made) ? made : one);
+  }
+  if (fem) {
+    const stem = fem.w.slice(0, -1);
+    if (kind === "few") return fs.find((g) => g.w.length === fem.w.length && g.w.startsWith(stem) && /[иыі]$/.test(g.w)).w;
+    return [stem, stem + "ь", stem + "й"].find((g) => fs.some((f) => f.w === g)) ?? one;
+  }
+  if (kind === "few") return (uk ? by(/[иі]$/) : undefined) ?? by(/[ая]$/) ?? one;
+  return (uk ? by(/(ів|їв)$/) : undefined) ?? by(/(ов|ев|ей|ів|їв)$/) ?? one;
+}
 function stem(s) {
   return s.toLowerCase().split(" ").filter((p) => p.length).map((w) => {
     if ([...w].length < 4 || !hasCyrillic(w)) return w;
@@ -1952,6 +1988,15 @@ class UnitRegistry {
     }
     for (const c of COMMON_CODES) words.add(c);
     this.completionWords = [...words].filter((w) => /^\p{L}/u.test(w)).sort();
+    // Where each name stands in its unit's list: English names come first, then Russian, Ukrainian,
+    // Spanish and French. c0/c1 — the first and last Cyrillic name, uk0 — the first with Ukrainian letters.
+    this.forms = new Map();
+    for (const [id, , , aliases] of UNIT_DEFS) {
+      const all = [id, ...aliases];
+      const cyr = all.map(hasCyrillic);
+      const c0 = cyr.indexOf(true), c1 = cyr.lastIndexOf(true), uk0 = all.findIndex((a) => /[іїєґ]/i.test(a));
+      all.forEach((a, pos) => { if (!this.forms.has(a)) this.forms.set(a, { id, pos, c0, c1, uk0 }); });
+    }
   }
   // Codes of the currencies whose name has a word starting with `prefix` (3+ letters), the most used first.
   currencyCodes(prefix) {
@@ -2111,9 +2156,9 @@ class Lexer {
       switch (ch) {
         case "$": case "€": case "£": case "₴": case "¥": case "₿": case "√": case "℃": case "℉":
           push("ident", ch, i, i + 1); i++; break;
-        // Inches and feet right after a number: 1/8", 5' 10".
+        // Inches and feet right after a number (1/8", 5' 10") or as the target of a conversion ("in ″", "-> ′").
         case '"': case "″": case "'": case "′":
-          if (toks.length && toks[toks.length - 1].kind === "num" && toks[toks.length - 1].end === this.base + i) {
+          if (unitSignAllowed(toks, this.base + i)) {
             push("ident", ch === "″" ? '"' : ch === "′" ? "'" : ch, i, i + 1); i++; break;
           }
           throw new CalcError(tr("unknownChar", ch));
@@ -2247,6 +2292,13 @@ class Lexer {
 // ───────────────────────── Parser ─────────────────────────
 
 const CONV_WORDS = new Set(["in", "to", "as", "into", "в", "во", "у", "en"]);
+// An inch or foot sign is a unit right after a number or after a conversion word ("in", "в", "->"). Keep in sync with Lexer.unitSignAllowed.
+function unitSignAllowed(toks, at) {
+  const p = toks[toks.length - 1];
+  if (!p) return false;
+  if (p.kind === "num") return p.end === at;
+  return (p.kind === "ident" && CONV_WORDS.has(p.text.toLowerCase())) || (p.kind === "op" && p.text === "->");
+}
 const FORMAT_WORDS = { hex: "hex", bin: "bin", binary: "bin", oct: "oct", octal: "oct", sci: "sci", scientific: "sci", dec: "dec", decimal: "dec" };
 const SCALES = {
   "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8,
@@ -3457,6 +3509,28 @@ class Engine {
     let [mant, exp] = x.toExponential(digits).split("e");
     if (mant.includes(".")) mant = mant.replace(/0+$/, "").replace(/\.$/, "");
     return mant.replace(".", this.settings.decimalSeparator) + "e" + Number(exp);
+  }
+
+  // Completions of a word typed after `head`, as hints: one per unit, in the form that fits
+  // ("1 дюйм", "2 дюйма", "5 дюймов", "в дюймах", "5 inches"). What the user writes most (`weight`) first,
+  // then the usual units, then squares, cubes, currency codes and compound names ("in" → inch before in²).
+  hintWords(prefix, head = "", weight = () => 0) {
+    const reg = this.registry, groups = new Map();
+    for (const w of this.completions(prefix)) {
+      if (w === prefix) continue;
+      const key = reg.forms.get(w)?.id ?? "\u0000" + w;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(w);
+    }
+    const conv = /(^|\s)(in|to|as|into|в|во|у|en)\s+$/iu.test(head);
+    const num = head.match(/(\d[\d\s.,]*|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*$/u)?.[0].replace(/\s/g, "");
+    const items = [...groups].map(([key, forms], i) => {
+      const w = forms.length > 1 && reg.forms.has(forms[0])
+        ? pickHintForm(forms.map((x) => ({ w: x, ...reg.forms.get(x) })), num, conv, L10n.lang, (m) => reg.lookup(m)?.id === key) : forms[0];
+      const odd = /[\d²³^/ ]/.test(w) ? 2 : /^[A-Z]{2,5}$/.test(w) && prefix !== prefix.toUpperCase() ? 1 : 0;
+      return { w, i, odd, wt: forms.reduce((s, x) => s + weight(x), 0), rare: COMMON_HINT_UNITS.has(key) ? 0 : 1 };
+    });
+    return items.sort((a, b) => b.wt - a.wt || a.odd - b.odd || a.rare - b.rare || a.i - b.i).map((x) => x.w);
   }
 
   completions(prefix) {

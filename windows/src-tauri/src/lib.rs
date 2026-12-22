@@ -59,12 +59,21 @@ async fn fetch_json(url: String) -> Result<String, String> {
 #[tauri::command]
 fn open_donate(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
+    if !store_build().is_empty() {
+        return Err("no donation link in store builds".into());
+    }
     app.opener().open_url("https://buymeacoffee.com/exokey", None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
+}
+
+/// "play" for the Google Play build (EXOCALC_STORE=play at build time): no external donation link there.
+#[tauri::command]
+fn store_build() -> &'static str {
+    option_env!("EXOCALC_STORE").unwrap_or("")
 }
 
 #[tauri::command]
@@ -219,6 +228,7 @@ mod desktop {
                 super::open_donate,
                 super::app_version,
                 super::platform,
+                super::store_build,
                 hide_window,
                 check_update,
                 install_update,
@@ -279,6 +289,6 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = desktop::setup(builder);
     #[cfg(mobile)]
-    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, open_donate, app_version, platform]);
+    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, open_donate, app_version, platform, store_build]);
     builder.run(tauri::generate_context!()).expect("error while running ExoCalc");
 }
