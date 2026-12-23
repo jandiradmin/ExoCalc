@@ -67,6 +67,9 @@ npx tauri android build --apk --target aarch64
 ## Google Sheets
 - `sheets/`: `=EXOCALC(…)` custom functions (Apps Script). `node sheets/build.mjs` makes `sheets/dist/ExoCalc.gs` = windows/src engine + `sheets/src/main.js` + help sidebar; `node sheets/test.mjs` tests it. Rebuild after engine changes; attach to releases as `ExoCalc-Sheets.gs`.
 
+## Chrome extension
+- `chrome/`: select a price or a measurement on a page → card with conversions. `node chrome/build.mjs` makes `chrome/dist` (load unpacked; not committed) = `chrome/src` + windows/src engine, version from `windows/package.json`; `node chrome/test.mjs` tests `convert.js` (what is offered for a selection, target units). Rebuild after engine changes.
+
 ## Donations
 - Mac / Windows / Android: Buy Me a Coffee link (buymeacoffee.com/exokey; was PayPal until 1.5.0), fixed in `SettingsView.swift` (`Donate`), `windows/src-tauri/src/lib.rs` (`open_donate`) and `platform.js`.
 - iOS: In-App Purchase tips (`iOS/ExoCalc/Tips.swift`, App Review 3.1.1 — no external donate link in the iOS app). Hidden until the consumables

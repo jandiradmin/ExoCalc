@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 270px; margin: 0; padding: 14px; background: #202124; color: #e0e0e0; font: 14px/1.4 system-ui, sans-serif; color-scheme: dark; }
+  h1 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+  #q { box-sizing: border-box; width: 100%; padding: 8px 10px; font: inherit; color: #fafafa; background: #2a2b2f; border: 1px solid #3a3b40; border-radius: 8px; }
+  #out { min-height: 22px; margin: 8px 2px 12px; color: #99d63d; }
+  label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+  p { margin: 14px 0 6px; color: #9a9a9a; font-size: 12px; }
+  #cur { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; font-size: 13px; }
+  input[type=checkbox] { margin: 0; accent-color: #f28c28; }
+</style>
+<h1><img src="icons/32.png" width="18" height="18" alt="">ExoCalc</h1>
+<input id="q" autofocus autocomplete="off" placeholder="10' 1/2&quot;   $2.50   72°F">
+<div id="out"></div>
+<label><input type="checkbox" id="on"><span id="tOn"></span></label>
+<p id="tCur"></p>
+<div id="cur"></div>
+<script type="module" src="popup.js"></script>
