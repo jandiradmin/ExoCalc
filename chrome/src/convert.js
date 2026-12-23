@@ -1,5 +1,7 @@
 // What a piece of selected text converts to. Pure: no Chrome APIs, tested by chrome/test.mjs.
 export const DEFAULT_CURRENCIES = ["USD", "EUR", "UAH"];
+/** Length units the user can turn off in the popup → how they are asked for. */
+export const LENGTHS = { mm: "mm", cm: "cm", m: "m", in: "in 1/16", ft: "ft in 1/16" };
 const MAX_LENGTH = 60, MAX_ROWS = 5;
 
 // Targets for each source unit, best first. Units that are not here are not offered (time, data, angles…).
@@ -43,11 +45,11 @@ export function normalize(raw) {
 /** Arithmetic worth an answer; not 1/2, 24/7, 12/23/2026 or 1920x1080. */
 function isMath(s) {
   if (/^[\d.,]+\s*[x×х]\s*[\d.,]+$/i.test(s)) return false;
-  return /[\d)%$€£₴¥]\s*[+*×÷^−-]\s*[$€£₴¥]?[\d(.√]/.test(s) || /\d\s*%\s*\p{L}+\s*\d/u.test(s) || /[()]/.test(s) && /\//.test(s) || /\d\s+\/\s+\d/.test(s);
+  return /[\d)%$€£₴¥\p{L}°²³'"½¼¾]\s*[+*×÷^−-]\s*[$€£₴¥]?[\d(.√]/u.test(s) || /\d\s*%\s*\p{L}+\s*\d/u.test(s) || /[()]/.test(s) && /\//.test(s) || /\d\s+\/\s+\d/.test(s);
 }
 
 /** { source, rows: [{ text }], currency } or null when there is nothing to offer. */
-export function convert(raw, engine, currencies = DEFAULT_CURRENCIES) {
+export function convert(raw, engine, currencies = DEFAULT_CURRENCIES, lengths = Object.keys(LENGTHS)) {
   const s = normalize(raw);
   if (!s) return null;
   const { value: v, display } = engine.evaluateOne(s);
@@ -55,18 +57,23 @@ export function convert(raw, engine, currencies = DEFAULT_CURRENCIES) {
   const math = isMath(s);
   if (!v.unit || v.isPercent) return math ? { source: s, rows: [{ text: display }], currency: false } : null;
   const id = v.unit.id, currency = v.unit.dim === "currency";
-  const targets = currency ? currencies.filter((c) => c !== id) : TARGETS[id];
+  let targets = currency ? currencies.filter((c) => c !== id) : TARGETS[id];
   if (!targets) return null;
-  const rows = math ? [{ text: display }] : [];
-  for (const t of targets) {
-    if (rows.length >= MAX_ROWS) break;
+  const rows = math ? [{ text: display }] : [], start = rows.length;
+  const add = (t, any) => {
+    if (rows.length >= MAX_ROWS) return;
     const r = engine.evaluateOne(`(${s}) in ${t}`);
-    if (!r.value || !r.display) continue;
+    if (!r.value || !r.display) return;
     // Skip answers that say nothing: 0 km, 0.01 m, 5,000,000 mm.
     const n = Math.abs(r.value.num);
-    if (!currency && v.unit.dim !== "temperature" && v.num !== 0 && (n < 0.1 || n >= 1e6)) continue;
-    if (rows.some((x) => x.text === r.display)) continue;
+    if (any ? n < 0.005 : !currency && v.unit.dim !== "temperature" && v.num !== 0 && (n < 0.1 || n >= 1e6)) return;
+    if (rows.some((x) => x.text === r.display)) return;
     rows.push({ text: r.display });
-  }
+  };
+  const choice = LENGTHS[id] || id === "yd";   // miles and km are not in the popup: always automatic
+  if (choice) targets = targets.filter((t) => lengths.includes(t.split(" ")[0]));
+  for (const t of targets) add(t);
+  // None of the chosen units is a usual one for this source (only "m" for 3/4″): show them anyway.
+  if (choice && rows.length === start) for (const u of Object.keys(LENGTHS)) if (u !== id && lengths.includes(u)) add(LENGTHS[u], true);
   return rows.length ? { source: s, rows, currency } : null;
 }

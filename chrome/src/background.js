@@ -1,6 +1,6 @@
 // Service worker: holds the engine and the exchange rates, answers the page script and the popup.
 import { Engine, RateStore, L10n, resolveLang } from "./engine.js";
-import { convert, DEFAULT_CURRENCIES } from "./convert.js";
+import { convert, DEFAULT_CURRENCIES, LENGTHS } from "./convert.js";
 
 const store = new RateStore(), engine = new Engine(store);
 const ui = chrome.i18n.getUILanguage();
@@ -22,12 +22,12 @@ function refresh() {
 }
 
 async function answer(text) {
-  const [{ on = true, currencies = DEFAULT_CURRENCIES }] = await Promise.all([chrome.storage.sync.get(["on", "currencies"]), loaded]);
-  let r = convert(text, engine, currencies);
+  const [{ on = true, currencies = DEFAULT_CURRENCIES, lengths = Object.keys(LENGTHS) }] = await Promise.all([chrome.storage.sync.get(["on", "currencies", "lengths"]), loaded]);
+  let r = convert(text, engine, currencies, lengths);
   if (refreshing || store.isStale) {
     const wait = refresh();   // joins the one in progress, e.g. right after the install
     // The very first price waits for the rates; later an old rate is shown and updated in the background.
-    if (!store.updated) { await wait; r = convert(text, engine, currencies); }
+    if (!store.updated) { await wait; r = convert(text, engine, currencies, lengths); }
   }
   return { on, result: r, updated: store.updated };
 }

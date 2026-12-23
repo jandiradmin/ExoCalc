@@ -14,9 +14,13 @@ const cases = [
   ["12*3+4", "40"], ["100 - 20", "80"], ["100 mm", "3¹⁵⁄₁₆″ | 10 cm | 0.1 m"], ["178 cm", "70¹⁄₁₆″ | 5′ 10¹⁄₁₆″ | 1.78 m"], ["15% of 80", "12"], ["$20 + $5", "25 USD | 12.5 EUR | 1,000 UAH"],
   ...["hello", "in", "2026", "1/2", "24/7", "12/23/2026", "2026-12-23", "555-1234", "+1 (604) 555-1234", "10-12", "$10–$20", "$10-$20", "3D", "4K", "5G", "1990s", "1920x1080", "20%", "3 pm", "3 apples", "x = 5", "5 min", "iPhone 15", "", "   "].map((t) => [t, null]),
 ];
+// Chosen length units (third item).
+cases.push([`10'1/2"`, "3,060.7 mm", ["mm"]], [`3/4"`, "19.05 mm", ["mm"]], [`3/4"`, "0.02 m", ["m"]], ["100 mm", null, ["mm"]], ["100 mm", "3¹⁵⁄₁₆″", ["mm", "in"]],
+  ["178 cm", "5′ 10¹⁄₁₆″", ["ft"]], ["3 yd", "2.74 m", ["m"]], ["3 yd", "2,743.2 mm", ["mm"]], [`5'10"`, null, []], ["5 miles", "8.05 km | 8,046.72 m", ["mm"]],
+  ["10' + 2'", "12 ft | 3,657.6 mm", ["mm"]], ["5 kg + 3 kg", "8 kg | 17.64 lb | 17 lb 10.19 oz"], ["15 lbs", "6.8 kg | 6,803.89 g", []], ["$2.50", "1.25 EUR | 100 UAH", []]);
 let bad = 0;
-for (const [text, want] of cases) {
-  const r = convert(text, engine), got = r && r.rows.map((x) => x.text).join(" | ");
+for (const [text, want, lengths] of cases) {
+  const r = convert(text, engine, undefined, lengths), got = r && r.rows.map((x) => x.text).join(" | ");
   if (got !== want) { bad++; console.log(`✗ ${JSON.stringify(text)}: ${got} (expected ${want})`); }
 }
 console.log(`${cases.length - bad} of ${cases.length} passed`);
