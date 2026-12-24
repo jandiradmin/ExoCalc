@@ -1392,6 +1392,16 @@ function factorial(x) {
 
 // ───────────────────────── Engine ─────────────────────────
 
+/** The expression part of a sheet line: without "// comment" and a trailing "= answer". */
+export function lineExpression(line) {
+  let expr = line;
+  const c = expr.indexOf("//");
+  if (c >= 0) expr = expr.slice(0, c);
+  const eq = expr.lastIndexOf("=");
+  if (eq > 0) { const before = expr.slice(0, eq).trim(); if (before) expr = before; }
+  return expr.trim();
+}
+
 export function defaultSettings() {
   return { decimalSeparator: ".", groupingSeparator: ",", decimals: 2, trimZeros: true, dateFormat: "dmy" };
 }
@@ -1605,6 +1615,15 @@ export class Engine {
   // The rows as one editable expression: "100*3", "20/4" → "(100*3 + 20/4)".
   // A row that needs other lines (variables, prev, total) gives its result instead.
   // null when a row is not a number (the same rows `total` complains about).
+  // The last line of the sheet that has a result, for "Share".
+  lastAnswer(lines, results) {
+    for (let k = Math.min(lines.length, results.length) - 1; k >= 0; k--) {
+      const t = lines[k].trim(), d = results[k].display;
+      if (d && t && !t.startsWith("#")) return { full: `${lineExpression(t)} = ${d}`, result: d };
+    }
+    return null;
+  }
+
   expression(lines, results, rows) {
     const out = [];
     for (let k = rows[0]; k < rows[1] && k < results.length && k < lines.length; k++) {

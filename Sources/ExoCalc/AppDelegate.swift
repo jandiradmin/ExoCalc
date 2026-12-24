@@ -321,6 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     #if !APPSTORE
     @objc private func donate() { Donate.open() }
+    @objc private func openSite() { Donate.openSite() }
     #endif
 
     private func makeStatusMenu() -> NSMenu {
@@ -415,7 +416,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item(tr("demoTitle"), #selector(CalcWindowController.startDemo(_:)), "", [], target: calc),
         ]
         #if !APPSTORE
-        helpItems += [.separator(), item(tr("donate"), #selector(donate), "", [], target: self)]
+        helpItems += [.separator(), item(tr("donate"), #selector(donate), "", [], target: self),
+                      item(tr("moreApps"), #selector(openSite), "", [], target: self)]
         #endif
         submenu(tr("help"), helpItems)
 

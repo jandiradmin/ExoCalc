@@ -65,6 +65,16 @@ fn open_donate(app: AppHandle) -> Result<(), String> {
     app.opener().open_url("https://buymeacoffee.com/exokey", None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Opens the site with all ExoKey products. The site has a donation button, so store builds only show its address.
+#[tauri::command]
+fn open_site(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    if !store_build().is_empty() {
+        return Err("no link to the site in store builds".into());
+    }
+    app.opener().open_url("https://exokey.top/", None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
@@ -226,6 +236,7 @@ mod desktop {
                 super::save_file,
                 super::fetch_json,
                 super::open_donate,
+                super::open_site,
                 super::app_version,
                 super::platform,
                 super::store_build,
@@ -289,6 +300,6 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = desktop::setup(builder);
     #[cfg(mobile)]
-    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, open_donate, app_version, platform, store_build]);
+    let builder = builder.invoke_handler(tauri::generate_handler![load_file, save_file, fetch_json, open_donate, open_site, app_version, platform, store_build]);
     builder.run(tauri::generate_context!()).expect("error while running ExoCalc");
 }

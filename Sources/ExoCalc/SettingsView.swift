@@ -8,6 +8,7 @@ import ExoCalcCore
 #if !APPSTORE
 enum Donate {
     static func open() { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/exokey")!) }
+    static func openSite() { NSWorkspace.shared.open(URL(string: "https://exokey.top/")!) }
 }
 #endif
 
@@ -123,7 +124,11 @@ struct SettingsView: View {
             Section {
                 Button(tr("donate")) { Donate.open() }
                 Text(tr("donateNote")).font(.caption).foregroundColor(.secondary)
+                Button(tr("moreApps")) { Donate.openSite() }
             }
+            #else
+            // Plain text: the site has a donation button (App Review 3.1.1).
+            Section { Text(tr("moreApps")).font(.caption).foregroundColor(.secondary) }
             #endif
         }
         .groupedForm()

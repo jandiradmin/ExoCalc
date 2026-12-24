@@ -7,6 +7,11 @@ const T = {
   fr: ["Afficher quand je sélectionne du texte", "Convertir les prix en (5 max.) :", "Convertir les longueurs en :", { in: "pouces", ft: "pieds" }],
 };
 const $ = (id) => document.getElementById(id);
+const FOOT = {
+  ru: ["☕ Поддержать", "Все программы: exokey.top"], en: ["☕ Buy me a coffee", "More apps: exokey.top"], uk: ["☕ Підтримати", "Усі програми: exokey.top"],
+  es: ["☕ Apoyar", "Más apps: exokey.top"], fr: ["☕ Soutenir", "Autres apps : exokey.top"],
+};
+[$("tDonate").textContent, $("tMore").textContent] = FOOT[chrome.i18n.getUILanguage().slice(0, 2)] || FOOT.en;
 let names;
 [$("tOn").textContent, $("tCur").textContent, $("tLen").textContent, names] = T[chrome.i18n.getUILanguage().slice(0, 2)] || T.en;
 

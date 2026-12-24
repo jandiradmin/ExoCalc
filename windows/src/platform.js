@@ -31,6 +31,10 @@ export async function openDonate() {
   if (isTauri) return T.core.invoke("open_donate");
   window.open("https://buymeacoffee.com/exokey", "_blank", "noopener");
 }
+export async function openSite() {
+  if (isTauri) return T.core.invoke("open_site");
+  window.open("https://exokey.top/", "_blank", "noopener");
+}
 export async function checkUpdate() { return desk ? T.core.invoke("check_update") : null; }
 export async function installUpdate() { if (desk) await T.core.invoke("install_update"); }
 export async function hideWindow() { if (desk) await T.core.invoke("hide_window"); }
@@ -43,6 +47,10 @@ export async function setTrayLabels(labels) { if (desk) await T.core.invoke("set
 export function onEvent(name, cb) {
   if (isTauri) T.event.listen(name, (e) => cb(e.payload));
 }
+
+/** Android: the system share sheet (MainActivity.kt). Windows has no such bridge, the button stays hidden there. */
+export const canShare = !!window.ExoShare;
+export function shareText(s) { window.ExoShare.text(s); }
 
 export async function copyText(s) {
   try {

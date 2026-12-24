@@ -641,5 +641,16 @@ for (const [lines, text, number, expr] of [
     ok = false; console.log(`✗ [Σ] ${JSON.stringify(lines)}\n    want: ${text} · ${number} · ${expr}\n    got:  ${t?.text} · ${t?.number} · ${x}`);
   }
 }
+// "Share": the last line with a result.
+for (const [lines, full, result] of [
+  [["10 + 5", "1250 * 3", "", "# note", "buy milk"], "1250 * 3 = 3,750", "3,750"],
+  [["price = 1250", "price * 3 = 1 // rent", "5 +"], "price * 3 = 3,750", "3,750"],
+  [["100 km", "5 in in mm"], "5 in in mm = 127 mm", "127 mm"],
+  [["# x", ""], null, null],
+]) {
+  count++;
+  const a = e.lastAnswer(lines, e.evaluate(lines));
+  if ((a?.full ?? null) !== full || (a?.result ?? null) !== result) { ok = false; console.log(`✗ [share] ${JSON.stringify(lines)}: ${a?.full} · ${a?.result}`); }
+}
 console.log(ok ? `✓ All ${count} tests passed` : "FAILED");
 process.exit(ok ? 0 : 1);

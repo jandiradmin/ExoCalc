@@ -222,6 +222,8 @@ final class CalcTextView: UITextView, UITextViewDelegate, UIGestureRecognizerDel
         var t = model.engine.total(lines: lines, results: results, rows: rows)
         if (t?.count ?? 0) < 2 { t = nil }
         if model.total != t { model.total = t }
+        let last = model.engine.lastAnswer(lines: lines, results: results)
+        if model.lastAnswer != last { model.lastAnswer = last }
     }
 
     var hasRowSelection: Bool { selectedRows() != nil }

@@ -68,7 +68,7 @@ ExoCalc is a minimalist notepad calculator for macOS, Windows, iPhone, iPad, And
 
 ### Support
 
-ExoCalc is free. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/exokey).
+ExoCalc is free. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/exokey). More ExoKey apps: [exokey.top](https://exokey.top/).
 
 ### Install from source
 
@@ -128,7 +128,7 @@ ExoCalc — мінімалістичний калькулятор-блокнот
 
 ### Підтримати
 
-ExoCalc безкоштовний. Якщо він вам корисний, можна [пригостити кавою ☕](https://buymeacoffee.com/exokey).
+ExoCalc безкоштовний. Якщо він вам корисний, можна [пригостити кавою ☕](https://buymeacoffee.com/exokey). Інші програми ExoKey: [exokey.top](https://exokey.top/).
 
 ### Встановлення з вихідного коду
 
@@ -179,7 +179,7 @@ ExoCalc — минималистичный калькулятор-блокнот
 
 ### Поддержать
 
-ExoCalc бесплатный. Если он вам полезен, можно [угостить кофе ☕](https://buymeacoffee.com/exokey).
+ExoCalc бесплатный. Если он вам полезен, можно [угостить кофе ☕](https://buymeacoffee.com/exokey). Другие программы ExoKey: [exokey.top](https://exokey.top/).
 
 ### Установка из исходников
 

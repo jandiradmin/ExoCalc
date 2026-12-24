@@ -1,5 +1,11 @@
 import Foundation
 
+/// What "Share" sends: "1250 * 3 = 3,750" or just "3,750".
+public struct LastAnswer: Equatable {
+    public let full: String
+    public let result: String
+}
+
 /// Sum of the result column (or of the selected rows) for the status line. Keep in sync with Engine.total in engine.js.
 public struct ColumnTotal: Equatable {
     /// How many results there are.
@@ -40,6 +46,17 @@ extension Engine {
         if let b = bad { return ColumnTotal(count: count, text: b, number: nil) }
         let s = number(sum, decimals: settings.decimals)
         return ColumnTotal(count: count, text: s, number: groupSep.isEmpty ? s : s.replacingOccurrences(of: groupSep, with: ""))
+    }
+
+    /// The last line of the sheet that has a result, for "Share". Keep in sync with Engine.lastAnswer in engine.js.
+    public func lastAnswer(lines: [String], results: [LineResult]) -> LastAnswer? {
+        for k in stride(from: min(lines.count, results.count) - 1, through: 0, by: -1) {
+            let t = lines[k].trimmingCharacters(in: .whitespaces)
+            if let d = results[k].display, !t.isEmpty, !t.hasPrefix("#") {
+                return LastAnswer(full: "\(Examples.expression(ofLine: t)) = \(d)", result: d)
+            }
+        }
+        return nil
     }
 
     /// The rows as one editable expression: "100*3", "20/4" → "(100*3 + 20/4)".

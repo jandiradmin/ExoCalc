@@ -18,12 +18,19 @@
   <footer id="bar">
     <span id="status"></span>
     <button id="total" type="button" hidden></button>
+    <button id="btnShare" class="icon" type="button" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
     <span id="buttons">
       <button id="btnHelp" class="icon" type="button">?</button>
       <button id="btnHistory" class="icon" type="button">⟲</button>
       <button id="btnSettings" class="icon" type="button">⚙</button>
     </span>
   </footer>
+
+  <div id="shareMenu" hidden>
+    <p id="shareWhat"></p>
+    <button id="shareFull" type="button"></button>
+    <button id="shareResult" type="button"></button>
+  </div>
 
   <div id="demo" hidden>
     <p id="demoText"></p>

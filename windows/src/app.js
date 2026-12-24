@@ -1,4 +1,4 @@
-import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber, replaceExampleBlock, LEGACY_EXAMPLE_LINES } from "./engine.js";
+import { Engine, RateStore, PinStore, L10n, tr, addStrings, resolveLang, leadingZeroFix, finishesNumber, lineExpression, replaceExampleBlock, LEGACY_EXAMPLE_LINES } from "./engine.js";
 import * as P from "./platform.js";
 import { initMobile } from "./mobile.js";
 
@@ -163,14 +163,7 @@ function lineText(i) {
   return lines[i] ?? "";
 }
 
-function expressionOf(i) {
-  let expr = lineText(i);
-  const c = expr.indexOf("//");
-  if (c >= 0) expr = expr.slice(0, c);
-  const eq = expr.lastIndexOf("=");
-  if (eq > 0) { const before = expr.slice(0, eq).trim(); if (before) expr = before; }
-  return expr.trim();
-}
+const expressionOf = (i) => lineExpression(lineText(i));
 
 // Empty rows kept under the caret; with "last 20 lines" also room to scroll an old line to the top.
 const AIR_ROWS = 4;
@@ -288,6 +281,22 @@ function updateTotal() {
   const t = columnTotal(selectedRows()), el = $("total");
   el.hidden = !t || t.count < 2;
   if (!el.hidden) { el.textContent = "Σ " + t.text; el.title = tr("totalTip"); el.classList.toggle("bad", t.number === null); }
+  $("btnShare").hidden = !P.canShare || !lastAnswer();
+  $("btnShare").title = tr("share");
+}
+
+// ── Share the last result (phones): asks what to send, then opens the system share sheet.
+const lastAnswer = () => engine.lastAnswer(ta.value.split("\n"), results);
+function closeShare() { $("shareMenu").hidden = true; }
+function toggleShare() {
+  const a = lastAnswer(), m = $("shareMenu");
+  if (!a || !m.hidden) { closeShare(); return; }
+  $("shareWhat").textContent = a.full;
+  $("shareFull").textContent = tr("shareFull");
+  $("shareResult").textContent = tr("shareResult");
+  $("shareFull").onclick = () => { closeShare(); P.shareText(a.full); };
+  $("shareResult").onclick = () => { closeShare(); P.shareText(a.result); };
+  m.hidden = false;
 }
 
 /** Σ in the status line: the total, or with rows selected the rows as one expression. */
@@ -579,7 +588,9 @@ let demoStep = null, demoSaved = "", demoShown = "", demoTarget = "", demoTimer 
 function setDemoText(s) {
   ta.value = s;
   recalc();
-  wrap.scrollTop = wrap.scrollHeight;
+  // The last line stays above the demo card (not scrollHeight: with "last 20 lines" a whole empty screen is under it).
+  const d = hl.lastElementChild;
+  wrap.scrollTop = d ? Math.max(0, d.offsetTop + d.offsetHeight + $("demo").offsetHeight + 2 * rowHeight() - wrap.clientHeight) : 0;
 }
 
 function startDemo() {
@@ -750,9 +761,11 @@ function renderSettings(body) {
     <p class="muted">${esc(tr("ratesSources"))}</p>
     <div class="group desk">${esc(tr("updates"))}</div>
     <div class="row desk"><label id="sUpd">${esc(updateLabel())}</label><button class="btn" id="sUpdBtn">${esc(update ? tr("updInstall") : tr("updCheck"))}</button></div>
-    ${P.store ? "" : `<div class="group"></div>
+    <div class="group"></div>
+    ${P.store ? `<p class="muted">${esc(tr("moreApps"))}</p>` : `
     <div class="row"><button class="btn" id="sDonate">${esc(tr("donate"))}</button></div>
-    <p class="muted">${esc(tr("donateNote"))}</p>`}`;
+    <p class="muted">${esc(tr("donateNote"))}</p>
+    <div class="row"><button class="btn" id="sSite">${esc(tr("moreApps"))}</button></div>`}`;
   const preview = () => { $("sPreview").textContent = engine.number(1234567.5, s.decimals) + "   ·   " + engine.number(0.125, s.decimals); };
   preview();
   P.getAutostart().then((on) => { const el = $("sAuto"); if (el) el.checked = on; });
@@ -776,6 +789,7 @@ function renderSettings(body) {
   $("sRefresh").onclick = () => refreshRates(true);
   $("sUpdBtn").onclick = () => (update ? installUpdate() : checkForUpdate(true));
   if ($("sDonate")) $("sDonate").onclick = () => P.openDonate().catch(() => {});
+  if ($("sSite")) $("sSite").onclick = () => P.openSite().catch(() => {});
   $("sHotkey").onclick = (e) => {
     recording = !recording;
     e.target.classList.toggle("rec", recording);
@@ -867,6 +881,9 @@ document.addEventListener("selectionchange", () => { if (document.activeElement 
 $("total").addEventListener("pointerdown", (e) => e.preventDefault());
 $("total").addEventListener("mousedown", (e) => e.preventDefault());
 $("total").addEventListener("click", copyTotal);
+for (const id of ["btnShare", "shareMenu"]) for (const ev of ["pointerdown", "mousedown"]) $(id).addEventListener(ev, (e) => e.preventDefault());
+$("btnShare").addEventListener("click", toggleShare);
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#shareMenu, #btnShare")) closeShare(); });
 ta.addEventListener("click", (e) => {
   // Ctrl+click on an expression copies "expression = result"
   if (e.ctrlKey && !e.shiftKey) { const i = currentLine(); if (results[i] && results[i].display) copyLine(i, true); }

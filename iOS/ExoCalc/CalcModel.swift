@@ -20,6 +20,8 @@ final class CalcModel: ObservableObject {
     @Published var statusIsCopy = false
     /// Sum of the column, or of the selected rows; shown at the right of the status line.
     @Published var total: ColumnTotal?
+    /// The last line with a result, for the share button.
+    @Published var lastAnswer: LastAnswer?
     @Published var ratesStatus = ""
     /// Demo lesson step on screen, nil when no demo runs.
     @Published var demoStep: Int?

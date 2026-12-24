@@ -1,8 +1,11 @@
 package com.jandiradmin.exocalc
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
@@ -24,6 +27,19 @@ class MainActivity : TauriActivity() {
       val b = insets.getInsets(types)
       v.setPadding(b.left, b.top, b.right, b.bottom)
       WindowInsetsCompat.CONSUMED
+    }
+  }
+
+  /// window.ExoShare.text("…") in platform.js: the system share sheet.
+  override fun onWebViewCreate(webView: WebView) {
+    webView.addJavascriptInterface(Share(), "ExoShare")
+  }
+
+  inner class Share {
+    @JavascriptInterface
+    fun text(s: String) = runOnUiThread {
+      val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s)
+      startActivity(Intent.createChooser(send, null))
     }
   }
 }

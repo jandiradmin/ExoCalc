@@ -265,8 +265,20 @@ enum SelfTest {
             }
         }
 
+        // "Share": the last line with a result.
+        let shares: [([String], String?, String?)] = [
+            (["10 + 5", "1250 * 3", "", "# note", "buy milk"], "1250 * 3 = 3,750", "3,750"),
+            (["price = 1250", "price * 3 = 1 // rent", "5 +"], "price * 3 = 3,750", "3,750"),
+            (["100 km", "5 in in mm"], "5 in in mm = 127 mm", "127 mm"),
+            (["# x", ""], nil, nil),
+        ]
+        for (lines, full, result) in shares {
+            let a = e.lastAnswer(lines: lines, results: e.evaluate(lines: lines))
+            if a?.full != full || a?.result != result { ok = false; print("✗ [share] \(lines): \(a?.full ?? "nil") · \(a?.result ?? "nil")") }
+        }
+
         let total: Int = cases.count + sheet.count + 9 + dtCases.count + randomCount + totals.count + barrels.count + 1
-        let total2: Int = total + hints.count
+        let total2: Int = total + hints.count + shares.count
         print(ok ? "✓ Все тесты пройдены (\(total2))" : "Есть ошибки — пришлите этот вывод.")
         return ok
     }

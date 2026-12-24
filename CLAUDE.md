@@ -75,5 +75,8 @@ npx tauri android build --apk --target aarch64
 - iOS: In-App Purchase tips (`iOS/ExoCalc/Tips.swift`, App Review 3.1.1 — no external donate link in the iOS app). Hidden until the consumables
   `com.jandiradmin.exocalc.tip.small|medium|large` exist in App Store Connect.
 
+- Next to it, everywhere: "More ExoKey apps: exokey.top" (`moreApps`). In store builds (iOS, Mac App Store, Google Play) it is plain text, not a link: the site has a donation button.
+- Sheets (`sheets/src/help.html`) and the Chrome popup have both links.
+
 ## Plans
 See `TODO.md` (iCloud sync after Apple Developer membership, iOS history, widget).

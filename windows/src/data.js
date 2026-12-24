@@ -477,6 +477,7 @@ export const STRINGS = {
   "Échec de la mise à jour : {0}"
  ],
  "donate": ["☕ Поддержать ExoCalc", "☕ Support ExoCalc", "☕ Підтримати ExoCalc", "☕ Apoyar ExoCalc", "☕ Soutenir ExoCalc"],
+ "moreApps": ["Другие программы ExoKey: exokey.top", "More ExoKey apps: exokey.top", "Інші програми ExoKey: exokey.top", "Más apps de ExoKey: exokey.top", "Autres apps ExoKey : exokey.top"],
  "donateNote": ["ExoCalc бесплатный. Если он вам полезен, можно поддержать разработку.", "ExoCalc is free. If you find it useful, you can support its development.", "ExoCalc безкоштовний. Якщо він вам корисний, можна підтримати розробку.", "ExoCalc es gratis. Si te resulta útil, puedes apoyar su desarrollo.", "ExoCalc est gratuit. S’il vous est utile, vous pouvez soutenir son développement."],
  "donateThanks": ["Спасибо за поддержку!", "Thank you for your support!", "Дякуємо за підтримку!", "¡Gracias por tu apoyo!", "Merci pour votre soutien !"],
  "updInstall": [
@@ -661,6 +662,27 @@ export const STRINGS = {
   "виділіть рядки: вони скопіюються одним виразом, наприклад (100*3 + 20/4)",
   "selecciona filas: se copian como una expresión, p. ej. (100*3 + 20/4)",
   "sélectionnez des lignes : elles sont copiées en une expression, p. ex. (100*3 + 20/4)"
+ ],
+ "share": [
+  "Поделиться последним результатом",
+  "Share the Last Result",
+  "Поділитися останнім результатом",
+  "Compartir el último resultado",
+  "Partager le dernier résultat"
+ ],
+ "shareFull": [
+  "Выражение с результатом",
+  "Expression with Result",
+  "Вираз із результатом",
+  "Expresión con resultado",
+  "Expression avec résultat"
+ ],
+ "shareResult": [
+  "Только результат",
+  "Result Only",
+  "Лише результат",
+  "Solo el resultado",
+  "Résultat seul"
  ],
  "copyAll": [
   "Копировать весь лист с результатами",

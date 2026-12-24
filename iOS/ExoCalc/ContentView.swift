@@ -15,7 +15,7 @@ struct ContentView: View {
                     .ignoresSafeArea(.container, edges: .bottom)
                     .overlay(alignment: .bottom) {
                         if let step = model.demoStep { DemoCard(step: step) }
-                        else if !model.status.isEmpty || model.total != nil { statusBar }
+                        else if !model.status.isEmpty || model.total != nil || model.lastAnswer != nil { statusBar }
                     }
             }
             .background(Color(Theme.bg))
@@ -99,6 +99,22 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .layoutPriority(1)
                 .accessibilityHint(tr("totalTip"))
+            }
+            if let a = model.lastAnswer {
+                Menu {
+                    Section(a.full) {
+                        ShareLink(item: a.full) { Label(tr("shareFull"), systemImage: "equal.square") }
+                        ShareLink(item: a.result) { Label(tr("shareResult"), systemImage: "number.square") }
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.footnote.weight(.medium))
+                        .foregroundColor(Color(Theme.result))
+                        .frame(width: 32, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .layoutPriority(1)
+                .accessibilityLabel(tr("share"))
             }
         }
             .lineLimit(1)
@@ -293,6 +309,8 @@ struct SettingsSheet: View {
                     Text(tr("ratesSources")).font(.caption).foregroundColor(.secondary)
                 }
                 TipSection()
+                // Plain text: the site has a donation button (App Review 3.1.1).
+                Section { Text(tr("moreApps")).font(.footnote).foregroundColor(.secondary) }
             }
             .navigationTitle(tr("settings"))
             .navigationBarTitleDisplayMode(.inline)

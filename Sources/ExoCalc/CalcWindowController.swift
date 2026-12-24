@@ -8,6 +8,7 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
     let statusLabel: NSTextField
     /// "Σ 1,250" on the right of the status line: the sum of the column or of the selected rows.
     private let totalLabel = NSTextField(labelWithString: "")
+    private let shareButton = NSButton()
     private var clickMonitor: Any?
     let engine: Engine
     /// Rates, time and random numbers each line got when it was first calculated.
@@ -133,6 +134,15 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         totalLabel.isHidden = true
         totalLabel.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(totalClicked)))
         cv.addSubview(totalLabel)
+        shareButton.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: tr("share"))
+        shareButton.isBordered = false
+        shareButton.imagePosition = .imageOnly
+        shareButton.contentTintColor = Theme.result
+        shareButton.autoresizingMask = [.minXMargin]
+        shareButton.isHidden = true
+        shareButton.target = self
+        shareButton.action = #selector(shareClicked)
+        cv.addSubview(shareButton)
 
         let overlay = ResultOverlay(frame: scrollView.frame)
         overlay.autoresizingMask = [.width, .height]
@@ -349,16 +359,48 @@ final class CalcWindowController: NSObject, NSWindowDelegate, NSTextViewDelegate
         guard let cv = statusLabel.superview else { return }
         let t = columnTotal(selectedRows())
         totalLabel.isHidden = (t?.count ?? 0) < 2
+        shareButton.isHidden = lastAnswer() == nil
+        shareButton.toolTip = tr("share")
+        shareButton.frame = NSRect(x: cv.bounds.width - 16 - 20, y: 3, width: 20, height: 18)
+        let right: CGFloat = shareButton.isHidden ? 0 : 26
         var w: CGFloat = 0
         if let t = t, !totalLabel.isHidden {
             totalLabel.stringValue = "Σ " + t.text
             totalLabel.textColor = t.number == nil ? Theme.hint : Theme.result
             totalLabel.toolTip = tr("totalTip")
             w = min(ceil(totalLabel.intrinsicContentSize.width) + 4, cv.bounds.width * 0.6)
-            totalLabel.frame = NSRect(x: cv.bounds.width - 18 - w, y: 4, width: w, height: 16)
+            totalLabel.frame = NSRect(x: cv.bounds.width - 18 - right - w, y: 4, width: w, height: 16)
             w += 12
         }
-        statusLabel.frame = NSRect(x: 14, y: 4, width: max(0, cv.bounds.width - 28 - w), height: 16)
+        statusLabel.frame = NSRect(x: 14, y: 4, width: max(0, cv.bounds.width - 28 - right - w), height: 16)
+    }
+
+    // MARK: - Share the last result
+
+    private func lastAnswer() -> LastAnswer? {
+        let ns = textView.string as NSString
+        guard let last = textView.lineRanges.last, last.location + last.length <= ns.length else { return nil }
+        return engine.lastAnswer(lines: textView.lineRanges.map { ns.substring(with: $0) }, results: textView.results)
+    }
+
+    /// Asks what to send (the expression with the result, or the result), then shows the system share menu.
+    @objc private func shareClicked() {
+        guard let a = lastAnswer() else { return }
+        let menu = NSMenu()
+        menu.addItem(withTitle: a.full, action: nil, keyEquivalent: "")
+        menu.addItem(.separator())
+        for (title, text) in [(tr("shareFull"), a.full), (tr("shareResult"), a.result)] {
+            let it = NSMenuItem(title: title, action: #selector(shareText(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = text
+            menu.addItem(it)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: shareButton.bounds.maxY), in: shareButton)
+    }
+
+    @objc private func shareText(_ sender: NSMenuItem) {
+        guard let s = sender.representedObject as? String else { return }
+        NSSharingServicePicker(items: [s]).show(relativeTo: shareButton.bounds, of: shareButton, preferredEdge: .maxY)
     }
 
     /// Σ in the status line: copies the total, or with rows selected the rows as one expression.
