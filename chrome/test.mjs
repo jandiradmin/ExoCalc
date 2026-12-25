@@ -26,6 +26,10 @@ cases.push(["42*27.5*71", "82,005"], ["2*3", "6"], ["100 x 50 x 20", null], ["42
   ["42 in W x 20 in D", "1,066.8 × 508 mm | 0.54 m² | 5.83 ft²", ["mm"]], ["3 x 5 kg", "33.07 lb | 33 lb 1.11 oz"]);
 // Chosen weight units (fourth item).
 cases.push(["15 lbs", "6.8 kg", , ["kg"]], ["5 kg", "11.02 lb | 11 lb 0.37 oz", , ["lb"]], ["5 kg", "176.37 oz", , ["oz"]], ["500 lbs", "226.8 kg", ["mm"], ["kg", "lb"]], ["5 kg", null, , ["kg"]], ["15 lbs", null, , []], ["2 ct", "0.4 g", , []]);
+// The old and the new price together.
+for (const t of ["$1,200 $1,000", "$1,000 $1,200", "$1,200.00\n$1,000.00", "Was $1,200 Now $1,000", "$1,200 $1,000 Save $200 (17%)", "-17% $1,000.00$1,00000\nList Price: $1,200.00$1,200.00", "USD 1,200 USD 1,000"]) cases.push([t, "-16.67% | -200 USD"]);
+cases.push(["$49.99$39.99", "-20% | -10 USD"], ["1 200 грн 900 грн", "-25% | -300 UAH"], ["1 299,00 € 999,00 €", "-23.09% | -300 EUR"], ["2\u00a0499 ₴ 1\u00a0999 ₴", "-20.01% | -500 UAH"]);
+for (const t of ["$10–$20", "from $10 to $20", "$5 $5", "$10 €20", "$1,200 $1,000 $900", "$19.99 ($1.25/oz)", "$1,000 or $50/mo", "$1,200 $20"]) cases.push([t, null]);
 let bad = 0;
 for (const [text, want, lengths, weights] of cases) {
   const r = convert(text, engine, undefined, lengths, weights), got = r && r.rows.map((x) => x.text).join(" | ");

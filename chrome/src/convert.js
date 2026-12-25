@@ -95,8 +95,40 @@ function convertSides({ list, product }, s, engine, lengths) {
   return rows.length ? { source: s, rows, currency: false } : null;
 }
 
+const AMOUNT = "(?:\\d{1,3}(?:[ ,.'\u00a0\u202f]\\d{3})+(?!\\d)(?:[.,]\\d{1,2}(?!\\d))?|\\d{1,3}(?:,\\d{3})+\\d{2}(?!\\d)|\\d+(?:[.,]\\d{1,2}(?!\\d))?)";
+const MONEY = "(?:[A-Z]{0,2}\\p{Sc}|(?<!\\p{L})(?:[A-Z]{3}|грн|zł|Kč|kr|lei|руб)(?!\\p{L}))";
+const PRICE = new RegExp(`${MONEY}\\s*${AMOUNT}|${AMOUNT}\\s*${MONEY}`, "gu");
+const SAVED = /(?:save|saving|savings|discount|coupon|экономия|экономите|скидка|выгода|економія|знижка|ahorras?|ahorro|descuento|économi\p{L}*|remise)[\s:]*$/iu;
+
+/** The old and the new price selected together: "Was $1,200 Now $1,000" → the discount. The higher one is the old one. */
+function discount(raw, engine) {
+  const s = String(raw).replace(/[\u200b-\u200f\u2060\ufeff]/g, ""), prices = [];
+  if (s.length > 200) return null;
+  for (const m of s.matchAll(PRICE)) {
+    const before = s.slice(0, m.index), end = m.index + m[0].length, after = s.slice(end);
+    // Not a price of the thing: "save $200", "$5 off", "$1.25/oz", "$50 per month".
+    if (SAVED.test(before) || /^\s*(?:off\b|\/\s*\p{L}|per\b)/iu.test(after)) continue;
+    // Shops draw cents as small digits without a point, "$1,00000", next to a hidden "$1,000.00".
+    const text = m[0].replace(/(,\d{3})(\d{2})(?!\d)/, "$1.$2"), digits = text.replace(/\D/g, "");
+    if (prices.some((p) => p.digits === digits)) continue;
+    const v = engine.evaluateOne(text).value;
+    if (v?.unit?.dim !== "currency" || !(v.num > 0)) return null;
+    prices.push({ text, digits, num: v.num, id: v.unit.id, start: m.index, end });
+  }
+  if (prices.length !== 2) return null;
+  const [a, b] = prices, between = s.slice(a.end, b.start);
+  // $10–$20 and "from $10 to $20" are ranges, $20 + $5 is a sum.
+  if (a.id !== b.id || a.num === b.num || /^\s*[-–—~\/]\s*$|[+*×÷=]|^\s*(?:to|or|до|или|або|hasta|a|o|à|ou)\s*$/iu.test(between)) return null;
+  const [old, now] = a.num > b.num ? [a, b] : [b, a], part = now.num / old.num;
+  if (part < 0.05) return null;   // $1,200 and $50 are hardly the same thing
+  const pct = engine.evaluateOne(`${part * 100} - 100`).display, saved = engine.evaluateOne(`(${now.text}) - (${old.text})`).display;
+  return pct && saved ? { source: s.trim(), rows: [{ text: `${pct}%`, label: "off" }, { text: saved, label: "save" }], currency: false } : null;
+}
+
 /** { source, rows: [{ text }], currency } or null when there is nothing to offer. */
 export function convert(raw, engine, currencies = DEFAULT_CURRENCIES, lengths = Object.keys(LENGTHS), weights = Object.keys(WEIGHTS)) {
+  const off = discount(raw, engine);
+  if (off) return off;
   const s = normalize(raw);
   if (!s) return null;
   const size = sides(s, engine);

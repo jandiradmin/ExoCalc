@@ -1,12 +1,12 @@
 // Shows a small card with conversions next to the selected text. The text goes only to the extension itself.
 (() => {
   const T = {
-    ru: ["Нажмите, чтобы скопировать", "Скопировано", "Курс от"], en: ["Click to copy", "Copied", "Rate of"],
-    uk: ["Натисніть, щоб скопіювати", "Скопійовано", "Курс від"], es: ["Haz clic para copiar", "Copiado", "Tipo del"],
-    fr: ["Cliquez pour copier", "Copié", "Taux du"],
+    ru: ["Нажмите, чтобы скопировать", "Скопировано", "Курс от", "скидка", "экономия"], en: ["Click to copy", "Copied", "Rate of", "discount", "you save"],
+    uk: ["Натисніть, щоб скопіювати", "Скопійовано", "Курс від", "знижка", "економія"], es: ["Haz clic para copiar", "Copiado", "Tipo del", "descuento", "ahorro"],
+    fr: ["Cliquez pour copier", "Copié", "Taux du", "remise", "économie"],
   };
   const lang = chrome.i18n.getUILanguage().slice(0, 2);
-  const [tCopy, tCopied, tRate] = T[lang] || T.en;
+  const [tCopy, tCopied, tRate, tOff, tSave] = T[lang] || T.en;
   const CSS = `
     :host { all: initial; position: fixed; z-index: 2147483647; }
     .card { font: 14px/1.35 system-ui, sans-serif; background: #202124; color: #e0e0e0; border: 1px solid #3a3b40; border-radius: 10px;
@@ -15,6 +15,7 @@
       color: #99d63d; font-variant-numeric: tabular-nums; white-space: nowrap; }
     button:hover, button:focus-visible { background: #34363b; }
     .foot { display: flex; justify-content: space-between; gap: 14px; padding: 3px 9px 2px; font-size: 11px; color: #9a9a9a; white-space: nowrap; }
+    .what { color: #9a9a9a; font-size: 12px; margin-left: 10px; }
     .brand { color: #f28c28; }`;
   let host = null, asked = 0;
 
@@ -26,7 +27,7 @@
     const sel = getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
     let text = sel.toString();
-    if (text.length > 120 || !/[\d½¼¾⅓⅔⅛⅜⅝⅞]/.test(text)) return null;
+    if (text.length > 200 || !/[\d½¼¾⅓⅔⅛⅜⅝⅞]/.test(text)) return null;
     const range = sel.getRangeAt(0), SIGN = /[$€£₴¥]/;
     // A double click on $2.50 takes only the number: add the sign that touches it.
     if (!SIGN.test(text)) {
@@ -40,7 +41,10 @@
       const next = /^\s*(inch(es)?\b|in(?=\s*($|[.,;()]))|cm\b|mm\b|ft\b|feet\b|["″”]|(см|мм|дюйм\p{L}*)(?!\p{L}))/iu.exec(range.endContainer.data.slice(range.endOffset));
       if (next) text = `${text.trim()} ${next[1]}`;
     }
-    return { text, rect: range.getBoundingClientRect() };
+    // Shops keep a hidden copy of the price far to the left: only what is on the screen counts.
+    const seen = [...range.getClientRects()].filter((r) => r.width > 1 && r.right > 0 && r.left < innerWidth);
+    const rect = seen.length ? { left: Math.min(...seen.map((r) => r.left)), top: Math.min(...seen.map((r) => r.top)), bottom: Math.max(...seen.map((r) => r.bottom)) } : range.getBoundingClientRect();
+    return { text, rect };
   }
 
   function show({ result, updated }, rect) {
@@ -51,9 +55,10 @@
     style.textContent = CSS; card.className = "card"; foot.className = "foot"; brand.className = "brand"; brand.textContent = "ExoCalc";
     const date = result.currency && updated ? `${tRate} ${new Date(updated).toLocaleDateString()}` : "";
     note.textContent = date || tCopy;
-    for (const { text } of result.rows) {
+    for (const { text, label } of result.rows) {
       const b = document.createElement("button");
       b.textContent = text; b.title = tCopy;
+      if (label) b.append(Object.assign(document.createElement("span"), { className: "what", textContent: label === "off" ? tOff : tSave }));
       b.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(text); } catch { return; }   // needs https
         note.textContent = `${tCopied}: ${text}`;
