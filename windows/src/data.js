@@ -1384,6 +1384,62 @@ export const STRINGS = {
   "Porcentajes",
   "Pourcentages"
  ],
+ "hPctHow": [
+  "Сколько это процентов",
+  "What percent is it",
+  "Скільки це відсотків",
+  "Qué porcentaje es",
+  "Quel pourcentage est-ce"
+ ],
+ "pctRule": [
+  "Делите на число, с которым сравниваете, и ставьте после него знак %.",
+  "Divide by the number you compare with and put % right after it.",
+  "Діліть на число, з яким порівнюєте, і ставте після нього знак %.",
+  "Divide entre el número con el que comparas y pon % justo después.",
+  "Divisez par le nombre auquel vous comparez et mettez % juste après."
+ ],
+ "pct1": [
+  "Сколько процентов составляет 1000 от 1200",
+  "What percent 1000 is of 1200",
+  "Скільки відсотків становить 1000 від 1200",
+  "Qué porcentaje es 1000 de 1200",
+  "Quel pourcentage de 1200 représente 1000"
+ ],
+ "pct2": [
+  "На сколько процентов 1000 меньше, чем 1200 (минус значит «меньше»)",
+  "How many percent 1000 is less than 1200 (minus means “less”)",
+  "На скільки відсотків 1000 менше, ніж 1200 (мінус означає «менше»)",
+  "Qué porcentaje es 1000 menor que 1200 (el signo menos indica «menos»)",
+  "De combien de pour cent 1000 est inférieur à 1200 (le moins veut dire « moins »)"
+ ],
+ "pct3": [
+  "На сколько процентов 1200 больше, чем 1000",
+  "How many percent 1200 is more than 1000",
+  "На скільки відсотків 1200 більше, ніж 1000",
+  "Qué porcentaje es 1200 mayor que 1000",
+  "De combien de pour cent 1200 est supérieur à 1000"
+ ],
+ "pct4": [
+  "1000 — это 20% от какого числа",
+  "1000 is 20% of what number",
+  "1000 — це 20% від якого числа",
+  "1000 es el 20% de qué número",
+  "1000, c’est 20% de quel nombre"
+ ],
+ "pct5": [
+  "Цена с налогом 20% — 1200. Сколько без налога (100% + 20% = 120%)",
+  "The price with 20% tax is 1200. How much without tax (100% + 20% = 120%)",
+  "Ціна з податком 20% — 1200. Скільки без податку (100% + 20% = 120%)",
+  "El precio con 20% de impuesto es 1200. Cuánto es sin impuesto (100% + 20% = 120%)",
+  "Le prix avec 20% de taxe est 1200. Combien sans taxe (100% + 20% = 120%)"
+ ],
+ "pct6": [
+  "Цена со скидкой 20% — 1000. Сколько было до скидки (100% − 20% = 80%)",
+  "The price after a 20% discount is 1000. How much before it (100% − 20% = 80%)",
+  "Ціна зі знижкою 20% — 1000. Скільки було до знижки (100% − 20% = 80%)",
+  "El precio con 20% de descuento es 1000. Cuánto era antes (100% − 20% = 80%)",
+  "Le prix après 20% de remise est 1000. Combien avant la remise (100% − 20% = 80%)"
+ ],
  "hFunc": [
   "Функции и константы",
   "Functions and constants",

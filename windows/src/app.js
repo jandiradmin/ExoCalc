@@ -538,6 +538,11 @@ function renderPanel() {
   else if (panel === "settings") renderSettings(body);
 }
 
+const PERCENT_EXAMPLES = ["1000/1200%", "1000/1200%-100", "1200/1000%-100", "1000/20%", "1200/120%", "1000/80%"];
+/** Descriptions in the help: for an example, or for a section by its title. */
+function helpNotes() {
+  return { [tr("hPctHow")]: tr("pctRule"), ...Object.fromEntries(PERCENT_EXAMPLES.map((ex, n) => [ex, tr("pct" + (n + 1))])) };
+}
 function helpSections() {
   const ru = L10n.lang === "ru", uk = L10n.lang === "uk", es = L10n.lang === "es", fr = L10n.lang === "fr";
   const conv = ru ? "в" : uk ? "у" : es || fr ? "en" : "in";
@@ -545,6 +550,7 @@ function helpSections() {
     [tr("hArith"), ["2 + 3 * 4", "(2 + 3) * 4", "2^10", "10 mod 3", "5!", "800 * 12", "800x12", "1/3"]],
     [tr("hNumbers"), ["300,000.00 * 2", "300 000,00 * 2", "30000,00 * 8", "685,00 - ,99", "1.5 + 1,5"]],
     [tr("hPercent"), ["100 + 15%", "250 - 20%", ru ? "15% от 800" : uk ? "15% від 800" : es || fr ? "15% de 800" : "15% of 800", ru ? "20% от $1500" : uk ? "20% від $1500" : es || fr ? "20% de $1500" : "20% of $1500", ru ? "15% от 2 ч" : uk ? "15% від 2 год" : es || fr ? "15% de 2 h" : "15% of 2 h", "20% off 1500", "5% on 200"]],
+    [tr("hPctHow"), PERCENT_EXAMPLES],
     [tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
       "random", "random(6)", "random(1; 100)", "random(0.5; 1.5)", ru ? "random от 1 до 100" : uk ? "random від 1 до 100" : es ? "random de 1 a 100" : fr ? "random de 1 à 100" : "random 1 to 100"]],
     [tr("hCurrency"), ru ? ["600 долларов в гривнах", "$20 + €15", "100 евро в грн", "1000 грн в долларах", "0.05 btc в usd", "1 eth в гривнах"]
@@ -656,13 +662,14 @@ $("demoSkip").onclick = endDemo;
 
 function helpHTML() {
   let h = `<p class="muted">${esc(tr("helpIntro"))}</p><button class="btn primary demoBtn" type="button" id="demoStart">▶ ${esc(tr("demoTitle"))}</button>`;
+  const notes = helpNotes(), note = (k) => (notes[k] ? `<div class="exnote">${esc(notes[k])}</div>` : "");
   for (const [title, lines] of helpSections()) {
     const res = engine.evaluate(lines);
-    h += `<div class="sec">${esc(title)}</div>`;
+    h += `<div class="sec">${esc(title)}</div>${note(title)}`;
     lines.forEach((l, i) => {
       const r = res[i];
       const out = r.display ? `<span class="r">${esc(r.display)}</span>` : r.error ? `<span class="r e">⚠ ${esc(r.error)}</span>` : "";
-      h += `<div class="ex" data-ex="${esc(l)}"><span>${esc(l)}</span>${out}</div>`;
+      h += `${note(l)}<div class="ex" data-ex="${esc(l)}"><span>${esc(l)}</span>${out}</div>`;
     });
   }
   const tips = [

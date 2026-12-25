@@ -213,13 +213,17 @@ struct HelpSheet: View {
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
+                let notes = Examples.helpNotes()
                 ForEach(Array(Examples.helpSections().enumerated()), id: \.offset) { _, sec in
                     Section(sec.0) {
+                        if let n = notes[sec.0] { Text(n).font(.footnote).foregroundColor(.secondary) }
                         ForEach(sec.1, id: \.self) { ex in
                             Button {
                                 model.insertLine(ex)
                                 dismiss()
                             } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                if let n = notes[ex] { Text(n).font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.leading) }
                                 HStack {
                                     Text(ex).font(.system(.body, design: .monospaced)).foregroundColor(.primary)
                                     Spacer()
@@ -227,6 +231,7 @@ struct HelpSheet: View {
                                         .font(.system(.body, design: .monospaced))
                                         .foregroundColor(Color(Theme.result))
                                         .lineLimit(1)
+                                }
                                 }
                             }
                         }

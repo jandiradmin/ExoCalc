@@ -2,6 +2,15 @@ import Foundation
 
 /// Example sheets and help examples shared by the Mac and iPhone/iPad apps.
 public enum Examples {
+    static let percentExamples = ["1000/1200%", "1000/1200%-100", "1200/1000%-100", "1000/20%", "1200/120%", "1000/80%"]
+
+    /// Descriptions in the help: for an example, or for a section by its title.
+    public static func helpNotes() -> [String: String] {
+        var notes = [tr("hPctHow"): tr("pctRule")]
+        for (n, ex) in percentExamples.enumerated() { notes[ex] = tr("pct\(n + 1)") }
+        return notes
+    }
+
     public static func helpSections() -> [(String, [String])] {
         let ru = L10n.lang == .ru, uk = L10n.lang == .uk, es = L10n.lang == .es, fr = L10n.lang == .fr
         let conv = ru ? "в" : (uk ? "у" : (es || fr ? "en" : "in"))
@@ -13,6 +22,7 @@ public enum Examples {
                               ru ? "20% от $1500" : (uk ? "20% від $1500" : (es || fr ? "20% de $1500" : "20% of $1500")),
                               ru ? "15% от 2 ч" : (uk ? "15% від 2 год" : (es || fr ? "15% de 2 h" : "15% of 2 h")),
                               "20% off 1500", "5% on 200"]),
+            (tr("hPctHow"), percentExamples),
             (tr("hFunc"), ["sqrt(144)", "sqrt 2", "sin(30 deg)", "cos(pi)", "log(1000)", "ln(e)",
                            "round(3.14159; 1)", "max(3; 9; 4)", "avg(10; 20; 60)", "2 pi",
                            "random", "random(6)", "random(1; 100)", "random(0.5; 1.5)",

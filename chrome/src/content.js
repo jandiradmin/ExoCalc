@@ -10,7 +10,7 @@
   const CSS = `
     :host { all: initial; position: fixed; z-index: 2147483647; }
     .card { font: 14px/1.35 system-ui, sans-serif; background: #202124; color: #e0e0e0; border: 1px solid #3a3b40; border-radius: 10px;
-      box-shadow: 0 6px 24px rgba(0,0,0,.35); padding: 5px; min-width: 120px; max-width: 300px; }
+      box-shadow: 0 6px 24px rgba(0,0,0,.35); padding: 5px; min-width: 120px; max-width: 400px; }
     button { all: unset; display: block; box-sizing: border-box; width: 100%; padding: 4px 9px; border-radius: 6px; cursor: pointer;
       color: #99d63d; font-variant-numeric: tabular-nums; white-space: nowrap; }
     button:hover, button:focus-visible { background: #34363b; }
@@ -34,6 +34,11 @@
       const before = a.nodeType === 3 ? a.data[range.startOffset - 1] : "", after = b.nodeType === 3 ? b.data[range.endOffset] : "";
       if (before && SIGN.test(before)) text = before + text.trim();
       else if (after && SIGN.test(after)) text = text.trim() + after;
+    }
+    // 42*27.5*71 selected without the "Inch" that follows: these are sizes, not a product.
+    if (/^\s*[\d.,]+(\s*[x×х*]\s*[\d.,]+){1,2}\s*$/i.test(text) && range.endContainer.nodeType === 3) {
+      const next = /^\s*(inch(es)?\b|in(?=\s*($|[.,;()]))|cm\b|mm\b|ft\b|feet\b|["″”]|(см|мм|дюйм\p{L}*)(?!\p{L}))/iu.exec(range.endContainer.data.slice(range.endOffset));
+      if (next) text = `${text.trim()} ${next[1]}`;
     }
     return { text, rect: range.getBoundingClientRect() };
   }
@@ -76,7 +81,8 @@
   const inside = (e) => host && e.composedPath().includes(host);
   document.addEventListener("mousedown", (e) => { if (!inside(e)) hide(); }, true);
   document.addEventListener("mouseup", (e) => { if (e.button === 0 && !inside(e)) setTimeout(check, 0); }, true);
-  document.addEventListener("keydown", (e) => { if (host && !inside(e)) hide(); }, true);
+  // Other keys keep the card, so that any screenshot shortcut can capture it. Arrows change the selection.
+  document.addEventListener("keydown", (e) => { if (host && !inside(e) && /^(Escape|Arrow)/.test(e.key)) hide(); }, true);
   addEventListener("scroll", hide, { capture: true, passive: true });
   addEventListener("resize", hide);
 })();

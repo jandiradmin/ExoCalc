@@ -812,7 +812,7 @@ class Parser {
       if (tok.kind === "op" && (tok.text === "*" || tok.text === "/")) {
         this.i++;
         const r = this.parseUnary();
-        v = tok.text === "*" ? this.mul(v, r) : this.div(v, r);
+        v = tok.text === "*" ? this.mul(v, r) : this.divOrShare(v, r);
         continue;
       }
       break;
@@ -835,7 +835,7 @@ class Parser {
       if (tok.kind === "op" && (tok.text === "*" || tok.text === "/")) {
         this.i++;
         const r = this.parseUnary();
-        l = tok.text === "*" ? this.mul(l, r) : this.div(l, r);
+        l = tok.text === "*" ? this.mul(l, r) : this.divOrShare(l, r);
         continue;
       }
       if (tok.kind === "ident") {
@@ -1002,11 +1002,16 @@ class Parser {
     }
     const m = this.matchUnit(this.i);
     if (m) {
+      const divisor = this.i > 0 && this.isOp(this.at(this.i - 1), "/");
       this.mark(this.i, this.i + m[1] - 1, "unit");
       this.i += m[1];
       if (m[0].dim === "currency" && (this.cur.kind === "num" || this.cur.kind === "lparen")) {
         const v = copy(this.parsePostfix());
-        if (v.isPercent) throw new CalcError(tr("curPct"));
+        if (v.isPercent) {
+          if (!divisor || !this.isOp(this.at(this.i - 1), "%")) throw new CalcError(tr("curPct"));
+          v.unit = m[0];   // "/ $1200%": see divOrShare
+          return v;
+        }
         if (v.unit) v.num = this.reg.convert(v.num, v.unit, m[0]);
         v.unit = m[0];
         return v;
@@ -1230,6 +1235,16 @@ class Parser {
     }
     if (!a.unit && b.unit) return V(a.num * b.num, b.unit);
     const r = copy(a); r.num = a.num * b.num; return r;
+  }
+  /** "$1000 / $1200%", "5 kg / 8 kg%": how many percent the first amount is of the second. */
+  divOrShare(a, b) {
+    if (!(b.isPercent || this.isOp(this.cur, "%")) || !b.unit) return this.div(a, b);
+    if (a.isPercent || a.unit?.dim !== b.unit.dim) {
+      if (b.unit.dim === "currency") throw new CalcError(tr("curPct"));
+      return this.div(a, b);
+    }
+    if (b.isPercent) { b = copy(b); b.isPercent = false; } else this.i++;
+    return V(this.div(a, b).num * 100);
   }
   div(a, b) {
     if (b.num === 0) throw new CalcError(tr("divZero"));

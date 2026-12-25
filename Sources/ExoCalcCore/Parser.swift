@@ -351,7 +351,7 @@ final class Parser {
             if tok.kind == .op && (tok.text == "*" || tok.text == "/") {
                 i += 1
                 let r = try parseUnary()
-                if tok.text == "*" { v = try mul(v, r) } else { v = try div(v, r) }
+                if tok.text == "*" { v = try mul(v, r) } else { v = try divOrShare(v, r) }
                 continue
             }
             break
@@ -410,7 +410,7 @@ final class Parser {
             if tok.kind == .op && (tok.text == "*" || tok.text == "/") {
                 i += 1
                 let r = try parseUnary()
-                if tok.text == "*" { l = try mul(l, r) } else { l = try div(l, r) }
+                if tok.text == "*" { l = try mul(l, r) } else { l = try divOrShare(l, r) }
                 continue
             }
             if tok.kind == .ident {
@@ -662,12 +662,17 @@ final class Parser {
         }
 
         if let m = matchUnit(at: i) {
+            let divisor = i > 0 && isOp(at(i - 1), "/")
             mark(i, i + m.1 - 1, .unit)
             i += m.1
             // "$20", "usd 20", "€ 15"
             if m.0.dim == .currency && (cur.kind == .num || cur.kind == .lparen) {
                 var v = try parsePostfix()
-                if v.isPercent { throw CalcError(tr("curPct")) }
+                if v.isPercent {
+                    guard divisor, isOp(at(i - 1), "%") else { throw CalcError(tr("curPct")) }
+                    v.unit = m.0   // "/ $1200%": see divOrShare
+                    return v
+                }
                 if let u = v.unit { v.num = try reg.convert(v.num, u, m.0) }
                 v.unit = m.0
                 return v
@@ -969,6 +974,18 @@ final class Parser {
             r.num = a.num * b.num
             return r
         }
+    }
+
+    /// "$1000 / $1200%", "5 kg / 8 kg%": how many percent the first amount is of the second.
+    private func divOrShare(_ a: Value, _ b: Value) throws -> Value {
+        guard b.isPercent || isOp(cur, "%"), let ub = b.unit else { return try div(a, b) }
+        guard !a.isPercent, a.unit?.dim == ub.dim else {
+            if ub.dim == .currency { throw CalcError(tr("curPct")) }
+            return try div(a, b)
+        }
+        var whole = b
+        if b.isPercent { whole.isPercent = false } else { i += 1 }
+        return Value(try div(a, whole).num * 100)
     }
 
     private func div(_ a0: Value, _ b0: Value) throws -> Value {

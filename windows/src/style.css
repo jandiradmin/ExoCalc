@@ -105,6 +105,7 @@ button.icon:hover { background: #33353a; color: #fff; }
 .sec { margin: 14px 0 6px; font-weight: 600; color: #cfd1d6; }
 .ex { display: flex; gap: 12px; padding: 3px 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.035); margin: 3px 0; cursor: pointer;
   font-family: var(--font); font-size: 13px; }
+.exnote { margin: 9px 0 0 2px; font-size: 12px; color: #9aa0a6; }
 .ex:hover { background: rgba(255, 255, 255, 0.08); }
 .ex span:first-child { flex: 1; }
 .ex .r { color: var(--res); }

@@ -2,6 +2,8 @@
 export const DEFAULT_CURRENCIES = ["USD", "EUR", "UAH"];
 /** Length units the user can turn off in the popup → how they are asked for. */
 export const LENGTHS = { mm: "mm", cm: "cm", m: "m", in: "in 1/16", ft: "ft in 1/16" };
+/** The same for weights. */
+export const WEIGHTS = { kg: "kg", g: "g", lb: "lb", oz: "oz" };
 const MAX_LENGTH = 60, MAX_ROWS = 5;
 
 // Targets for each source unit, best first. Units that are not here are not offered (time, data, angles…).
@@ -48,10 +50,57 @@ function isMath(s) {
   return /[\d)%$€£₴¥\p{L}°²³'"½¼¾]\s*[+*×÷^−-]\s*[$€£₴¥]?[\d(.√]/u.test(s) || /\d\s*%\s*\p{L}+\s*\d/u.test(s) || /[()]/.test(s) && /\//.test(s) || /\d\s+\/\s+\d/.test(s);
 }
 
+const NUM = /^[\d.,\s\/½¼¾⅓⅔⅛⅜⅝⅞]+$/, NUM_UNIT = /^[\d.,\s\/½¼¾⅓⅔⅛⅜⅝⅞]+(\p{L}+\.?|["'])$/u;
+
+/** Sizes of a thing, not a product: 42*27.5*71 Inch, 42"D x 27.5"W x 71"H, 8.5 x 11 in. → [{ text, unit }] or null. */
+function sides(s, engine) {
+  const parts = s.replace(/\s*\([^()\d]*\)$/, "").split(/\s*[x×х*]\s*/i)
+    .map((p) => p.replace(/(?<=[\d"'\s.]|\p{L}\s)\s*\(?(?:[LWHD]|length|width|height|depth|long|wide|high|tall|deep)\)?\.?$/iu, "").trim());
+  if (parts.length < 2 || parts.length > 3 || parts.some((p) => !/^[\d.½¼¾⅓⅔⅛⅜⅝⅞]/.test(p))) return null;
+  const bare = parts.filter((p) => NUM.test(p)).length;
+  // One unit for all the sides, usually after the last one.
+  const unit = bare ? parts.map((p) => NUM_UNIT.exec(p)?.[1]).find(Boolean) : "";
+  if (unit === undefined) return null;
+  const list = parts.map((p) => {
+    const text = NUM.test(p) ? `${p} ${unit}` : p, v = engine.evaluateOne(text).value;
+    return v?.unit?.dim === "length" && v.num > 0 ? { text, unit: v.unit.id } : null;
+  });
+  // 5 * 3 in may also be five pieces of 3 in.
+  return list.every(Boolean) ? { list, product: parts.length === 2 && bare === 1 && s.includes("*") } : null;
+}
+
+function convertSides({ list, product }, s, engine, lengths) {
+  const id = list[0].unit, rows = [];
+  const add = (t, any) => {
+    const r = list.map((p) => engine.evaluateOne(`(${p.text}) in ${t}`));
+    if (rows.length >= 3 || r.some((x) => !x.value || !x.display || x.value.num >= 1e6 || x.value.num < (any ? 0.005 : 0.1))) return;
+    // "1,066.8 × 698.5 × 1,803.4 mm": a unit written as a word is said once.
+    const tail = / \p{L}+$/u.exec(r[0].display)?.[0], once = tail && r.every((x) => x.display.endsWith(tail));
+    rows.push({ text: once ? r.map((x) => x.display.slice(0, -tail.length)).join(" × ") + tail : r.map((x) => x.display).join(" × ") });
+  };
+  const choice = LENGTHS[id] || id === "yd";
+  for (const t of TARGETS[id] || []) if (!choice || lengths.includes(t.split(" ")[0])) add(t);
+  if (choice && !rows.length) for (const u of Object.keys(LENGTHS)) if (u !== id && lengths.includes(u)) add(LENGTHS[u], true);
+  if (product) {
+    const r = engine.evaluateOne(s);
+    if (r.value && r.display) rows.push({ text: r.display });
+  } else {
+    // Area or volume, metric and imperial; the smaller unit for small things.
+    const all = list.map((p) => `(${p.text})`).join(" * ");
+    for (const pair of list.length === 3 ? [["m³", "l"], ["ft³", "in³"]] : [["m²", "cm²"], ["ft²", "in²"]]) {
+      const r = pair.map((u) => engine.evaluateOne(`(${all}) in ${u}`)).find((x) => x.value && x.display && x.value.num >= 0.1);
+      if (r) rows.push({ text: r.display });
+    }
+  }
+  return rows.length ? { source: s, rows, currency: false } : null;
+}
+
 /** { source, rows: [{ text }], currency } or null when there is nothing to offer. */
-export function convert(raw, engine, currencies = DEFAULT_CURRENCIES, lengths = Object.keys(LENGTHS)) {
+export function convert(raw, engine, currencies = DEFAULT_CURRENCIES, lengths = Object.keys(LENGTHS), weights = Object.keys(WEIGHTS)) {
   const s = normalize(raw);
   if (!s) return null;
+  const size = sides(s, engine);
+  if (size) return convertSides(size, s, engine, lengths);
   const { value: v, display } = engine.evaluateOne(s);
   if (!v || !display || v.kind !== "plain" || !Number.isFinite(v.num)) return null;
   const math = isMath(s);
@@ -70,10 +119,11 @@ export function convert(raw, engine, currencies = DEFAULT_CURRENCIES, lengths = 
     if (rows.some((x) => x.text === r.display)) return;
     rows.push({ text: r.display });
   };
-  const choice = LENGTHS[id] || id === "yd";   // miles and km are not in the popup: always automatic
-  if (choice) targets = targets.filter((t) => lengths.includes(t.split(" ")[0]));
+  // Units that follow the choice in the popup; miles, km, mg and carats are always automatic.
+  const [table, chosen] = LENGTHS[id] || id === "yd" ? [LENGTHS, lengths] : WEIGHTS[id] || id === "t" || id === "st" ? [WEIGHTS, weights] : [];
+  if (table) targets = targets.filter((t) => chosen.includes(t.split(" ")[0]));
   for (const t of targets) add(t);
   // None of the chosen units is a usual one for this source (only "m" for 3/4″): show them anyway.
-  if (choice && rows.length === start) for (const u of Object.keys(LENGTHS)) if (u !== id && lengths.includes(u)) add(LENGTHS[u], true);
+  if (table && rows.length === start) for (const u of Object.keys(table)) if (u !== id && chosen.includes(u)) add(table[u], true);
   return rows.length ? { source: s, rows, currency } : null;
 }

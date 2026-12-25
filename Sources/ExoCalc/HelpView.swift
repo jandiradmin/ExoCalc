@@ -36,8 +36,13 @@ struct HelpView: View {
         ]
     }
 
+    private func note(_ text: String) -> some View {
+        Text(text).font(.system(size: 12)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
     var body: some View {
         let sections = Examples.helpSections()
+        let notes = Examples.helpNotes()
         let tips = HelpView.tips()
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -55,7 +60,9 @@ struct HelpView: View {
                     let results = engine.evaluate(lines: lines)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title).font(.headline)
+                        if let n = notes[title] { note(n) }
                         ForEach(lines.indices, id: \.self) { li in
+                            if let n = notes[lines[li]] { note(n).padding(.top, 6) }
                             ExampleRow(expr: lines[li], result: results[li], onTap: onInsert)
                         }
                     }

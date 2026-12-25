@@ -18,9 +18,17 @@ const cases = [
 cases.push([`10'1/2"`, "3,060.7 mm", ["mm"]], [`3/4"`, "19.05 mm", ["mm"]], [`3/4"`, "0.02 m", ["m"]], ["100 mm", null, ["mm"]], ["100 mm", "3¹⁵⁄₁₆″", ["mm", "in"]],
   ["178 cm", "5′ 10¹⁄₁₆″", ["ft"]], ["3 yd", "2.74 m", ["m"]], ["3 yd", "2,743.2 mm", ["mm"]], [`5'10"`, null, []], ["5 miles", "8.05 km | 8,046.72 m", ["mm"]],
   ["10' + 2'", "12 ft | 3,657.6 mm", ["mm"]], ["5 kg + 3 kg", "8 kg | 17.64 lb | 17 lb 10.19 oz"], ["15 lbs", "6.8 kg | 6,803.89 g", []], ["$2.50", "1.25 EUR | 100 UAH", []]);
+// Sizes: each side is converted, plus the area or the volume.
+const TABLE = "1,066.8 × 698.5 × 1,803.4 mm | 106.68 × 69.85 × 180.34 cm | 1.07 × 0.7 × 1.8 m | 1.34 m³ | 47.46 ft³";
+for (const t of ["42*27.5*71 Inch", "42 x 27.5 x 71 inches", `42"D x 27.5"W x 71"H`, `42" × 27.5" × 71"`, "42 x 27.5 x 71 inches (L x W x H)"]) cases.push([t, TABLE]);
+cases.push(["42*27.5*71", "82,005"], ["2*3", "6"], ["100 x 50 x 20", null], ["42*27.5*71 Inch", "1,066.8 × 698.5 × 1,803.4 mm | 1.34 m³ | 47.46 ft³", ["mm"]],
+  ["5 * 3 in", "127 × 76.2 mm | 12.7 × 7.62 cm | 15 in"], ["8.5 x 11 in", "215.9 × 279.4 mm | 603.22 cm² | 0.65 ft²", ["mm"]], ["120 х 60 х 75 см", "1.2 × 0.6 × 0.75 m | 0.54 m³ | 19.07 ft³", ["m"]],
+  ["42 in W x 20 in D", "1,066.8 × 508 mm | 0.54 m² | 5.83 ft²", ["mm"]], ["3 x 5 kg", "33.07 lb | 33 lb 1.11 oz"]);
+// Chosen weight units (fourth item).
+cases.push(["15 lbs", "6.8 kg", , ["kg"]], ["5 kg", "11.02 lb | 11 lb 0.37 oz", , ["lb"]], ["5 kg", "176.37 oz", , ["oz"]], ["500 lbs", "226.8 kg", ["mm"], ["kg", "lb"]], ["5 kg", null, , ["kg"]], ["15 lbs", null, , []], ["2 ct", "0.4 g", , []]);
 let bad = 0;
-for (const [text, want, lengths] of cases) {
-  const r = convert(text, engine, undefined, lengths), got = r && r.rows.map((x) => x.text).join(" | ");
+for (const [text, want, lengths, weights] of cases) {
+  const r = convert(text, engine, undefined, lengths, weights), got = r && r.rows.map((x) => x.text).join(" | ");
   if (got !== want) { bad++; console.log(`✗ ${JSON.stringify(text)}: ${got} (expected ${want})`); }
 }
 console.log(`${cases.length - bad} of ${cases.length} passed`);
