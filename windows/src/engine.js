@@ -46,6 +46,8 @@ const ENDINGS = [
   "ий", "ій", "ия", "ія", "ию", "ію", "ые", "ых", "и", "ы", "і", "а", "я", "у", "ю", "е", "є", "о", "ь", "й",
 ];
 const hasCyrillic = (s) => /[Ѐ-ӿ]/.test(s);
+/** Offered after everything else. */
+const RARE_HINT_UNITS = new Set(["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS"]);
 const COMMON_HINT_UNITS = new Set(["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
   "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]);
 
@@ -192,6 +194,9 @@ export class RateStore {
   }
 }
 
+/** Taken only as written: in lower case these are everyday words ("a", "на") or a country ("ua"). */
+const CASE_SENSITIVE = new Set(["A", "А", "nA", "нА", "uA", "TR", "PS"]);
+
 export class UnitRegistry {
   constructor(rates) {
     this.rates = rates;
@@ -203,12 +208,13 @@ export class UnitRegistry {
       const u = makeUnit(id, dim, f, off);
       for (const a of [id, ...aliases]) {
         if (!this.exact.has(a)) this.exact.set(a, u);
+        words.add(a);
+        if (CASE_SENSITIVE.has(a)) continue;
         const l = a.toLowerCase();
         if (!this.lower.has(l)) this.lower.set(l, u);
         const all = this.lowerAll.get(l) || [];
         if (!all.some((x) => x.id === u.id)) { all.push(u); this.lowerAll.set(l, all); }
         if (hasCyrillic(a)) { const st = stem(a); if (!this.stemUnit.has(st)) this.stemUnit.set(st, u); }
-        words.add(a);
       }
     }
     // Names only lead to codes in hints: "дол" → USD, CAD, AUD…
@@ -389,6 +395,9 @@ class Lexer {
         continue;
       }
       if (isLetter(c)) {
+        // "л.с.", "к.с.": horsepower
+        const hp = /^[лк]\.\s?с(?:\.|(?![\p{L}\d]))/u.exec(s.slice(i, i + 6));
+        if (hp) { push("ident", "лс", i, i + hp[0].length); i += hp[0].length; continue; }
         let j = i + 1;
         // An apostrophe between letters stays in the word: "aujourd’hui".
         while (j < n && (isIdentCont(this.code(j))
@@ -630,6 +639,8 @@ class Parser {
   matchUnit(j) {
     const t = this.t;
     if (j >= t.length || t[j].kind !== "ident") return null;
+    // "A = 5", "3 A": the user's own A, not amperes
+    if (CASE_SENSITIVE.has(t[j].text) && this.ctx.vars.has(t[j].text)) return null;
     // "sq feet", "кв футов", "cubic inches": square/cubic word + any length unit
     const w = t[j].text.toLowerCase();
     const SQ = ["sq", "square", "кв", "квадратных", "квадратный", "квадратного", "квадратних", "квадратний"];
@@ -1814,7 +1825,7 @@ export class Engine {
       const w = forms.length > 1 && reg.forms.has(forms[0])
         ? pickHintForm(forms.map((x) => ({ w: x, ...reg.forms.get(x) })), num, conv, L10n.lang, (m) => reg.lookup(m)?.id === key) : forms[0];
       const odd = /[\d²³^/ ]/.test(w) ? 2 : /^[A-Z]{2,5}$/.test(w) && prefix !== prefix.toUpperCase() ? 1 : 0;
-      return { w, i, odd, wt: forms.reduce((s, x) => s + weight(x), 0), rare: COMMON_HINT_UNITS.has(key) ? 0 : 1 };
+      return { w, i, odd, wt: forms.reduce((s, x) => s + weight(x), 0), rare: COMMON_HINT_UNITS.has(key) ? 0 : RARE_HINT_UNITS.has(key) ? 2 : 1 };
     });
     return items.sort((a, b) => b.wt - a.wt || a.odd - b.odd || a.rare - b.rare || a.i - b.i).map((x) => x.w);
   }

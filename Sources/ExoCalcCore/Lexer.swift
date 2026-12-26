@@ -137,6 +137,16 @@ struct Lexer {
                 continue
             }
             if Lexer.isLetter(c) {
+                // "л.с.", "к.с.": horsepower
+                if c == 0x43B || c == 0x43A, i + 2 < n, s[i + 1] == 46 {
+                    let k = s[i + 2] == 32 ? i + 3 : i + 2
+                    if k < n, s[k] == 0x441, k + 1 >= n || s[k + 1] == 46 || !Lexer.isIdentCont(s[k + 1]) {
+                        let e = k + 1 < n && s[k + 1] == 46 ? k + 2 : k + 1
+                        push(.ident, "лс", i, e)
+                        i = e
+                        continue
+                    }
+                }
                 var j = i + 1
                 // An apostrophe between letters stays in the word: "aujourd’hui".
                 while j < n && (Lexer.isIdentCont(s[j])

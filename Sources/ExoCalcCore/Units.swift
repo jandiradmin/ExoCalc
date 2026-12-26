@@ -1,7 +1,7 @@
 import Foundation
 
 public enum UnitDim: String {
-    case length, area, volume, mass, time, temperature, data, speed, angle, energy, power, pressure, frequency, fuel, flow, currency
+    case length, area, volume, mass, time, temperature, data, speed, angle, energy, power, current, pressure, frequency, fuel, flow, currency
 }
 
 /// A unit. Conversion to the base unit of its dimension: base = value * factor + offset.
@@ -148,11 +148,24 @@ private let unitDefs: [Def] = [
     d("BTU", .energy, 1055.05585262, ["btu"]),
 
     // Power — base watt
-    d("W", .power, 1, ["watt", "watts", "Вт", "вт"]),
-    d("kW", .power, 1000, ["kilowatt", "kilowatts", "кВт", "квт", "кіловат"]),
-    d("MW", .power, 1e6, ["megawatt", "megawatts", "МВт"]),
-    d("mW", .power, 1e-3, ["milliwatt", "milliwatts", "мВт"]),
-    d("hp", .power, 745.69987158227, ["horsepower", "лс", "лошадиных сил", "кінських сил"]),
+    d("W", .power, 1, ["watt", "watts", "Вт", "вт", "ватт", "ватта", "ват", "вата", "ватів", "vatio", "vatios"]),
+    d("kW", .power, 1000, ["kilowatt", "kilowatts", "кВт", "квт", "киловатт", "киловатта", "кіловат", "кіловата", "кіловатів", "kilovatio", "kilovatios"]),
+    d("MW", .power, 1000000.0, ["megawatt", "megawatts", "МВт", "мегаватт", "мегаватта", "мегават", "мегаватів", "megavatio", "megavatios"]),
+    d("mW", .power, 0.001, ["milliwatt", "milliwatts", "мВт", "милливатт", "милливатта", "міліват", "міліватів", "milivatio", "milivatios"]),
+    d("GW", .power, 1000000000.0, ["gigawatt", "gigawatts", "ГВт", "гигаватт", "гигаватта", "гігават", "гігаватів", "gigavatio", "gigavatios"]),
+    d("µW", .power, 1e-06, ["uW", "μW", "microwatt", "microwatts", "мкВт", "микроватт", "микроватта", "мікроват", "мікроватів", "microvatio", "microvatios"]),
+    d("hp", .power, 745.69987158227, ["horsepower", "лс", "лошадиных сил", "лошадиная сила", "лошадиные силы", "лошадиных силах", "кінських сил", "кінська сила", "кінські сили", "кінських силах"]),
+    d("PS", .power, 735.49875, ["metric hp", "metric horsepower", "метрических лс", "метрические лс"]),
+    d("BTU/h", .power, 0.29307107017222, ["BTU/hr", "BTU/hour", "BTUh", "BTU per hour", "БТЕ/ч", "БТЕ/час", "БТЕ/год", "БТО/год"]),
+    d("kcal/h", .power, 1.1622222222222223, ["kcal/hr", "kcal/hour", "kcal per hour", "ккал/ч", "ккал/час", "ккал/год"]),
+    d("TR", .power, 3516.8528420667, ["refrigeration ton", "refrigeration tons", "ton of refrigeration", "tons of refrigeration", "тонна холода", "тонны холода", "тонн холода", "тоннах холода"]),
+
+    // Electric current — base ampere
+    d("A", .current, 1, ["amp", "amps", "ampere", "amperes", "А", "ампер", "ампера", "амперів", "amperio", "amperios", "ampère", "ampères"]),
+    d("mA", .current, 0.001, ["milliamp", "milliamps", "milliampere", "milliamperes", "мА", "миллиампер", "миллиампера", "міліампер", "міліампера", "міліамперів", "miliamperio", "miliamperios", "milliampère", "milliampères"]),
+    d("µA", .current, 1e-06, ["uA", "μA", "microamp", "microamps", "microampere", "microamperes", "мкА", "микроампер", "микроампера", "мікроампер", "мікроампера", "мікроамперів", "microamperio", "microamperios", "microampère", "microampères"]),
+    d("nA", .current, 1e-09, ["nanoamp", "nanoamps", "nanoampere", "nanoamperes", "нА", "наноампер", "наноампера", "наноамперів", "nanoamperio", "nanoamperios", "nanoampère", "nanoampères"]),
+    d("kA", .current, 1000, ["kiloamp", "kiloamps", "kiloampere", "kiloamperes", "кА", "килоампер", "килоампера", "кілоампер", "кілоампера", "кілоамперів", "kiloamperio", "kiloamperios", "kiloampère", "kiloampères"]),
 
     // Pressure — base pascal
     d("Pa", .pressure, 1, ["pascal", "pascals", "Па"]),
@@ -244,6 +257,8 @@ private let currencyPhrases: [(String, [([String], [String])])] = [
 private let currencyOrder = ["USD", "EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "AUD", "CZK", "RON", "MDL", "SEK", "DKK", "NOK", "MXN", "JPY", "CNY", "NZD", "HKD", "SGD", "TRY"]
 
 public final class UnitRegistry {
+    /// Taken only as written: in lower case these are everyday words ("a", "на") or a country ("ua").
+    static let caseSensitive: Set<String> = ["A", "А", "nA", "нА", "uA", "TR", "PS"]
     private var exact: [String: CalcUnit] = [:]
     private var lower: [String: CalcUnit] = [:]
     private var curExact: [String: String] = [:]
@@ -270,6 +285,8 @@ public final class UnitRegistry {
             let u = CalcUnit(def.id, def.dim, def.f, offset: def.off)
             for a in [def.id] + def.a {
                 if exact[a] == nil { exact[a] = u }
+                words.insert(a)
+                if UnitRegistry.caseSensitive.contains(a) { continue }
                 let l = a.lowercased()
                 if lower[l] == nil { lower[l] = u }
                 if !(lowerAll[l] ?? []).contains(where: { $0.id == u.id }) { lowerAll[l, default: []].append(u) }
@@ -277,7 +294,6 @@ public final class UnitRegistry {
                     let st = UnitRegistry.stem(a)
                     if stemUnit[st] == nil { stemUnit[st] = u }
                 }
-                words.insert(a)
             }
         }
         // Names only lead to codes in hints: "дол" → USD, CAD, AUD…

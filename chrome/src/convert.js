@@ -18,7 +18,7 @@ const TARGETS = {
   "°C": ["°F"], "°F": ["°C"], K: ["°C", "°F"],
   "m/s": ["km/h", "mph"], "km/h": ["mph", "m/s"], mph: ["km/h", "m/s"], kn: ["km/h", "mph"], "ft/s": ["m/s", "km/h"], "km/s": ["km/h"],
   J: ["cal"], kJ: ["kcal"], cal: ["J"], kcal: ["kJ"], kWh: ["BTU", "kJ"], BTU: ["kWh", "kJ"],
-  W: ["hp"], kW: ["hp"], hp: ["kW"], MW: ["hp"],
+  W: ["hp"], kW: ["hp"], hp: ["kW"], MW: ["hp"], "BTU/h": ["W", "kW"], PS: ["kW", "hp"],
   Pa: ["psi"], kPa: ["psi", "bar"], MPa: ["psi", "bar"], bar: ["psi", "atm"], atm: ["bar", "psi"], psi: ["bar", "kPa"], mmHg: ["kPa"],
   "l/min": ["gpm"], "l/s": ["gpm"], "m³/h": ["gpm", "cfm"], gpm: ["l/min"], cfm: ["m³/h"],
   "km/l": ["mpg", "l/100km"], "l/100km": ["mpg"], mpg: ["l/100km"], "mpg uk": ["l/100km"],

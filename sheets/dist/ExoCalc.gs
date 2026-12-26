@@ -202,11 +202,23 @@ const UNIT_DEFS = [
   ["Wh", "energy", 3600, ["watt hour", "watt hours", "Втч"], 0],
   ["kWh", "energy", 3.6e6, ["kilowatt hour", "kilowatt hours", "кВтч", "квтч"], 0],
   ["BTU", "energy", 1055.05585262, ["btu"], 0],
-  ["W", "power", 1, ["watt", "watts", "Вт", "вт"], 0],
-  ["kW", "power", 1000, ["kilowatt", "kilowatts", "кВт", "квт", "кіловат"], 0],
-  ["MW", "power", 1e6, ["megawatt", "megawatts", "МВт"], 0],
-  ["mW", "power", 1e-3, ["milliwatt", "milliwatts", "мВт"], 0],
-  ["hp", "power", 745.69987158227, ["horsepower", "лс", "лошадиных сил", "кінських сил"], 0],
+  ["W", "power", 1, ["watt", "watts", "Вт", "вт", "ватт", "ватта", "ват", "вата", "ватів", "vatio", "vatios"], 0],
+  ["kW", "power", 1000, ["kilowatt", "kilowatts", "кВт", "квт", "киловатт", "киловатта", "кіловат", "кіловата", "кіловатів", "kilovatio", "kilovatios"], 0],
+  ["MW", "power", 1000000.0, ["megawatt", "megawatts", "МВт", "мегаватт", "мегаватта", "мегават", "мегаватів", "megavatio", "megavatios"], 0],
+  ["mW", "power", 0.001, ["milliwatt", "milliwatts", "мВт", "милливатт", "милливатта", "міліват", "міліватів", "milivatio", "milivatios"], 0],
+  ["GW", "power", 1000000000.0, ["gigawatt", "gigawatts", "ГВт", "гигаватт", "гигаватта", "гігават", "гігаватів", "gigavatio", "gigavatios"], 0],
+  ["µW", "power", 1e-06, ["uW", "μW", "microwatt", "microwatts", "мкВт", "микроватт", "микроватта", "мікроват", "мікроватів", "microvatio", "microvatios"], 0],
+  ["hp", "power", 745.69987158227, ["horsepower", "лс", "лошадиных сил", "лошадиная сила", "лошадиные силы", "лошадиных силах", "кінських сил", "кінська сила", "кінські сили", "кінських силах"], 0],
+  ["PS", "power", 735.49875, ["metric hp", "metric horsepower", "метрических лс", "метрические лс"], 0],
+  ["BTU/h", "power", 0.29307107017222, ["BTU/hr", "BTU/hour", "BTUh", "BTU per hour", "БТЕ/ч", "БТЕ/час", "БТЕ/год", "БТО/год"], 0],
+  ["kcal/h", "power", 1.1622222222222223, ["kcal/hr", "kcal/hour", "kcal per hour", "ккал/ч", "ккал/час", "ккал/год"], 0],
+  ["TR", "power", 3516.8528420667, ["refrigeration ton", "refrigeration tons", "ton of refrigeration", "tons of refrigeration", "тонна холода", "тонны холода", "тонн холода", "тоннах холода"], 0],
+  // Electric current — base ampere
+  ["A", "current", 1, ["amp", "amps", "ampere", "amperes", "А", "ампер", "ампера", "амперів", "amperio", "amperios", "ampère", "ampères"], 0],
+  ["mA", "current", 0.001, ["milliamp", "milliamps", "milliampere", "milliamperes", "мА", "миллиампер", "миллиампера", "міліампер", "міліампера", "міліамперів", "miliamperio", "miliamperios", "milliampère", "milliampères"], 0],
+  ["µA", "current", 1e-06, ["uA", "μA", "microamp", "microamps", "microampere", "microamperes", "мкА", "микроампер", "микроампера", "мікроампер", "мікроампера", "мікроамперів", "microamperio", "microamperios", "microampère", "microampères"], 0],
+  ["nA", "current", 1e-09, ["nanoamp", "nanoamps", "nanoampere", "nanoamperes", "нА", "наноампер", "наноампера", "наноамперів", "nanoamperio", "nanoamperios", "nanoampère", "nanoampères"], 0],
+  ["kA", "current", 1000, ["kiloamp", "kiloamps", "kiloampere", "kiloamperes", "кА", "килоампер", "килоампера", "кілоампер", "кілоампера", "кілоамперів", "kiloamperio", "kiloamperios", "kiloampère", "kiloampères"], 0],
   ["Pa", "pressure", 1, ["pascal", "pascals", "Па"], 0],
   ["kPa", "pressure", 1000, ["kilopascal", "kilopascals", "кПа"], 0],
   ["MPa", "pressure", 1e6, ["megapascal", "megapascals", "МПа"], 0],
@@ -1404,6 +1416,13 @@ const STRINGS = {
   "Tres ejemplos sencillos: escribe como en una nota — la respuesta aparece a la derecha.",
   "Trois exemples simples : tapez comme une note — la réponse apparaît à droite."
  ],
+ "demoPct": [
+  "Проценты в любую сторону: сколько 1000 составляет от 1200, на сколько это меньше и на сколько 1200 больше, чем 1000. Делите на то, с чем сравниваете, и ставьте %.",
+  "Percentages in any direction: what percent 1000 is of 1200, how much less it is, and how much more 1200 is than 1000. Divide by what you compare with and put % after it.",
+  "Відсотки в будь-який бік: скільки 1000 становить від 1200, на скільки це менше і на скільки 1200 більше, ніж 1000. Діліть на те, з чим порівнюєте, і ставте %.",
+  "Porcentajes en cualquier sentido: qué porcentaje es 1000 de 1200, cuánto menos es y cuánto más es 1200 que 1000. Divide entre lo que comparas y pon % después.",
+  "Pourcentages dans tous les sens : quelle part de 1200 représente 1000, de combien c’est moins, et de combien 1200 dépasse 1000. Divisez par la valeur de comparaison et ajoutez %."
+ ],
  "demo2": [
   "Перевод единиц и валют — словом «в»: баррели в литры, дюймы в миллиметры. Курсы валют обновляются сами.",
   "Convert units and currencies with the word “in”: barrels to liters, inches to millimeters. Exchange rates update by themselves.",
@@ -1872,6 +1891,8 @@ const ENDINGS = [
   "ий", "ій", "ия", "ія", "ию", "ію", "ые", "ых", "и", "ы", "і", "а", "я", "у", "ю", "е", "є", "о", "ь", "й",
 ];
 const hasCyrillic = (s) => /[Ѐ-ӿ]/.test(s);
+/** Offered after everything else. */
+const RARE_HINT_UNITS = new Set(["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS"]);
 const COMMON_HINT_UNITS = new Set(["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
   "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]);
 
@@ -2018,6 +2039,9 @@ class RateStore {
   }
 }
 
+/** Taken only as written: in lower case these are everyday words ("a", "на") or a country ("ua"). */
+const CASE_SENSITIVE = new Set(["A", "А", "nA", "нА", "uA", "TR", "PS"]);
+
 class UnitRegistry {
   constructor(rates) {
     this.rates = rates;
@@ -2029,12 +2053,13 @@ class UnitRegistry {
       const u = makeUnit(id, dim, f, off);
       for (const a of [id, ...aliases]) {
         if (!this.exact.has(a)) this.exact.set(a, u);
+        words.add(a);
+        if (CASE_SENSITIVE.has(a)) continue;
         const l = a.toLowerCase();
         if (!this.lower.has(l)) this.lower.set(l, u);
         const all = this.lowerAll.get(l) || [];
         if (!all.some((x) => x.id === u.id)) { all.push(u); this.lowerAll.set(l, all); }
         if (hasCyrillic(a)) { const st = stem(a); if (!this.stemUnit.has(st)) this.stemUnit.set(st, u); }
-        words.add(a);
       }
     }
     // Names only lead to codes in hints: "дол" → USD, CAD, AUD…
@@ -2215,6 +2240,9 @@ class Lexer {
         continue;
       }
       if (isLetter(c)) {
+        // "л.с.", "к.с.": horsepower
+        const hp = /^[лк]\.\s?с(?:\.|(?![\p{L}\d]))/u.exec(s.slice(i, i + 6));
+        if (hp) { push("ident", "лс", i, i + hp[0].length); i += hp[0].length; continue; }
         let j = i + 1;
         // An apostrophe between letters stays in the word: "aujourd’hui".
         while (j < n && (isIdentCont(this.code(j))
@@ -2456,6 +2484,8 @@ class Parser {
   matchUnit(j) {
     const t = this.t;
     if (j >= t.length || t[j].kind !== "ident") return null;
+    // "A = 5", "3 A": the user's own A, not amperes
+    if (CASE_SENSITIVE.has(t[j].text) && this.ctx.vars.has(t[j].text)) return null;
     // "sq feet", "кв футов", "cubic inches": square/cubic word + any length unit
     const w = t[j].text.toLowerCase();
     const SQ = ["sq", "square", "кв", "квадратных", "квадратный", "квадратного", "квадратних", "квадратний"];
@@ -3640,7 +3670,7 @@ class Engine {
       const w = forms.length > 1 && reg.forms.has(forms[0])
         ? pickHintForm(forms.map((x) => ({ w: x, ...reg.forms.get(x) })), num, conv, L10n.lang, (m) => reg.lookup(m)?.id === key) : forms[0];
       const odd = /[\d²³^/ ]/.test(w) ? 2 : /^[A-Z]{2,5}$/.test(w) && prefix !== prefix.toUpperCase() ? 1 : 0;
-      return { w, i, odd, wt: forms.reduce((s, x) => s + weight(x), 0), rare: COMMON_HINT_UNITS.has(key) ? 0 : 1 };
+      return { w, i, odd, wt: forms.reduce((s, x) => s + weight(x), 0), rare: COMMON_HINT_UNITS.has(key) ? 0 : RARE_HINT_UNITS.has(key) ? 2 : 1 };
     });
     return items.sort((a, b) => b.wt - a.wt || a.odd - b.odd || a.rare - b.rare || a.i - b.i).map((x) => x.w);
   }

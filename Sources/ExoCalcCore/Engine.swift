@@ -369,7 +369,7 @@ public final class Engine {
                 : forms[0]
             let odd = w.contains(where: { $0.isNumber || "²³^/ ".contains($0) }) ? 2
                 : (w.range(of: "^[A-Z]{2,5}$", options: .regularExpression) != nil && prefix != prefix.uppercased() ? 1 : 0)
-            return (w, i, odd, forms.reduce(0) { $0 + weight($1) }, Engine.commonHintUnits.contains(key) ? 0 : 1)
+            return (w, i, odd, forms.reduce(0) { $0 + weight($1) }, Engine.commonHintUnits.contains(key) ? 0 : Engine.rareHintUnits.contains(key) ? 2 : 1)
         }
         return items.sorted { a, b in
             if a.wt != b.wt { return a.wt > b.wt }
@@ -379,6 +379,8 @@ public final class Engine {
         }.map(\.w)
     }
 
+    /// Offered after everything else.
+    private static let rareHintUnits: Set<String> = ["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS"]
     private static let commonHintUnits: Set<String> = ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
         "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]
 

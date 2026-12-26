@@ -145,6 +145,8 @@ final class Parser {
 
     func matchUnit(at j: Int) -> (CalcUnit, Int)? {
         guard j < t.count, t[j].kind == .ident else { return nil }
+        // "A = 5", "3 A": the user's own A, not amperes
+        if UnitRegistry.caseSensitive.contains(t[j].text), ctx.vars[t[j].text] != nil { return nil }
         // "sq feet", "кв футов", "cubic inches": square/cubic word + any length unit
         let w = t[j].text.lowercased()
         if Parser.squareWords.contains(w) || Parser.cubicWords.contains(w), j + 1 < t.count,
