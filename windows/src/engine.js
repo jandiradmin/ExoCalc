@@ -47,7 +47,7 @@ const ENDINGS = [
 ];
 const hasCyrillic = (s) => /[Ѐ-ӿ]/.test(s);
 /** Offered after everything else. */
-const RARE_HINT_UNITS = new Set(["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS"]);
+const RARE_HINT_UNITS = new Set(["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS", "mV", "kV", "µV", "MV"]);
 const COMMON_HINT_UNITS = new Set(["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
   "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]);
 
@@ -195,7 +195,7 @@ export class RateStore {
 }
 
 /** Taken only as written: in lower case these are everyday words ("a", "на") or a country ("ua"). */
-const CASE_SENSITIVE = new Set(["A", "А", "nA", "нА", "uA", "TR", "PS"]);
+const CASE_SENSITIVE = new Set(["A", "А", "nA", "нА", "uA", "TR", "PS", "V", "v", "В"]);
 
 export class UnitRegistry {
   constructor(rates) {
@@ -641,6 +641,8 @@ class Parser {
     if (j >= t.length || t[j].kind !== "ident") return null;
     // "A = 5", "3 A": the user's own A, not amperes
     if (CASE_SENSITIVE.has(t[j].text) && this.ctx.vars.has(t[j].text)) return null;
+    // "100 В милях" in capitals: the word "в", not volts
+    if (t[j].text === "В" && t[j + 1]?.kind === "ident" && !CONV_WORDS.has(t[j + 1].text.toLowerCase()) && this.matchUnit(j + 1)) return null;
     // "sq feet", "кв футов", "cubic inches": square/cubic word + any length unit
     const w = t[j].text.toLowerCase();
     const SQ = ["sq", "square", "кв", "квадратных", "квадратный", "квадратного", "квадратних", "квадратний"];
@@ -1242,10 +1244,21 @@ class Parser {
         const area = this.reg.lookup(a.unit.id + "²");
         if (area) return V(a.num * bv, area);
       }
+      // volts × amps → watts
+      if ((a.unit.dim === "voltage" && b.unit.dim === "current") || (a.unit.dim === "current" && b.unit.dim === "voltage")) {
+        return this.electric(a.num * a.unit.factor * b.num * b.unit.factor, "W");
+      }
       throw new CalcError(tr("mulUnits", a.unit.id, b.unit.id));
     }
     if (!a.unit && b.unit) return V(a.num * b.num, b.unit);
     const r = copy(a); r.num = a.num * b.num; return r;
+  }
+  /** W, A or V; small amounts in thousandths ("22.73 mA"), megawatts from a million watts. */
+  electric(x, id) {
+    const n = Math.abs(x);
+    if (n > 0 && n < 1) return V(x * 1000, this.reg.lookup("m" + id));
+    if (id === "W" && n >= 1e6) return V(x / 1e6, this.reg.lookup("MW"));
+    return V(x, this.reg.lookup(id));
   }
   /** "$1000 / $1200%", "5 kg / 8 kg%": how many percent the first amount is of the second. */
   divOrShare(a, b) {
@@ -1293,6 +1306,10 @@ class Parser {
         if (ub.id === "h" && ua.id === "mi") target = "mph";
         const ms = this.reg.lookup("m/s"), tu = this.reg.lookup(target);
         if (ms && tu) return V(this.reg.convert(mps, ms, tu), tu);
+      }
+      // watts / volts → amps, watts / amps → volts
+      if (ua.dim === "power" && (ub.dim === "voltage" || ub.dim === "current")) {
+        return this.electric((a.num * ua.factor) / (b.num * ub.factor), ub.dim === "voltage" ? "A" : "V");
       }
       throw new CalcError(tr("divUnits", ua.id, ub.id));
     }

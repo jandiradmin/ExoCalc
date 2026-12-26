@@ -147,6 +147,9 @@ final class Parser {
         guard j < t.count, t[j].kind == .ident else { return nil }
         // "A = 5", "3 A": the user's own A, not amperes
         if UnitRegistry.caseSensitive.contains(t[j].text), ctx.vars[t[j].text] != nil { return nil }
+        // "100 В милях" in capitals: the word "в", not volts
+        if t[j].text == "В", j + 1 < t.count, t[j + 1].kind == .ident, !Parser.convWords.contains(t[j + 1].text.lowercased()),
+           matchUnit(at: j + 1) != nil { return nil }
         // "sq feet", "кв футов", "cubic inches": square/cubic word + any length unit
         let w = t[j].text.lowercased()
         if Parser.squareWords.contains(w) || Parser.cubicWords.contains(w), j + 1 < t.count,
@@ -968,6 +971,10 @@ final class Parser {
                 let bv = try reg.convert(b.num, ub, ua)
                 if let area = reg.lookup(ua.id + "²") { return Value(a.num * bv, unit: area) }
             }
+            // volts × amps → watts
+            if (ua.dim == .voltage && ub.dim == .current) || (ua.dim == .current && ub.dim == .voltage) {
+                return electric(a.num * ua.factor * b.num * ub.factor, "W")
+            }
             throw CalcError(tr("mulUnits", ua.id, ub.id))
         case (nil, .some(let ub)):
             return Value(a.num * b.num, unit: ub)
@@ -976,6 +983,14 @@ final class Parser {
             r.num = a.num * b.num
             return r
         }
+    }
+
+    /// W, A or V; small amounts in thousandths ("22.73 mA"), megawatts from a million watts.
+    private func electric(_ x: Double, _ id: String) -> Value {
+        let n = abs(x)
+        if n > 0 && n < 1 { return Value(x * 1000, unit: reg.lookup("m" + id)) }
+        if id == "W" && n >= 1e6 { return Value(x / 1e6, unit: reg.lookup("MW")) }
+        return Value(x, unit: reg.lookup(id))
     }
 
     /// "$1000 / $1200%", "5 kg / 8 kg%": how many percent the first amount is of the second.
@@ -1026,6 +1041,10 @@ final class Parser {
                 if ub.id == "h" && ua.id == "mi" { target = "mph" }
                 guard let ms = reg.lookup("m/s"), let tu = reg.lookup(target) else { break }
                 return Value(try reg.convert(mps, ms, tu), unit: tu)
+            }
+            // watts / volts → amps, watts / amps → volts
+            if ua.dim == .power && (ub.dim == .voltage || ub.dim == .current) {
+                return electric((a.num * ua.factor) / (b.num * ub.factor), ub.dim == .voltage ? "A" : "V")
             }
             throw CalcError(tr("divUnits", ua.id, ub.id))
         case (nil, .some(let ub)):

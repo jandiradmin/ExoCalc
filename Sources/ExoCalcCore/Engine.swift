@@ -380,7 +380,7 @@ public final class Engine {
     }
 
     /// Offered after everything else.
-    private static let rareHintUnits: Set<String> = ["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS"]
+    private static let rareHintUnits: Set<String> = ["mA", "µA", "nA", "kA", "µW", "GW", "TR", "PS", "mV", "kV", "µV", "MV"]
     private static let commonHintUnits: Set<String> = ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "t", "lb", "oz", "ml", "l", "gal", "bbl",
         "s", "min", "h", "day", "week", "month", "year", "°C", "°F", "m²", "ha"]
 

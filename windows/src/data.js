@@ -108,6 +108,12 @@ export const UNIT_DEFS = [
   ["µA", "current", 1e-06, ["uA", "μA", "microamp", "microamps", "microampere", "microamperes", "мкА", "микроампер", "микроампера", "мікроампер", "мікроампера", "мікроамперів", "microamperio", "microamperios", "microampère", "microampères"], 0],
   ["nA", "current", 1e-09, ["nanoamp", "nanoamps", "nanoampere", "nanoamperes", "нА", "наноампер", "наноампера", "наноамперів", "nanoamperio", "nanoamperios", "nanoampère", "nanoampères"], 0],
   ["kA", "current", 1000, ["kiloamp", "kiloamps", "kiloampere", "kiloamperes", "кА", "килоампер", "килоампера", "кілоампер", "кілоампера", "кілоамперів", "kiloamperio", "kiloamperios", "kiloampère", "kiloampères"], 0],
+  // Voltage — base volt
+  ["V", "voltage", 1, ["v", "volt", "volts", "В", "вольт", "вольта", "вольтів", "voltio", "voltios"], 0],
+  ["mV", "voltage", 0.001, ["millivolt", "millivolts", "мВ", "милливольт", "милливольта", "мілівольт", "мілівольта", "мілівольтів", "milivoltio", "milivoltios"], 0],
+  ["kV", "voltage", 1000, ["kilovolt", "kilovolts", "кВ", "киловольт", "киловольта", "кіловольт", "кіловольта", "кіловольтів", "kilovoltio", "kilovoltios"], 0],
+  ["µV", "voltage", 1e-06, ["uV", "μV", "microvolt", "microvolts", "мкВ", "микровольт", "микровольта", "мікровольт", "мікровольта", "мікровольтів", "microvoltio", "microvoltios"], 0],
+  ["MV", "voltage", 1000000.0, ["megavolt", "megavolts", "МВ", "мегавольт", "мегавольта", "мегавольтів", "megavoltio", "megavoltios"], 0],
   ["Pa", "pressure", 1, ["pascal", "pascals", "Па"], 0],
   ["kPa", "pressure", 1000, ["kilopascal", "kilopascals", "кПа"], 0],
   ["MPa", "pressure", 1e6, ["megapascal", "megapascals", "МПа"], 0],

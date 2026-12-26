@@ -1,7 +1,7 @@
 import Foundation
 
 public enum UnitDim: String {
-    case length, area, volume, mass, time, temperature, data, speed, angle, energy, power, current, pressure, frequency, fuel, flow, currency
+    case length, area, volume, mass, time, temperature, data, speed, angle, energy, power, current, voltage, pressure, frequency, fuel, flow, currency
 }
 
 /// A unit. Conversion to the base unit of its dimension: base = value * factor + offset.
@@ -167,6 +167,13 @@ private let unitDefs: [Def] = [
     d("nA", .current, 1e-09, ["nanoamp", "nanoamps", "nanoampere", "nanoamperes", "нА", "наноампер", "наноампера", "наноамперів", "nanoamperio", "nanoamperios", "nanoampère", "nanoampères"]),
     d("kA", .current, 1000, ["kiloamp", "kiloamps", "kiloampere", "kiloamperes", "кА", "килоампер", "килоампера", "кілоампер", "кілоампера", "кілоамперів", "kiloamperio", "kiloamperios", "kiloampère", "kiloampères"]),
 
+    // Voltage — base volt
+    d("V", .voltage, 1, ["v", "volt", "volts", "В", "вольт", "вольта", "вольтів", "voltio", "voltios"]),
+    d("mV", .voltage, 0.001, ["millivolt", "millivolts", "мВ", "милливольт", "милливольта", "мілівольт", "мілівольта", "мілівольтів", "milivoltio", "milivoltios"]),
+    d("kV", .voltage, 1000, ["kilovolt", "kilovolts", "кВ", "киловольт", "киловольта", "кіловольт", "кіловольта", "кіловольтів", "kilovoltio", "kilovoltios"]),
+    d("µV", .voltage, 1e-06, ["uV", "μV", "microvolt", "microvolts", "мкВ", "микровольт", "микровольта", "мікровольт", "мікровольта", "мікровольтів", "microvoltio", "microvoltios"]),
+    d("MV", .voltage, 1000000.0, ["megavolt", "megavolts", "МВ", "мегавольт", "мегавольта", "мегавольтів", "megavoltio", "megavoltios"]),
+
     // Pressure — base pascal
     d("Pa", .pressure, 1, ["pascal", "pascals", "Па"]),
     d("kPa", .pressure, 1000, ["kilopascal", "kilopascals", "кПа"]),
@@ -258,7 +265,7 @@ private let currencyOrder = ["USD", "EUR", "UAH", "GBP", "PLN", "CHF", "CAD", "A
 
 public final class UnitRegistry {
     /// Taken only as written: in lower case these are everyday words ("a", "на") or a country ("ua").
-    static let caseSensitive: Set<String> = ["A", "А", "nA", "нА", "uA", "TR", "PS"]
+    static let caseSensitive: Set<String> = ["A", "А", "nA", "нА", "uA", "TR", "PS", "V", "v", "В"]
     private var exact: [String: CalcUnit] = [:]
     private var lower: [String: CalcUnit] = [:]
     private var curExact: [String: String] = [:]
