@@ -6,6 +6,8 @@ To do:
 - [x] Google Workspace Marketplace: approved 2026-12-15 (script version 3 = 1.5.6). Next: trademark line in the listing, uk/ru listing languages, site guide → Marketplace link. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
 - [ ] Mirror releases v1.5.0 … v1.5.8 on git.exokey.top (needs Yan: token or web UI)
 
+- [ ] New app icon from `design/icon-2027` (same tile, white frame and dot for all Exo apps), in the next version. Do not withdraw the iOS build waiting for App Review because of it. Replace: `Resources/AppIcon.icns`, iOS `AppIcon.appiconset`, `windows/src-tauri/icons` (+ Android launcher icons in `gen/android`), `chrome/icons`, `sheets/marketplace`, `windows/play/icon-512.png`, `docs/media`, the site page and store listings.
+
 Ideas:
 - 1.5.8 (Sheets): one formula =EXOCALC_WORDS(amount; currency; language) — with a currency (argument or from the expression) it writes money in words, without — a plain number; keep EXOCALC_MONEYWORDS as an alias. Decide after the Marketplace review.
 
