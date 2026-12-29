@@ -41,7 +41,7 @@ xcrun devicectl device install app --device 00008150-000054D23CF0401C /tmp/exo-i
 ```
 cd windows
 export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
-npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
+LC_ALL=en_US.UTF-8 npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
   Check it in Parallels ("Windows 11" VM; `~/Downloads` is shared as `Z:\Downloads`): `<exe> /S` installs silently to `%LOCALAPPDATA%\ExoCalc`.
 

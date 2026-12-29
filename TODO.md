@@ -6,11 +6,12 @@ To do:
 - [x] Google Workspace Marketplace: approved 2026-12-15 (script version 3 = 1.5.6). Next: trademark line in the listing, uk/ru listing languages, site guide → Marketplace link. Each new Sheets release: paste new .gs, new deployment version, update Script version in App Configuration
 - [ ] Mirror releases v1.5.0 … v1.5.8 on git.exokey.top (needs Yan: token or web UI)
 
-- [ ] New app icon from `design/icon-2027` (same tile, white frame and dot for all Exo apps), in the next version. Do not withdraw the iOS build waiting for App Review because of it. Replace: `Resources/AppIcon.icns`, iOS `AppIcon.appiconset`, `windows/src-tauri/icons` (+ Android launcher icons in `gen/android`), `chrome/icons`, `sheets/marketplace`, `windows/play/icon-512.png`, `docs/media`, the site page and store listings.
+- [ ] New app icon on iPhone (next iOS version): `design/icon-2027/icon-ios-1024.png` → `AppIcon.appiconset/icon-1024.png`. Do not withdraw the build waiting for App Review because of it. Done for 1.5.11: Mac, Windows, Android, Chrome, Sheets, docs (`design/icon-2027/make-sizes.swift` draws the sizes). Left: store listings, new Play AAB, icons on exokey.top (docs/media → media/exocalc).
 
 Ideas:
 - 1.5.8 (Sheets): one formula =EXOCALC_WORDS(amount; currency; language) — with a currency (argument or from the expression) it writes money in words, without — a plain number; keep EXOCALC_MONEYWORDS as an alias. Decide after the Marketplace review.
 
+1.5.11 (released 2026-12-29): new icon; amperes, volts, more power units, W = V × A; percentages in Help and the lesson; share the last result (Mac, Android).
 1.5.10 (released 2026-12-22): new lesson, hint bar that learns (iOS, Android) with unit names in the right form, inch/foot signs as a conversion target; Mac 1.5.10 (20) in TestFlight, iOS 1.2.2 (27).
 1.5.9 (released 2026-12-20): fraction signs (½, 2¾, ³⁄₁₆) in input, results and keypads; Σ of the column or selection in the status line (bare number, errors for non-numbers and mixed units), selected rows copied as one editable expression; Mac App Store build without the Buy Me a Coffee link; iOS 1.2.1 (26).
 1.5.8 (released 2026-12-18): phone keypad — swipe between pages, page dots, corner hints, demo step with the live keypad; duplicate unit in the Android hold menu fixed.
