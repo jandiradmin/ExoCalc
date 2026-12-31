@@ -53,6 +53,9 @@ public enum Examples {
                               : ["18 celsius in fahrenheit", "100 km in miles", "5 ft in cm", "70 kg in lb", "1780 mm in ft in", "5′ 10 1/2″ in cm", "10 mm in in 1/16", "80 kg in lb oz",
                                  "1.5 hours in minutes", "1 GB in MB", "100 km/h in m/s", "3 m * 4 m",
                                  "120 km / 1.5 h", "1 km + 300 m", "9 l/100km in mpg", "30 mpg in l/100km", "100 km/h in m/sec", "1500 m3/h in l/s", "1500 m3/h in m/s at 500 mm", "2 m/s in m3/h at 100 mm", "30 l/min in m/s at 1 inch", "150 hp in kW", "12000 BTU/h in kW", "500 mA in A", "10 A * 220 V", "2000 W / 120 V"]),
+            (tr("hCoords"), ["34°07'02.72\"N", "118°14'23.54\"W", "34°07'02.72\"N 118°14'23.54\"W", "34.117422° \(conv) dms",
+                              "34.117422, -118.239872 \(conv) dms", "34°07'02.72\"N \(conv) dm"]
+                + (ru ? ["50°27'01\" с. ш."] : uk ? ["50°27'01\" пн. ш."] : [])),
             (tr("hTime"), ru ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min в мин", "3pm + 30 min", "сейчас", "сейчас в Киеве", "15:00 Киев в LA"]
                         : uk ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min у хв", "3pm + 30 min", "зараз", "зараз у Києві", "15:00 Київ у LA"]
                         : es ? ["12:30 + 1 h 15 min", "23:30 + 2 h", "18:15 - 9:40", "8 h 35 min en min", "3pm + 30 min", "ahora", "ahora en Madrid", "15:00 Madrid en LA"]

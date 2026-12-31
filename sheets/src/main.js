@@ -84,7 +84,7 @@ function exoCell_(r) {
     const ymd = civilFromDays(v.num);
     return new Date(Date.UTC(ymd[0], ymd[1] - 1, ymd[2], 12));
   }
-  if (v.kind === "clock" || v.format !== "dec" || !isFinite(v.num)) return r.display;
+  if (v.kind === "clock" || v.kind === "geo" || v.format !== "dec" || !isFinite(v.num)) return r.display;
   // 12 significant digits: no float noise like 999.9999999999999
   const x = Number((v.isPercent ? v.num / 100 : v.num).toPrecision(12));
   return Object.is(x, -0) ? 0 : x;

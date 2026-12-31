@@ -106,6 +106,8 @@ private let strings: [String: (String, String, String, String, String)] = [
     "dateNeedsUnit": ("добавьте единицу: + 10 дней", "add a unit: + 10 days", "додайте одиницю: + 10 днів", "añade una unidad: + 10 días", "ajoutez une unité : + 10 jours"),
     "dateWholeDays": ("к дате прибавляются целые дни", "dates take whole days", "до дати додаються цілі дні", "a una fecha se suman días enteros", "on ajoute des jours entiers à une date"),
     "dateOp": ("так с датой или временем нельзя", "can't do that with a date or time", "так з датою чи часом не можна", "eso no se puede hacer con una fecha u hora", "impossible avec une date ou une heure"),
+    "badCoord": ("минуты и секунды – до 59, широта – до 90°, долгота – до 180°", "minutes and seconds go up to 59, latitude up to 90°, longitude up to 180°", "хвилини й секунди – до 59, широта – до 90°, довгота – до 180°", "los minutos y segundos llegan a 59, la latitud a 90° y la longitud a 180°", "les minutes et secondes vont jusqu’à 59, la latitude jusqu’à 90° et la longitude jusqu’à 180°"),
+    "coordOp": ("с парой координат так нельзя", "can't do that with a pair of coordinates", "з парою координат так не можна", "eso no se puede hacer con un par de coordenadas", "impossible avec une paire de coordonnées"),
     "badDate": ("неверная дата", "invalid date", "невірна дата", "fecha no válida", "date non valide"),
     "dayOff": ("({0} дн)", "({0} d)", "({0} дн)", "({0} d)", "({0} j)"),
     // Unit words: one | few | many | fraction (see Engine.unitName).
@@ -294,6 +296,7 @@ private let strings: [String: (String, String, String, String, String)] = [
     "hFunc": ("Функции и константы", "Functions and constants", "Функції та константи", "Funciones y constantes", "Fonctions et constantes"),
     "hCurrency": ("Валюты (мир, НБУ, крипта)", "Currencies (world, NBU, crypto)", "Валюти (світ, НБУ, крипта)", "Divisas (mundo, NBU, cripto)", "Devises (monde, BNU, crypto)"),
     "hUnits": ("Единицы измерения", "Units", "Одиниці виміру", "Unidades", "Unités"),
+    "hCoords": ("Координаты", "Coordinates", "Координати", "Coordenadas", "Coordonnées"),
     "hBases": ("Системы счисления и масштаб", "Number bases and scale", "Системи числення та масштаб", "Bases numéricas y escala", "Bases et ordres de grandeur"),
     "hVars": ("Переменные", "Variables", "Змінні", "Variables", "Variables"),
     "hTotals": ("Итоги блока (до пустой строки)", "Block totals (up to an empty line)", "Підсумки блоку (до порожнього рядка)", "Totales del bloque (hasta una línea vacía)", "Totaux du bloc (jusqu’à une ligne vide)"),

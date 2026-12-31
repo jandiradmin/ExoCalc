@@ -353,6 +353,48 @@ function readFraction(s, i) {
   return d > 0 ? [num(m[1], SUP) / d, i + m[0].length] : null;
 }
 
+// Coordinates: 34°07'02.72"N, 34° 07.045' N, N 34.117°, 34° с. ш., and pairs of them. Keep in sync with Coordinates in Lexer.swift.
+const COORD_SUFFIX = /(\d{1,3}(?:[.,]\d+)?)\s{0,2}[°º˚](?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?['′’‘](?!['′’])(?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?(?:["″”“]|''|′′|’’))?)?(?:\s{0,2}([NSEWOnsewo]|[сСюЮ]\.?\s?[шШ]\.?|[вВзЗ]\.?\s?[дД]\.?|(?:пн|Пн|пд|Пд)\.?\s?[шШ]\.?|(?:сх|Сх|зх|Зх)\.?\s?[дД]\.?)(?!\p{L}))?/uy;
+const COORD_PREFIX = /([NSEWO])\s{0,2}(\d{1,3}(?:[.,]\d+)?)\s{0,2}[°º˚](?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?['′’‘](?!['′’])(?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?(?:["″”“]|''|′′|’’))?)?/uy;
+const COORD_PAIR = /([-−–]?\d{1,2}\.\d{3,})°?\s*[,;]\s*([-−–]?\d{1,3}\.\d{3,})°?(?![\d.,°]*\d)/uy;
+const COORD_GAP = /[\s,;]*/uy;
+const matchAt = (re, s, i) => { re.lastIndex = i; return re.exec(s); };
+const coordNum = (x) => Number((x || "0").replace(",", ".").replace(/[−–]/, "-"));
+// One coordinate at i → signed degrees, axis and end index. null: an ordinary angle ("30°").
+function readCoord(s, i) {
+  let deg, min, sec, side, m = matchAt(COORD_PREFIX, s, i);
+  if (m) [, side, deg, min, sec] = m;
+  else if ((m = matchAt(COORD_SUFFIX, s, i))) [, deg, min, sec, side] = m;
+  else return null;
+  const whole = (x) => !/[.,]/.test(x || "");
+  if (min === undefined && !(side && (side === side.toUpperCase() || /[шд]/i.test(side)))) return null;
+  if ((min !== undefined && !whole(deg)) || (sec !== undefined && !whole(min))) return null;
+  const mi = coordNum(min), se = coordNum(sec), v = coordNum(deg) + mi / 60 + se / 3600;
+  let axis = "any", minus = false;
+  if (side) {
+    const h = side.toLowerCase();
+    axis = "nsсюп".includes(h[0]) && !h.startsWith("сх") ? "lat" : "lon";
+    minus = "swoюз".includes(h[0]) || h.startsWith("пд");
+  }
+  if (mi >= 60 || se >= 60 || (axis !== "any" && v > (axis === "lat" ? 90 : 180))) throw new CalcError(tr("badCoord"));
+  return { num: minus ? -v : v, axis, end: i + m[0].length };
+}
+// Latitude and longitude, in any order: 34°07'N 118°14'W.
+function readCoords(s, a) {
+  if (a.axis === "any") return null;
+  const from = a.end + matchAt(COORD_GAP, s, a.end)[0].length;
+  const b = from < s.length ? readCoord(s, from) : null;
+  if (!b || b.axis === "any" || b.axis === a.axis) return null;
+  return a.axis === "lat" ? { num: a.num, lon: b.num, end: b.end } : { num: b.num, lon: a.num, end: b.end };
+}
+// "34.117422, -118.239872", as maps copy it: at least three decimals, a line or an answer of its own.
+function readPlainCoords(s, i) {
+  const m = matchAt(COORD_PAIR, s, i);
+  if (!m) return null;
+  const num = coordNum(m[1]), lon = coordNum(m[2]);
+  return Math.abs(num) <= 90 && Math.abs(lon) <= 180 ? { num, lon, end: i + m[0].length } : null;
+}
+
 class Lexer {
   /** `vars`: names already in use, never split into a code and a number. */
   constructor(text, base, settings, vars = new Map()) {
@@ -366,14 +408,25 @@ class Lexer {
   tokenize() {
     const s = this.s, n = s.length, toks = [];
     let i = 0, space = false;
-    const push = (kind, text, a, b, num = 0) => {
-      toks.push({ kind, text, num, start: this.base + a, end: this.base + b, spaceBefore: space });
+    const degree = /[°º˚]/.test(s);
+    const push = (kind, text, a, b, num = 0, more = null) => {
+      toks.push({ ...more, kind, text, num, start: this.base + a, end: this.base + b, spaceBefore: space });
       space = false;
     };
     while (i < n) {
       const c = this.code(i);
       if (c === 32 || c === 9 || c === 0xa0 || c === 0x202f || c === 0x2009) { space = true; i++; continue; }
       const p = toks[toks.length - 1];
+      if ((!p || (p.kind === "op" && p.text === "=")) && /[\d−–-]/.test(s[i])) {
+        const g = readPlainCoords(s, i);
+        if (g) { push("geo", s.slice(i, g.end), i, g.end, g.num, { lon: g.lon }); i = g.end; continue; }
+      }
+      // N S E W O before the number, or the number itself
+      if (degree && /[\dNSEWO]/.test(s[i])) {
+        const a = readCoord(s, i), g = a && readCoords(s, a);
+        if (g) { push("geo", s.slice(i, g.end), i, g.end, g.num, { lon: g.lon }); i = g.end; continue; }
+        if (a) { push("coord", s.slice(i, a.end), i, a.end, a.num, { axis: a.axis }); i = a.end; continue; }
+      }
       const prevAllows = !p || p.kind === "op" || p.kind === "lparen" || p.kind === "sep";
       const leadingSep = (c === 44 || c === 46) && i + 1 < n && isDigit(this.code(i + 1)) && prevAllows;
       if (isDigit(c)) {
@@ -561,6 +614,8 @@ function unitSignAllowed(toks, at) {
   return (p.kind === "ident" && CONV_WORDS.has(p.text.toLowerCase())) || (p.kind === "op" && p.text === "->");
 }
 const FORMAT_WORDS = { hex: "hex", bin: "bin", binary: "bin", oct: "oct", octal: "oct", sci: "sci", scientific: "sci", dec: "dec", decimal: "dec" };
+// "in dms", "in dm": degrees with minutes and seconds ("dm" only for angles: 10 cm in dm are decimetres).
+const COORD_WORDS = { dms: "dms", "гмс": "dms", dm: "dm", "дм": "dm" };
 const SCALES = {
   "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8,
   k: 1e3, "тис": 1e3, "тисяч": 1e3, "тисячі": 1e3, "мільйон": 1e6, "мільйонів": 1e6, "мільярд": 1e9, "мільярдів": 1e9,
@@ -594,6 +649,10 @@ const isHMS = (v) => v.kind === "plain" && v.format === "hms";
 const isTimeUnit = (v) => v.kind === "plain" && v.unit && v.unit.dim === "time" && !v.isPercent;
 const isPlainNum = (v) => v.kind === "plain" && !v.unit && !v.isPercent;
 const copy = (v) => ({ ...v });
+// After arithmetic an angle keeps its precision but has no side of the world.
+const anyAxis = (v) => { if (v.coord) v.coord = "any"; return v; };
+// A pair of coordinates is a place, not a number.
+const noGeo = (...vs) => { if (vs.some((v) => v.kind === "geo")) throw new CalcError(tr("coordOp")); };
 const FRAC_WORDS = new Set(["frac", "fraction", "fractions", "дроби", "дробью", "дробях", "дробями", "дробі", "дробом", "fracción", "fracciones"]);
 const AND_WORDS = new Set(["and", "и", "і", "та", "y", "et", "und"]);
 
@@ -711,12 +770,14 @@ class Parser {
       while (this.t[j].kind !== "eof" && !this.isOp(this.t[j], "=")) j++;
       if (j === this.i) continue;
       const seg = this.t.slice(this.i, j);
-      const noteTok = (x, k) => ["num", "ident", "clock", "date", "sep", "lparen", "rparen"].includes(x.kind) ||
+      const noteTok = (x, k) => ["num", "ident", "clock", "date", "sep", "lparen", "rparen", "coord", "geo"].includes(x.kind) ||
         (x.kind === "op" && (x.text === "+" || x.text === "-") && k > 0 && seg[k - 1].kind === "lparen");
-      const isNote = this.t[j].kind === "eof" && ["num", "clock", "date"].includes(seg[0].kind) && seg.every(noteTok);
+      const isNote = this.t[j].kind === "eof" && ["num", "clock", "date", "coord", "geo"].includes(seg[0].kind) && seg.every(noteTok);
       if (isNote) {
         const differs = seg[0].kind === "num"
           ? v.kind === "plain" && !v.isPercent && v.format !== "hms" && !this.matches(seg[0].num, v.num)
+          : seg[0].kind === "coord" || seg[0].kind === "geo"
+          ? Math.abs(seg[0].num - v.num) > 1e-5 || Math.abs((seg[0].lon || 0) - (v.lon || 0)) > 1e-5 || (seg[0].kind === "geo") !== (v.kind === "geo")
           : seg[0].kind === "clock" && isHMS(v) ? Math.abs(seg[0].num - Math.abs(v.num)) > 0.5
           : seg[0].kind !== v.kind || (v.kind === "date" ? seg[0].num !== v.num : (((seg[0].num - v.num) % 86400) + 86400) % 86400 !== 0);
         if (differs) {
@@ -786,6 +847,13 @@ class Parser {
           this.mark(this.i, j, "keyword");
           this.i = j + 1;
           v = copy(v); v.format = FORMAT_WORDS[nt.text.toLowerCase()];
+          continue;
+        }
+        const cf = nt.kind === "ident" && COORD_WORDS[nt.text.toLowerCase()];
+        if (cf && (cf === "dms" || v.kind === "geo" || v.unit?.dim === "angle")) {
+          this.mark(this.i, j, "keyword");
+          this.i = j + 1;
+          v = this.coordFormat(v, cf);
           continue;
         }
         if (v.kind === "clock") {
@@ -873,7 +941,7 @@ class Parser {
     return l;
   }
   parseUnary() {
-    if (this.isOp(this.cur, "-")) { this.i++; const v = copy(this.parseUnary()); v.num = -v.num; return v; }
+    if (this.isOp(this.cur, "-")) { this.i++; const v = copy(this.parseUnary()); noGeo(v); v.num = -v.num; return v; }
     if (this.isOp(this.cur, "+")) { this.i++; return this.parseUnary(); }
     return this.parsePower();
   }
@@ -901,7 +969,7 @@ class Parser {
         const low = this.cur.text.toLowerCase();
         const isConv = m[1] === 1 && CONV_WORDS.has(low);
         const next = this.at(this.i + 1);
-        const nextIsTarget = (this.matchUnit(this.i + 1) !== null || FORMAT_WORDS[next.text.toLowerCase()] !== undefined) &&
+        const nextIsTarget = (this.matchUnit(this.i + 1) !== null || FORMAT_WORDS[next.text.toLowerCase()] !== undefined || next.text.toLowerCase() === "dms") &&
           !CONV_WORDS.has(next.text.toLowerCase());
         if (!(isConv && nextIsTarget)) {
           this.mark(this.i, this.i + m[1] - 1, "unit");
@@ -925,6 +993,8 @@ class Parser {
         const v = CLOCK(tok.num); v.showSec = showSec; return v;
       }
       case "date": this.i++; return DATE(tok.num);
+      case "coord": this.i++; return { ...V(tok.num, this.reg.lookup("°")), coord: tok.axis };
+      case "geo": this.i++; return { ...V(tok.num, null, false, "dec", "geo"), lon: tok.lon };
       case "num":
         if (this.override && this.override.index === this.i) { this.i++; return V(this.override.value); }
         { const mx = this.mixedNumber(this.i); this.i += mx[1]; return V(mx[0]); }
@@ -1070,7 +1140,7 @@ class Parser {
   blockAggregate() {
     let acc = null, n = 0;
     for (const v of this.ctx.block) {
-      if (v.isPercent) continue;
+      if (v.isPercent || v.kind === "geo") continue;
       if (acc) { try { acc = this.addSub(acc, v, false); n++; } catch { /* skip */ } }
       else { acc = v; n = 1; }
     }
@@ -1192,7 +1262,23 @@ class Parser {
     return days + Math.round(d);
   }
 
+  coordFormat(v, f) {
+    const r = copy(v);
+    r.format = f;
+    if (v.kind === "geo") return r;
+    if (v.kind !== "plain") throw new CalcError(tr("dateOp"));
+    if (v.isPercent) throw new CalcError(tr("pctConvert", "dms"));
+    const deg = this.reg.lookup("°");
+    if (v.unit) {
+      if (v.unit.dim !== "angle") throw new CalcError(tr("cantConvert", v.unit.id, "dms"));
+      r.num = this.reg.convert(v.num, v.unit, deg);
+    }
+    r.unit = deg; r.sub = null; r.frac = null;
+    return r;
+  }
   convert(v, u) {
+    if (v.kind === "geo" && u.id === "°") return { ...v, format: "dec" };
+    noGeo(v);
     if (v.kind === "clock" && u.dim === "time") return V(this.reg.convert(v.num, this.reg.lookup("s"), u), u);
     if (v.kind !== "plain") throw new CalcError(tr("dateOp"));
     if (v.isPercent) throw new CalcError(tr("pctConvert", u.id));
@@ -1200,21 +1286,24 @@ class Parser {
     r.format = "dec";
     if (v.unit) r.num = this.reg.convert(v.num, v.unit, u);
     r.unit = u;
+    if (u.id !== "°") r.coord = null;
     return r;
   }
   addSub(a, b, sub) {
+    noGeo(a, b);
     if (a.kind !== "plain" || b.kind !== "plain") return this.addSubDT(a, b, sub);
     if ((isHMS(a) && isPlainNum(b)) || (isHMS(b) && isPlainNum(a))) throw new CalcError(tr("timeNeedsUnit"));
     const sign = sub ? -1 : 1;
     if (b.isPercent && !a.isPercent) { const r = copy(a); r.num = a.num * (1 + (sign * b.num) / 100); return r; }
     if (a.isPercent !== b.isPercent) throw new CalcError(tr("pctAdd"));
-    const r = copy(a);
+    const r = anyAxis(copy(a));
     if (a.unit && b.unit) r.num = a.num + sign * this.reg.convert(b.num, b.unit, a.unit);
     else if (!a.unit && b.unit) { r.num = a.num + sign * b.num; r.unit = b.unit; }
     else r.num = a.num + sign * b.num;
     return r;
   }
   mul(a, b) {
+    noGeo(a, b);
     const sec = this.reg.lookup("s");
     const toDur = (c) => { if (c.kind !== "clock") return c; const v = HMS(c.num, c.showSec); v.unit = sec; return v; };
     a = toDur(a); b = toDur(b);
@@ -1251,7 +1340,7 @@ class Parser {
       throw new CalcError(tr("mulUnits", a.unit.id, b.unit.id));
     }
     if (!a.unit && b.unit) return V(a.num * b.num, b.unit);
-    const r = copy(a); r.num = a.num * b.num; return r;
+    const r = anyAxis(copy(a)); r.num = a.num * b.num; return r;
   }
   /** W, A or V; small amounts in thousandths ("22.73 mA"), megawatts from a million watts. */
   electric(x, id) {
@@ -1271,6 +1360,7 @@ class Parser {
     return V(this.div(a, b).num * 100);
   }
   div(a, b) {
+    noGeo(a, b);
     if (b.num === 0) throw new CalcError(tr("divZero"));
     if (a.kind === "clock") { const v = HMS(a.num, a.showSec); v.unit = this.reg.lookup("s"); a = v; }
     if (b.kind === "clock") { const v = HMS(b.num, b.showSec); v.unit = this.reg.lookup("s"); b = v; }
@@ -1315,7 +1405,7 @@ class Parser {
     }
     // "1/8 inch", "3/4 kg": a fraction of the unit.
     if (!a.unit && b.unit) return V(a.num / b.num, b.unit);
-    const r = copy(a); r.num = a.num / b.num; return r;
+    const r = anyAxis(copy(a)); r.num = a.num / b.num; return r;
   }
   // Flow ↔ speed in a round pipe: "1500 m3/h in m/s at 500 mm".
   pipeConvert(v, from, to) {
@@ -1335,12 +1425,14 @@ class Parser {
     return V(R.convert(R.convert(v.num, from, ms) * area, m3s, to), to);
   }
   modulo(a, b) {
+    noGeo(a, b);
     let bv = b.num;
     if (a.unit && b.unit) bv = this.reg.convert(b.num, b.unit, a.unit);
     if (bv === 0) throw new CalcError(tr("divZero"));
     const r = copy(a); r.num = a.num % bv; return r;
   }
   power(b, e) {
+    noGeo(b, e);
     // "2^10 kg": the unit belongs to the whole power, (2^10) kg.
     if (e.unit && !b.unit && !b.isPercent && !e.isPercent && b.kind === "plain" && e.kind === "plain") {
       const r = Math.pow(b.num, e.num);
@@ -1604,7 +1696,7 @@ export class Engine {
     let parser = null;
     try {
       const toks = new Lexer(body, start, this.settings, ctx.vars).tokenize();
-      for (const t of toks) if (t.kind === "num" || t.kind === "clock" || t.kind === "date") res.highlights.push({ start: t.start, end: t.end, kind: "number" });
+      for (const t of toks) if (["num", "clock", "date", "coord", "geo"].includes(t.kind)) res.highlights.push({ start: t.start, end: t.end, kind: "number" });
       parser = new Parser(toks, this.registry, ctx);
       parser.decimals = this.settings.decimals;
       parser.fmt = (x) => this.number(x, this.settings.decimals);
@@ -1702,12 +1794,31 @@ export class Engine {
     return v.unit ? n + ({ in: "″", ft: "′", "°": "°" }[v.unit.id] || " " + v.unit.id) : n;
   }
 
+  // 34.117422 → 34°07'02.72"N, or 34°07.0453'N in degrees and minutes.
+  dms(x, axis, f) {
+    const ax = Math.abs(x), per = f === "dms" ? 6000 : 10000; // parts of a minute: hundredths of a second or 1/10000
+    if (!(ax < 1e9)) return this.number(x, 6) + "°";
+    const total = Math.round(ax * 60 * per), two = (n) => String(n).padStart(2, "0");
+    const d = Math.floor(total / (60 * per)), m = Math.floor(total / per) % 60, rest = total % per;
+    const tail = (n, w) => { const s = String(n).padStart(w, "0").replace(/0+$/, ""); return s && this.settings.decimalSeparator + s; };
+    const body = `${d}°${two(m)}` + (f === "dms" ? `'${two(Math.floor(rest / 100))}${tail(rest % 100, 2)}"` : `${tail(rest, 4)}'`);
+    if (axis === "lat") return body + (x < 0 ? "S" : "N");
+    if (axis === "lon") return body + (x < 0 ? "W" : "E");
+    return (x < 0 && total > 0 ? "-" : "") + body;
+  }
+
   format(v) {
     if (v.kind === "clock") return this.formatClock(v);
     if (v.kind === "date") return this.formatDate(v.num);
+    if (v.kind === "geo") {
+      if (v.format === "dms" || v.format === "dm") return this.dms(v.num, "lat", v.format) + " " + this.dms(v.lon, "lon", v.format);
+      // As maps take it: always a point, six decimals (about 10 cm).
+      return `${v.num.toFixed(6)}, ${v.lon.toFixed(6)}`;
+    }
     if (v.format === "hms") return this.formatDuration(v.num, v.showSec);
     if (!isFinite(v.num)) throw new CalcError(Number.isNaN(v.num) ? tr("noResult") : tr("tooBig"));
-    const dec = v.unit && v.unit.isCrypto ? Math.max(this.settings.decimals, 8) : this.settings.decimals;
+    const dec = v.unit && v.unit.isCrypto ? Math.max(this.settings.decimals, 8) : v.coord ? Math.max(this.settings.decimals, 6) : this.settings.decimals;
+    if (v.format === "dms" || v.format === "dm") return this.dms(v.num, v.coord || "any", v.format);
     const suffix = v.unit ? (v.unit.id === "°" ? "°" : " " + this.unitName(v.unit, v.num, dec)) : "";
     if (v.format === "hex" || v.format === "bin" || v.format === "oct") {
       if (v.num !== Math.round(v.num) || Math.abs(v.num) >= 9e15) throw new CalcError(tr("intOnly"));
@@ -1851,7 +1962,7 @@ export class Engine {
     const p = prefix.toLowerCase();
     if (!p) return [];
     const words = new Set([...this.registry.completionWords, ...Object.keys(FUNC_ALIASES),
-      "in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого", "разом", ...this.lastVariables]);
+      "in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "dms", "pi", "mod", "of", "off", "итого", "разом", ...this.lastVariables]);
     // Currencies are offered by code: names repeat from country to country.
     const codes = this.registry.currencyCodes(p);
     return [...codes, ...[...words].filter((w) => w.toLowerCase().startsWith(p) && w.length > prefix.length && !codes.includes(w))

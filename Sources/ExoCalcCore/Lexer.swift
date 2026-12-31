@@ -1,13 +1,69 @@
 import Foundation
 
 struct Token {
-    enum Kind { case num, ident, op, lparen, rparen, sep, eof, clock, date }
+    enum Kind { case num, ident, op, lparen, rparen, sep, eof, clock, date, coord, geo }
     var kind: Kind
     var text: String
     var num: Double = 0
     var start: Int          // UTF-16 offset in the line
     var end: Int
     var spaceBefore: Bool
+    var axis = CoordAxis.any
+    var lon = 0.0
+}
+
+/// Coordinates: 34°07'02.72"N, 34° 07.045' N, N 34.117°, 34° с. ш., and pairs of them. Keep in sync with engine.js.
+enum Coordinates {
+    private static let suffix = try! NSRegularExpression(pattern: #"(\d{1,3}(?:[.,]\d+)?)\s{0,2}[°º˚](?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?['′’‘](?!['′’])(?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?(?:["″”“]|''|′′|’’))?)?(?:\s{0,2}([NSEWOnsewo]|[сСюЮ]\.?\s?[шШ]\.?|[вВзЗ]\.?\s?[дД]\.?|(?:пн|Пн|пд|Пд)\.?\s?[шШ]\.?|(?:сх|Сх|зх|Зх)\.?\s?[дД]\.?)(?!\p{L}))?"#)
+    private static let prefix = try! NSRegularExpression(pattern: #"([NSEWO])\s{0,2}(\d{1,3}(?:[.,]\d+)?)\s{0,2}[°º˚](?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?['′’‘](?!['′’])(?:\s{0,2}(\d{1,2}(?:[.,]\d+)?)\s?(?:["″”“]|''|′′|’’))?)?"#)
+    private static let pair = try! NSRegularExpression(pattern: #"([-−–]?\d{1,2}\.\d{3,})°?\s*[,;]\s*([-−–]?\d{1,3}\.\d{3,})°?(?![\d.,°]*\d)"#)
+    private static let gap = try! NSRegularExpression(pattern: #"[\s,;]*"#)
+
+    static func hasDegree(_ s: [UInt16]) -> Bool { s.contains { $0 == 0xB0 || $0 == 0xBA || $0 == 0x2DA } }
+
+    private static func groups(_ re: NSRegularExpression, _ s: NSString, _ i: Int) -> ([String?], Int)? {
+        guard let m = re.firstMatch(in: s as String, options: .anchored, range: NSRange(location: i, length: s.length - i)) else { return nil }
+        let g = (0..<m.numberOfRanges).map { m.range(at: $0).location == NSNotFound ? nil : s.substring(with: m.range(at: $0)) }
+        return (g, i + m.range.length)
+    }
+
+    private static func number(_ s: String) -> Double {
+        Double(s.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "–", with: "-")) ?? 0
+    }
+
+    /// One coordinate at i → signed degrees, axis and end index. nil: an ordinary angle ("30°").
+    static func one(_ s: NSString, _ i: Int) throws -> (num: Double, axis: CoordAxis, end: Int)? {
+        let deg, min, sec, side: String?, end: Int
+        if let (g, e) = groups(prefix, s, i) { (side, deg, min, sec, end) = (g[1], g[2], g[3], g[4], e) }
+        else if let (g, e) = groups(suffix, s, i) { (deg, min, sec, side, end) = (g[1], g[2], g[3], g[4], e) }
+        else { return nil }
+        func whole(_ x: String?) -> Bool { !(x ?? "").contains { $0 == "." || $0 == "," } }
+        guard let d = deg, min != nil || (side != nil && side == side?.uppercased()) || (side ?? "").contains(where: { "шШдД".contains($0) }),
+              min == nil || whole(deg), sec == nil || whole(min) else { return nil }
+        let m = number(min ?? "0"), c = number(sec ?? "0")
+        let v = number(d) + m / 60 + c / 3600
+        var axis = CoordAxis.any, minus = false
+        if let h = side?.lowercased().first {
+            axis = "nsсюп".contains(h) && !side!.lowercased().hasPrefix("сх") ? .lat : .lon
+            minus = "swoюз".contains(h) || side!.lowercased().hasPrefix("пд")
+        }
+        guard m < 60, c < 60, axis == .any || v <= (axis == .lat ? 90 : 180) else { throw CalcError(tr("badCoord")) }
+        return (minus ? -v : v, axis, end)
+    }
+
+    /// Latitude and longitude at i, in any order: 34°07'N 118°14'W.
+    static func both(_ s: NSString, _ i: Int, _ a: (num: Double, axis: CoordAxis, end: Int)) throws -> (lat: Double, lon: Double, end: Int)? {
+        guard a.axis != .any, let (_, from) = groups(gap, s, a.end), from < s.length,
+              let b = try one(s, from), b.axis != .any, b.axis != a.axis else { return nil }
+        return a.axis == .lat ? (a.num, b.num, b.end) : (b.num, a.num, b.end)
+    }
+
+    /// "34.117422, -118.239872", as maps copy it: at least three decimals, a line or an answer of its own.
+    static func plain(_ s: NSString, _ i: Int) -> (lat: Double, lon: Double, end: Int)? {
+        guard let (g, e) = groups(pair, s, i) else { return nil }
+        let lat = number(g[1]!), lon = number(g[2]!)
+        return abs(lat) <= 90 && abs(lon) <= 180 ? (lat, lon, e) : nil
+    }
 }
 
 /// Typographic fractions: "½", "⅜", "³⁄₁₆". Keep in sync with engine.js.
@@ -98,6 +154,8 @@ struct Lexer {
         var i = 0
         var space = false
         let n = s.count
+        let ns = String(decoding: s, as: UTF16.self) as NSString
+        let degree = Coordinates.hasDegree(s)
 
         func push(_ k: Token.Kind, _ text: String, _ a: Int, _ b: Int, num: Double = 0) {
             toks.append(Token(kind: k, text: text, num: num, start: base + a, end: base + b, spaceBefore: space))
@@ -109,6 +167,26 @@ struct Lexer {
             if c == 32 || c == 9 || c == 0xA0 || c == 0x202F || c == 0x2009 {
                 space = true
                 i += 1
+                continue
+            }
+            if toks.isEmpty || (toks.last?.kind == .op && toks.last?.text == "="), Lexer.isDigit(c) || c == 45 || c == 0x2212 || c == 0x2013,
+               let p = Coordinates.plain(ns, i) {
+                push(.geo, str(i, p.end), i, p.end, num: p.lat)
+                toks[toks.count - 1].lon = p.lon
+                i = p.end
+                continue
+            }
+            // N S E W O before the number, or the number itself
+            if degree, Lexer.isDigit(c) || [78, 83, 69, 87, 79].contains(c), let a = try Coordinates.one(ns, i) {
+                if let p = try Coordinates.both(ns, i, a) {
+                    push(.geo, str(i, p.end), i, p.end, num: p.lat)
+                    toks[toks.count - 1].lon = p.lon
+                    i = p.end
+                } else {
+                    push(.coord, str(i, a.end), i, a.end, num: a.num)
+                    toks[toks.count - 1].axis = a.axis
+                    i = a.end
+                }
                 continue
             }
             // ",99" / ".99" at the start of an operand means 0.99

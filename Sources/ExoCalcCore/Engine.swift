@@ -132,7 +132,7 @@ public final class Engine {
         var parser: Parser? = nil
         do {
             let toks = try Lexer(body, base: startIdx, settings: settings, vars: Set(ctx.vars.keys)).tokenize()
-            for tk in toks where tk.kind == .num || tk.kind == .clock || tk.kind == .date {
+            for tk in toks where [.num, .clock, .date, .coord, .geo].contains(tk.kind) {
                 res.highlights.append(Highlight(start: tk.start, end: tk.end, kind: .number))
             }
             let p = Parser(toks, reg: registry, ctx: ctx)
@@ -168,6 +168,10 @@ public final class Engine {
         switch v.kind {
         case .clock: return formatClock(v)
         case .date: return formatDate(Int(v.num))
+        case .geo:
+            if v.format == .dms || v.format == .dm { return dms(v.num, .lat, v.format) + " " + dms(v.lon, .lon, v.format) }
+            // As maps take it: always a point, six decimals (about 10 cm).
+            return String(format: "%.6f, %.6f", v.num, v.lon)
         case .plain: break
         }
         if v.format == .hms { return formatDuration(v.num, v.showSec) }
@@ -186,6 +190,8 @@ public final class Engine {
             return (iv < 0 ? "-" : "") + prefix + body + unitSuffix(v)
         case .hms:
             return formatDuration(v.num, v.showSec)
+        case .dms, .dm:
+            return dms(v.num, v.coord ?? .any, v.format)
         case .sci:
             return sci(v.num, digits: max(settings.decimals, 3)) + unitSuffix(v)
         case .dec:
@@ -193,7 +199,7 @@ public final class Engine {
             if let d = v.frac, let u = v.unit, !v.isPercent {
                 return fraction(v.num, d) + (u.id == "in" ? "″" : u.id == "ft" ? "′" : " " + unitName(u, v.num, decimals: 4))
             }
-            let dec = (v.unit?.isCrypto ?? false) ? max(settings.decimals, 8) : settings.decimals
+            let dec = (v.unit?.isCrypto ?? false) ? max(settings.decimals, 8) : v.coord != nil ? max(settings.decimals, 6) : settings.decimals
             var s = number(v.num, decimals: dec)
             if v.isPercent { s += "%" }
             return s + unitSuffix(v, decimals: dec)
@@ -228,6 +234,26 @@ public final class Engine {
             s = (w > 0 ? number(Double(w), decimals: 0) : "") + Fractions.text(r / a, d / a)
         }
         return (x < 0 && n > 0 ? "-" : "") + s
+    }
+
+    /// 34.117422 → 34°07'02.72"N, or 34°07.0453'N in degrees and minutes.
+    func dms(_ x: Double, _ axis: CoordAxis, _ f: NumFormat) -> String {
+        let ax = Swift.abs(x), per = f == .dms ? 6000 : 10000     // parts of a minute: hundredths of a second or 1/10000
+        guard ax < 1e9 else { return number(x, decimals: 6) + "°" }
+        let total = Int((ax * 60 * Double(per)).rounded())
+        let d = total / (60 * per), m = total / per % 60, rest = total % per
+        func tail(_ n: Int, _ width: Int) -> String {
+            var s = String(n)
+            while s.count < width { s = "0" + s }
+            while s.hasSuffix("0") { s.removeLast() }
+            return s.isEmpty ? "" : String(settings.decimalSeparator) + s
+        }
+        let body = "\(d)°" + two(m) + (f == .dms ? "'" + two(rest / 100) + tail(rest % 100, 2) + "\"" : tail(rest, 4) + "'")
+        switch axis {
+        case .lat: return body + (x < 0 ? "S" : "N")
+        case .lon: return body + (x < 0 ? "W" : "E")
+        case .any: return (x < 0 && total > 0 ? "-" : "") + body
+        }
     }
 
     private func two(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
@@ -449,7 +475,7 @@ public final class Engine {
         guard !p.isEmpty else { return [] }
         var words = Set(registry.completionWords)
         words.formUnion(Parser.funcAliases.keys)
-        words.formUnion(["in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "pi", "mod", "of", "off", "итого"])
+        words.formUnion(["in", "to", "random", "sum", "prev", "avg", "hex", "bin", "oct", "sci", "dms", "pi", "mod", "of", "off", "итого"])
         words.formUnion(lastVariables)
         // Currencies are offered by code: names repeat from country to country.
         let codes = registry.currencyCodes(for: p)

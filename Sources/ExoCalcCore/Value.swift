@@ -2,6 +2,8 @@ import Foundation
 
 public enum NumFormat {
     case dec, hex, bin, oct, sci, hms
+    /// Degrees, minutes, seconds: 34°07'02.72"N; degrees and minutes: 34°07.0453'N.
+    case dms, dm
 }
 
 public enum ValueKind {
@@ -11,7 +13,12 @@ public enum ValueKind {
     case clock
     /// Calendar date: days since 1970-01-01.
     case date
+    /// A point on the map: latitude in `num`, longitude in `lon`, degrees.
+    case geo
 }
+
+/// What an angle written with minutes or a side of the world measures.
+public enum CoordAxis { case lat, lon, any }
 
 /// Result of an expression: a number, optionally with a unit, or a percentage.
 public struct Value {
@@ -27,6 +34,9 @@ public struct Value {
     public var sub: CalcUnit?
     /// Show as a fraction with this denominator, like a tape measure: "in in 1/16" → 3/8″.
     public var frac: Int?
+    /// The angle is a coordinate: shown with six decimals, and with N/S/E/W in degrees and minutes.
+    public var coord: CoordAxis?
+    public var lon = 0.0
 
     public init(_ num: Double, unit: CalcUnit? = nil, percent: Bool = false, format: NumFormat = .dec) {
         self.num = num

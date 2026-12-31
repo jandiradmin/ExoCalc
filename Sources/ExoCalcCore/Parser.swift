@@ -58,6 +58,9 @@ final class Parser {
         "sci": .sci, "scientific": .sci, "dec": .dec, "decimal": .dec,
     ]
 
+    /// "in dms", "in dm": degrees with minutes and seconds ("dm" only for angles: 10 cm in dm are decimetres).
+    static let coordWords: [String: NumFormat] = ["dms": .dms, "гмс": .dms, "dm": .dm, "дм": .dm]
+
     static let scales: [String: Double] = [
         "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8,
         "k": 1e3, "тис": 1e3, "тисяч": 1e3, "тисячі": 1e3, "мільйон": 1e6, "мільйонів": 1e6, "мільярд": 1e9, "мільярдів": 1e9, "thousand": 1e3, "thousands": 1e3, "тыс": 1e3, "тысяча": 1e3, "тысячи": 1e3, "тысяч": 1e3,
@@ -226,11 +229,11 @@ final class Parser {
             var j = i
             while t[j].kind != .eof && !isOp(t[j], "=") { j += 1 }
             if j == i { continue }
-            var isNote = t[j].kind == .eof && [.num, .clock, .date].contains(t[i].kind)
+            var isNote = t[j].kind == .eof && [.num, .clock, .date, .coord, .geo].contains(t[i].kind)
             if isNote {
                 for k in i..<j {
                     let x = t[k]
-                    let ok = [.num, .ident, .clock, .date, .sep, .lparen, .rparen].contains(x.kind)
+                    let ok = [.num, .ident, .clock, .date, .sep, .lparen, .rparen, .coord, .geo].contains(x.kind)
                         || (x.kind == .op && (x.text == "+" || x.text == "-") && k > i && t[k - 1].kind == .lparen)
                     if !ok { isNote = false; break }
                 }
@@ -240,6 +243,8 @@ final class Parser {
                 let differs: Bool
                 if first.kind == .num {
                     differs = v.kind == .plain && !v.isPercent && v.format != .hms && !matches(first.num, v.num)
+                } else if first.kind == .coord || first.kind == .geo {
+                    differs = Swift.abs(first.num - v.num) > 1e-5 || Swift.abs(first.lon - v.lon) > 1e-5 || (first.kind == .geo) != (v.kind == .geo)
                 } else if first.kind == .clock && v.isHMS {
                     differs = Swift.abs(first.num - Swift.abs(v.num)) > 0.5
                 } else if (first.kind == .clock && v.kind == .clock) || (first.kind == .date && v.kind == .date) {
@@ -317,6 +322,12 @@ final class Parser {
                     mark(i, j, .keyword)
                     i = j + 1
                     v.format = f
+                    continue
+                }
+                if nt.kind == .ident, let f = Parser.coordWords[nt.text.lowercased()], f == .dms || v.kind == .geo || v.unit?.dim == .angle {
+                    mark(i, j, .keyword)
+                    i = j + 1
+                    v = try coordFormat(v, f)
                     continue
                 }
                 if v.kind == .clock, let z = matchZone(at: j) {
@@ -458,6 +469,7 @@ final class Parser {
         if isOp(cur, "-") {
             i += 1
             var v = try parseUnary()
+            try noGeo(v)
             v.num = -v.num
             return v
         }
@@ -504,7 +516,7 @@ final class Parser {
                 let low = cur.text.lowercased()
                 let isConv = m.1 == 1 && Parser.convWords.contains(low)
                 let next = at(i + 1)
-                let nextIsTarget = (matchUnit(at: i + 1) != nil || Parser.formatWords[next.text.lowercased()] != nil)
+                let nextIsTarget = (matchUnit(at: i + 1) != nil || Parser.formatWords[next.text.lowercased()] != nil || next.text.lowercased() == "dms")
                     && !Parser.convWords.contains(next.text.lowercased())
                 if !(isConv && nextIsTarget) {
                     mark(i, i + m.1 - 1, .unit)
@@ -536,6 +548,17 @@ final class Parser {
         case .date:
             i += 1
             return Value.date(Int(tok.num))
+        case .coord:
+            i += 1
+            var c = Value(tok.num, unit: reg.lookup("°"))
+            c.coord = tok.axis
+            return c
+        case .geo:
+            i += 1
+            var g = Value(tok.num)
+            g.kind = .geo
+            g.lon = tok.lon
+            return g
         case .num:
             if let o = override, o.index == i {
                 i += 1
@@ -735,7 +758,7 @@ final class Parser {
     private func blockAggregate() -> (Value, Int) {
         var acc: Value? = nil
         var n = 0
-        for v in ctx.block where !v.isPercent {
+        for v in ctx.block where !v.isPercent && v.kind != .geo {
             if let a = acc {
                 if let s = try? addSub(a, v, false) { acc = s; n += 1 }
             } else {
@@ -897,7 +920,35 @@ final class Parser {
         return days + Int(d.rounded())
     }
 
+    /// A pair of coordinates is a place, not a number.
+    private func noGeo(_ vs: Value...) throws {
+        if vs.contains(where: { $0.kind == .geo }) { throw CalcError(tr("coordOp")) }
+    }
+
+    private func coordFormat(_ v: Value, _ f: NumFormat) throws -> Value {
+        var r = v
+        r.format = f
+        if v.kind == .geo { return r }
+        if v.kind != .plain { throw CalcError(tr("dateOp")) }
+        if v.isPercent { throw CalcError(tr("pctConvert", "dms")) }
+        guard let deg = reg.lookup("°") else { return r }
+        if let u = v.unit {
+            guard u.dim == .angle else { throw CalcError(tr("cantConvert", u.id, "dms")) }
+            r.num = try reg.convert(v.num, u, deg)
+        }
+        r.unit = deg
+        r.sub = nil
+        r.frac = nil
+        return r
+    }
+
     private func convert(_ v: Value, to u: CalcUnit) throws -> Value {
+        if v.kind == .geo && u.id == "°" {
+            var r = v
+            r.format = .dec
+            return r
+        }
+        try noGeo(v)
         if v.kind == .clock && u.dim == .time, let secUnit = reg.lookup("s") {
             return Value(try reg.convert(v.num, secUnit, u), unit: u)
         }
@@ -909,10 +960,12 @@ final class Parser {
             r.num = try reg.convert(v.num, from, u)
         }
         r.unit = u
+        if u.id != "°" { r.coord = nil }
         return r
     }
 
     private func addSub(_ a: Value, _ b: Value, _ sub: Bool) throws -> Value {
+        try noGeo(a, b)
         if a.kind != .plain || b.kind != .plain { return try addSubDT(a, b, sub) }
         if (a.isHMS && b.isPlainNumber) || (b.isHMS && a.isPlainNumber) { throw CalcError(tr("timeNeedsUnit")) }
         let sign: Double = sub ? -1 : 1
@@ -923,6 +976,7 @@ final class Parser {
         }
         if a.isPercent != b.isPercent { throw CalcError(tr("pctAdd")) }
         var r = a
+        if r.coord != nil { r.coord = .any }
         switch (a.unit, b.unit) {
         case (.some(let ua), .some(let ub)):
             let bv = try reg.convert(b.num, ub, ua)
@@ -941,6 +995,7 @@ final class Parser {
     }
 
     private func mul(_ a0: Value, _ b0: Value) throws -> Value {
+        try noGeo(a0, b0)
         let a = asDuration(a0), b = asDuration(b0)
         if a.kind != .plain || b.kind != .plain { throw CalcError(tr("dateOp")) }
         // hours × rate: 8:30 * $25, 8 h * 25 usd
@@ -980,6 +1035,7 @@ final class Parser {
             return Value(a.num * b.num, unit: ub)
         default:
             var r = a
+            if r.coord != nil { r.coord = .any }
             r.num = a.num * b.num
             return r
         }
@@ -1006,6 +1062,7 @@ final class Parser {
     }
 
     private func div(_ a0: Value, _ b0: Value) throws -> Value {
+        try noGeo(a0, b0)
         let a = asDuration(a0), b = asDuration(b0)
         if b.num == 0 { throw CalcError(tr("divZero")) }
         if a.kind != .plain || b.kind != .plain { throw CalcError(tr("dateOp")) }
@@ -1052,6 +1109,7 @@ final class Parser {
             return Value(a.num / b.num, unit: ub)
         default:
             var r = a
+            if r.coord != nil { r.coord = .any }
             r.num = a.num / b.num
             return r
         }
@@ -1089,6 +1147,7 @@ final class Parser {
     }
 
     private func modulo(_ a: Value, _ b: Value) throws -> Value {
+        try noGeo(a, b)
         var bv = b.num
         if let ua = a.unit, let ub = b.unit { bv = try reg.convert(b.num, ub, ua) }
         if bv == 0 { throw CalcError(tr("divZero")) }
@@ -1098,6 +1157,7 @@ final class Parser {
     }
 
     private func power(_ b: Value, _ e: Value) throws -> Value {
+        try noGeo(b, e)
         // "2^10 kg": the unit belongs to the whole power, (2^10) kg.
         if let eu = e.unit, b.unit == nil, !b.isPercent, !e.isPercent, b.kind == .plain, e.kind == .plain {
             let r = pow(b.num, e.num)
@@ -1123,6 +1183,7 @@ final class Parser {
     }
 
     private func callFunc(_ f: String, _ args: [Value]) throws -> Value {
+        for a in args { try noGeo(a) }
         func one() throws -> Value {
             guard args.count == 1 else { throw CalcError(tr("oneArg", f)) }
             return args[0]
